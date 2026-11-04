@@ -2344,6 +2344,9 @@ def generate_page(request, pk):
     if not request.POST:
         return HttpResponseRedirect("/")
 
+    if not Utils.validateNumQuestions(request, exam):
+        return render(request, 'exam/exam_errors.html', {})
+
     thread = threading.Thread(target=_generate_page_worker, args=(request, pk), daemon=True)
     thread.start()
 

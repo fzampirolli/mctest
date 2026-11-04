@@ -1436,6 +1436,21 @@ _inst1_
 
         return str1
 
+
+    @staticmethod
+    def availableQuestionsByDifficulty(exam, qtype, diff):
+        grupos = set()
+        disponiveis = 0
+        for q in exam.questions.filter(question_type=qtype,
+                                    question_difficulty=str(diff)):
+            g = q.question_group.replace(" ", "")
+            if g == "":
+                disponiveis += 1        # sem grupo: cada questão pode ser usada
+            elif g not in grupos:
+                grupos.add(g)
+                disponiveis += 1        # com grupo: só uma do grupo
+        return disponiveis
+
     @staticmethod
     def validateNumQuestions(request, exam):
         numQT = numQM = 0
@@ -1453,7 +1468,11 @@ _inst1_
                            _('validateNumQuestions: The number of selected multiple-choice questions is inconsistent') +
                            str(numQM))
             return False
-        if (numQT < int(exam.exam_number_of_questions_text)):
+        # if (numQT < int(exam.exam_number_of_questions_text)):
+        #     messages.error(request, _('validateNumQuestions: the number of Text questions is inconsistent'))
+        #     return False
+        disponiveis_qt = sum(Utils.availableQuestionsByDifficulty(exam, 'QT', i) for i in range(1, 6))
+        if disponiveis_qt < int(exam.exam_number_of_questions_text):
             messages.error(request, _('validateNumQuestions: the number of Text questions is inconsistent'))
             return False
         if exam.exam_print == 'both':
@@ -1477,23 +1496,37 @@ _inst1_
         #    return HttpResponse("ERROR: number of Multiple Choice questions per block is inconsistent"+
         #           exam.exam_max_questions_square, numQT)
 
+        mensagens = {
+            1: _('validateNumQuestions: number of QM difficulty questions var1'),
+            2: _('validateNumQuestions: number of QM difficulty questions var2'),
+            3: _('validateNumQuestions: number of QM difficulty questions var3'),
+            4: _('validateNumQuestions: number of QM difficulty questions var4'),
+            5: _('validateNumQuestions: number of QM difficulty questions var5'),
+        }
+
         for i in range(1, 6):
-            t = len(exam.questions.filter(question_type='QM').filter(question_difficulty=str(i)))
-            if (i == 1 and t < int(exam.exam_number_of_questions_var1)):
-                messages.error(request, _('validateNumQuestions: number of QM difficulty questions var1'))
+            disponiveis = Utils.availableQuestionsByDifficulty(exam, 'QM', i)
+            requeridas = int(getattr(exam, f'exam_number_of_questions_var{i}'))
+            if disponiveis < requeridas:
+                messages.error(request, mensagens[i])
                 return False
-            if (i == 2 and t < int(exam.exam_number_of_questions_var2)):
-                messages.error(request, _('validateNumQuestions: number of QM difficulty questions var2'))
-                return False
-            if (i == 3 and t < int(exam.exam_number_of_questions_var3)):
-                messages.error(request, _('validateNumQuestions: number of QM difficulty questions var3'))
-                return False
-            if (i == 4 and t < int(exam.exam_number_of_questions_var4)):
-                messages.error(request, _('validateNumQuestions: number of QM difficulty questions var4'))
-                return False
-            if (i == 5 and t < int(exam.exam_number_of_questions_var5)):
-                messages.error(request, _('validateNumQuestions: number of QM difficulty questions var5'))
-                return False
+
+            # t = len(exam.questions.filter(question_type='QM').filter(question_difficulty=str(i)))
+            # if (i == 1 and t < int(exam.exam_number_of_questions_var1)):
+            #     messages.error(request, _('validateNumQuestions: number of QM difficulty questions var1'))
+            #     return False
+            # if (i == 2 and t < int(exam.exam_number_of_questions_var2)):
+            #     messages.error(request, _('validateNumQuestions: number of QM difficulty questions var2'))
+            #     return False
+            # if (i == 3 and t < int(exam.exam_number_of_questions_var3)):
+            #     messages.error(request, _('validateNumQuestions: number of QM difficulty questions var3'))
+            #     return False
+            # if (i == 4 and t < int(exam.exam_number_of_questions_var4)):
+            #     messages.error(request, _('validateNumQuestions: number of QM difficulty questions var4'))
+            #     return False
+            # if (i == 5 and t < int(exam.exam_number_of_questions_var5)):
+            #     messages.error(request, _('validateNumQuestions: number of QM difficulty questions var5'))
+            #     return False
 
         return True
 
