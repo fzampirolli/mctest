@@ -328,6 +328,10 @@ def variationsExam(request, pk):
     # por quê).
     print("variationsExam-01-" + str(datetime.datetime.now()))
     try:
+
+        if not Utils.validateNumQuestions(request, exam):
+            return render(request, 'exam/exam_errors.html', {})
+
         with transaction.atomic():
             # Limpa variações antigas
             for v in exam.variationsExams2.all():
@@ -2347,6 +2351,29 @@ def generate_page(request, pk):
     if not Utils.validateNumQuestions(request, exam):
         return render(request, 'exam/exam_errors.html', {})
 
+    if exam.exam_print != 'answ' and len(exam.variationsExams2.all()) != int(exam.exam_variations):
+        messages.error(request, _('Create variations first'))
+        return render(request, 'exam/exam_errors.html', {})
+
+    print("generate_page-02-" + str(datetime.datetime.now()))
+
+    # generate_moodle_question(exam, 5) # para teste de integração com o Moodle
+
+    if exam.exam_print != 'answ':
+        d = exam.variationsExams2.all().first()
+        exam0dict = eval(d.variation)
+        numQM = len([v['type'] for v in exam0dict['variations'][0]['questions'] if v['type'] == 'QM'])
+        numQT = len([v['type'] for v in exam0dict['variations'][0]['questions'] if v['type'] == 'QT'])
+
+        if int(exam.exam_number_of_questions_text) and str(numQT) != str(exam.exam_number_of_questions_text):
+            messages.error(request, _('ERROR in generate_page, number_of_questions_text!!!!  ') +
+                            str(numQT) + '<>' + str(exam.exam_number_of_questions_text))
+            return render(request, 'exam/exam_errors.html', {})
+        if int(Utils.getNumMCQuestions(exam)) and str(numQM) != str(Utils.getNumMCQuestions(exam)):
+            messages.error(request, _('ERROR in generate_page, number_of_QM!!!! - no questions: ') +
+                            str(numQM) + '<>' + str(Utils.getNumMCQuestions(exam)))
+            return render(request, 'exam/exam_errors.html', {})
+
     thread = threading.Thread(target=_generate_page_worker, args=(request, pk), daemon=True)
     thread.start()
 
@@ -2443,29 +2470,7 @@ def _generate_page_impl(request, pk):
         if st != None:
             return HttpResponse(st)
 
-        if exam.exam_print != 'answ' and len(exam.variationsExams2.all()) != int(exam.exam_variations):
-            return HttpResponse(_('Create variations first'))
-
-        print("generate_page-02-" + str(datetime.datetime.now()))
-
         qr_answers = Utils.getQRanswers(exam.variationsExams2.all())
-
-        # generate_moodle_question(exam, 5) # para teste de integração com o Moodle
-
-        if exam.exam_print != 'answ':
-            d = exam.variationsExams2.all().first()
-            exam0dict = eval(d.variation)
-            numQM = len([v['type'] for v in exam0dict['variations'][0]['questions'] if v['type'] == 'QM'])
-            numQT = len([v['type'] for v in exam0dict['variations'][0]['questions'] if v['type'] == 'QT'])
-
-            if int(exam.exam_number_of_questions_text) and str(numQT) != str(exam.exam_number_of_questions_text):
-                messages.error(request, _('ERROR in generate_page, number_of_questions_text!!!!  ') +
-                               str(numQT) + '<>' + str(exam.exam_number_of_questions_text))
-                return render(request, 'exam/exam_errors.html', {})
-            if int(Utils.getNumMCQuestions(exam)) and str(numQM) != str(Utils.getNumMCQuestions(exam)):
-                messages.error(request, _('ERROR in generate_page, number_of_QM!!!! - no questions: ') +
-                               str(numQM) + '<>' + str(Utils.getNumMCQuestions(exam)))
-                return render(request, 'exam/exam_errors.html', {})
 
         data_hora = datetime.datetime.now()
         data_hora = str(data_hora).split('.')[0].replace(' ', ' - ')
