@@ -1,0 +1,76 @@
+cff-version: 1.2.0
+message: "If you use MCTest, please cite the article below."
+title: "MCTest: generator and grader of individualized exams and programming exercises"
+type: software
+authors:
+  - family-names: Zampirolli
+    given-names: Francisco de Assis
+    affiliation: "Universidade Federal do ABC (UFABC)"
+    orcid: "https://orcid.org/0000-0002-7707-1793"
+repository-code: "https://github.com/fzampirolli/mctest"
+url: "https://mctest.ufabc.edu.br/"
+keywords:
+  - automated assessment
+  - parametric questions
+  - computing education
+  - Moodle VPL
+  - LLM feedback
+preferred-citation:
+  type: article
+  title: "Intelligent Feedback for Individualized Introductory Programming Exercises"
+  authors:
+    - family-names: Zampirolli
+      given-names: Francisco de Assis
+      orcid: "https://orcid.org/0000-0002-7707-1793"
+    - family-names: Teubl
+      given-names: Fernando
+      orcid: "https://orcid.org/0000-0002-2668-5568"
+    - family-names: Pisani
+      given-names: Paulo Henrique
+      orcid: "https://orcid.org/0000-0002-5231-6766"
+    - family-names: Paiares e Silva
+      given-names: Thiago Alexandre
+      orcid: "https://orcid.org/0009-0002-0755-1182"
+  journal: "Computer Applications in Engineering Education"
+  volume: 34
+  issue: 1
+  start: e70132
+  year: 2026
+  doi: "10.1002/cae.70132"
+references:
+  - type: article
+    title: "An experience of automated assessment in a large-scale introduction programming course"
+    authors:
+      - family-names: Zampirolli
+        given-names: Francisco de Assis
+      - family-names: Borovina Josko
+        given-names: João Marcelo
+      - family-names: Venero
+        given-names: Mirtha Lina Fernández
+      - family-names: Kobayashi
+        given-names: Guiou
+      - family-names: Fraga
+        given-names: Francisco José
+      - family-names: Goya
+        given-names: Denise
+      - family-names: Savegnago
+        given-names: Heitor Rodrigues
+    journal: "Computer Applications in Engineering Education"
+    volume: 29
+    issue: 5
+    start: 1284
+    end: 1299
+    year: 2021
+    doi: "10.1002/cae.22385"
+  - type: conference-paper
+    title: "An automatic generator and corrector of multiple choice tests with random answer keys"
+    authors:
+      - family-names: Zampirolli
+        given-names: Francisco de Assis
+      - family-names: Batista
+        given-names: Valério Ramos
+      - family-names: Quilici-Gonzalez
+        given-names: José Artur
+    collection-title: "2016 IEEE Frontiers in Education Conference (FIE)"
+    year: 2016
+    doi: "10.1109/FIE.2016.7757467"
