@@ -74,3 +74,50 @@ references:
     collection-title: "2016 IEEE Frontiers in Education Conference (FIE)"
     year: 2016
     doi: "10.1109/FIE.2016.7757467"
+  - type: conference-paper
+    title: "Online Generator and Corrector of Parametric Questions in Hard Copy Useful for the Elaboration of Thousands of Individualized Exams"
+    authors:
+      - family-names: Zampirolli
+        given-names: Francisco de Assis
+      - family-names: Teubl
+        given-names: Fernando
+      - family-names: Batista
+        given-names: Valério Ramos
+    collection-title: "Proceedings of the 11th International Conference on Computer Supported Education (CSEDU 2019)"
+    start: 352
+    end: 359
+    year: 2019
+    doi: "10.5220/0007672603520359"
+  - type: conference-paper
+    title: "Parameterized and automated assessment on an introductory programming course"
+    authors:
+      - family-names: Zampirolli
+        given-names: Francisco de Assis
+      - family-names: Pisani
+        given-names: Paulo Henrique
+      - family-names: Borovina Josko
+        given-names: João Marcelo
+      - family-names: Kobayashi
+        given-names: Guiou
+      - family-names: Fraga
+        given-names: Francisco José
+      - family-names: Goya
+        given-names: Denise Hideko
+      - family-names: Savegnago
+        given-names: Heitor Rodrigues
+    collection-title: "Anais do XXXI Simpósio Brasileiro de Informática na Educação (SBIE 2020)"
+    start: 1573
+    end: 1582
+    year: 2020
+    doi: "10.5753/cbie.sbie.2020.1573"
+  - type: book
+    title: "MCTest: Como Criar e Corrigir Exames Parametrizados Automaticamente"
+    authors:
+      - family-names: Zampirolli
+        given-names: Francisco de Assis
+    publisher:
+      name: "Edição do Autor"
+      city: "Santo André, SP"
+    year: 2023
+    isbn: "978-65-00-79086-3"
+    url: "https://fzampirolli.github.io/publications/2023-mctest-livro/"
