@@ -8,6 +8,9 @@ authors:
     affiliation: "Universidade Federal do ABC (UFABC)"
     orcid: "https://orcid.org/0000-0002-7707-1793"
 license: AGPL-3.0-or-later
+version: "5.4"
+date-released: 2026-12-15
+doi: 10.5281/zenodo.25255867
 repository-code: "https://github.com/fzampirolli/mctest"
 url: "https://mctest.ufabc.edu.br/"
 keywords:
