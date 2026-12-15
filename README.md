@@ -1,5 +1,7 @@
 # MCTest v.5.4
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25255867.svg)](https://doi.org/10.5281/zenodo.25255867)
+
 Welcome to MCTest, a website dedicated to assisting in exam preparation and grading.
 
 MCTest is free and open-source software (see [License](License.txt)),
