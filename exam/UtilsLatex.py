@@ -25,6 +25,7 @@ GNU General Public License for more details.
 
 =====================================================================
 '''
+from mctest import citation as CITE
 import binascii
 import csv
 import datetime
@@ -512,6 +513,7 @@ class Utils(object):
             with open(path_to_file_VARIATIONS_DB, 'w') as f:
                 # Inicializa a string XML
                 xml_content = '''<?xml version="1.0" encoding="UTF-8"?><quiz>\n'''
+                xml_content += '<!-- Gerado pelo MCTest (%s). Para citar: %s -->\n' % (CITE.GITHUB_URL, CITE.REF_APA.replace('--', '-'))
 
                 for q in varia_gab_all:
                     xml_content += str(q) + '\n'
@@ -1313,8 +1315,8 @@ _inst1_
         text_col_width = 16.2 - qr_col_width
 
 
-        str1 = "\\footnote[2]{\\vspace{-5mm}\color{lightgray}\\textbf{MCTest:} gerador e corretor de exames disponível para professores - \\textbf{\\url{%s}}}\n\n" % (
-            instURL)
+        str1 = "\\footnote[2]{\\vspace{-5mm}\color{lightgray}\\textbf{MCTest:} gerador e corretor de exames - \\textbf{\\url{%s}} - %s}\n\n" % (
+            instURL, CITE.latex_short())
         str1 += "\\vspace{-1mm}\\begin{table}[h]\n"
         str1 += "\\hspace*{2mm}\n"
         str1 += "\\begin{tabular}{|l|p{%scm}|p{%scm}}\n \\cline{1-2}" % (str(text_col_width), str(qr_col_width))

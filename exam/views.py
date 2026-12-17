@@ -26,6 +26,7 @@ GNU General Public License for more details.
 =====================================================================
 """
 # from rest_framework import viewsets#serializers
+from mctest import citation as CITE
 import csv
 import datetime
 import glob
@@ -138,6 +139,7 @@ def get_email_report_content(user_name, exam_name, date_str):
         body += " - Data e Hora\n\n"
         body += "Atenciosamente,\nEquipe MCTest\n\n"
 
+    body += CITE.email_footer(lang.startswith('en'))   # como citar o MCTest
     return subject, body
 
 def get_professor_final_email_content(user_name, exam_name, date_str, attachment_types, context='PDF_GENERATION'):
@@ -288,6 +290,7 @@ def get_professor_final_email_content(user_name, exam_name, date_str, attachment
             body += f"{desc}\n"
 
     body += footer
+    body += CITE.email_footer(is_en)   # como citar o MCTest
     return subject, body
 
 @login_required
@@ -1580,7 +1583,8 @@ def _correct_students_exam_impl(exam_id, file, file0, choiceReturnQuestions, pro
             body += f"    (p=Página, s=Bloco/Quadro, q=Questão relativa ao bloco)\n"
 
         body += f"--------------------------------------------------\n\n"
-        body += f"Sistema MCTest"
+        body += f"Sistema MCTest\n"
+        body += CITE.email_footer(False)   # como citar o MCTest
 
         email = EmailMessage(
             subject,

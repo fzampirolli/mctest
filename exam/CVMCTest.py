@@ -28,6 +28,7 @@ GNU General Public License for more details.
 # coding=UTF-8
 # -*- coding: UTF-8 -*-
 
+from mctest import citation as CITE
 import binascii
 import csv
 import itertools as it
@@ -2275,6 +2276,7 @@ class cvMCTest(object):
         latex_content = Utils.getBegin()
         latex_content += str1
         latex_content += strFig
+        latex_content += "\n\\vfill\\noindent{\\scriptsize\\color{gray}\\textbf{MCTest} - " + CITE.latex_long() + "}\n"   # como citar o MCTest
         latex_content += "\\end{document}"
 
         generator = PDFGenerator()

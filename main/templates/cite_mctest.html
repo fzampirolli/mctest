@@ -1,0 +1,226 @@
+{% load i18n %}
+{# "Como citar o MCTest" + botão "Citar" em cada publicação (.pub-item com DOI). #}
+{# A citação preferida é a mesma de mctest/citation.py e de CITATION.cff: ao trocar, troque nos três. #}
+<style>
+    .cite-card { border: 0; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 22px -10px rgba(67, 56, 202, .45); margin-bottom: 1.5rem; }
+    .cite-card .cite-head { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 60%, #db2777 100%); color: #fff; padding: .9rem 1.3rem;
+                            display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+    .cite-card .cite-head h4 { margin: 0; font-weight: 800; font-size: 1.2rem; }
+    .cite-card .cite-head small { opacity: .9; }
+    .cite-body { padding: 1.1rem 1.3rem 1.2rem; background: #fff; }
+    .cite-ref { font-size: .95rem; line-height: 1.55; color: #1f2335; background: #f5f6fb; border: 1px solid #e3e6f0; border-left: 4px solid #4f46e5;
+                border-radius: 8px; padding: .75rem .95rem; margin-bottom: .8rem; }
+    .cite-ref a { color: #4338ca; }
+    .cite-actions { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+    .cite-btn { border: 1px solid #c7c9f5; background: #fff; color: #4338ca; border-radius: 999px; padding: .3rem .85rem; font-size: .84rem;
+                font-weight: 700; cursor: pointer; text-decoration: none !important; display: inline-flex; align-items: center; gap: .35rem; }
+    .cite-btn:hover { background: #eef0ff; color: #3730a3; }
+    .cite-btn.solid { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .cite-btn.solid:hover { background: #4338ca; color: #fff; }
+    .cite-btn.ok { background: #059669 !important; border-color: #059669 !important; color: #fff !important; }
+    .cite-note { font-size: .8rem; color: #6b7088; margin-top: .7rem; }
+
+    /* botão "Citar" em cada publicação */
+    .pub-cite { border: 1px solid #d5d8ea; background: #fff; color: #4338ca; border-radius: 999px; padding: 1px 9px; font-size: 11.5px;
+                font-weight: 700; cursor: pointer; margin-left: 6px; vertical-align: middle; }
+    .pub-cite:hover { background: #eef0ff; }
+    .pub-cites { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; color: #92400e; background: #fef3c7;
+                 border-radius: 999px; padding: 1px 8px; vertical-align: middle; }
+
+    /* janela de citação */
+    .cite-modal { position: fixed; inset: 0; z-index: 2100; display: none; align-items: center; justify-content: center;
+                  background: rgba(15, 17, 35, .55); padding: 2vh 3vw; }
+    .cite-modal.open { display: flex; }
+    .cite-box { background: #fff; border-radius: 14px; width: min(760px, 100%); max-height: 90vh; display: flex; flex-direction: column;
+                box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .5); overflow: hidden; }
+    .cite-box header { display: flex; align-items: center; gap: .5rem; padding: .8rem 1rem; border-bottom: 1px solid #e3e6f0; }
+    .cite-box header b { flex: 1; font-size: .98rem; color: #1f2335; }
+    .cite-tabs { display: flex; gap: .3rem; padding: .7rem 1rem 0; }
+    .cite-tabs button { border: 1px solid #e3e6f0; background: #fff; border-radius: 999px; padding: .2rem .8rem; font-size: .82rem; font-weight: 700;
+                        color: #5b6178; cursor: pointer; }
+    .cite-tabs button.on { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .cite-out { margin: .7rem 1rem; padding: .75rem .9rem; background: #f5f6fb; border: 1px solid #e3e6f0; border-radius: 8px; font-size: .88rem;
+                white-space: pre-wrap; word-break: break-word; min-height: 4.5rem; max-height: 46vh; overflow: auto; color: #1f2335; }
+    .cite-out.code { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: .8rem; }
+    .cite-box footer { display: flex; gap: .45rem; align-items: center; padding: 0 1rem 1rem; flex-wrap: wrap; }
+    .cite-box footer small { flex: 1; color: #6b7088; }
+    .cite-x { border: 0; background: transparent; font-size: 1.1rem; cursor: pointer; color: #5b6178; }
+</style>
+
+<div class="card cite-card" id="citar">
+    <div class="cite-head mt-keep-colors">
+        <h4>❝ {% trans "How to cite MCTest" %}</h4>
+        <small>{% trans "Used MCTest in research, a thesis or a teaching report? Please cite:" %}</small>
+    </div>
+    <div class="cite-body">
+        <div class="cite-ref" id="citeRef"></div>
+        <div class="cite-actions">
+            <button type="button" class="cite-btn solid mt-keep-colors" data-cite-copy="main">📋 <span data-l="copyRef"></span></button>
+            <button type="button" class="cite-btn" data-cite-copy="bibtex">BibTeX</button>
+            <button type="button" class="cite-btn" data-cite-copy="other"></button>
+            <a class="cite-btn" href="https://doi.org/10.1002/cae.70132" target="_blank" rel="noopener">DOI ↗</a>
+            <a class="cite-btn" href="https://scholar.google.com/citations?user=9jboxEoAAAAJ" target="_blank" rel="noopener">Google Scholar ↗</a>
+            <a class="cite-btn" href="https://github.com/fzampirolli/mctest" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+        <div class="cite-note" data-l="note"></div>
+    </div>
+</div>
+
+<div class="cite-modal" id="citeModal" role="dialog" aria-modal="true" aria-labelledby="citeModalTitle">
+    <div class="cite-box">
+        <header><b id="citeModalTitle"></b><button type="button" class="cite-x" id="citeClose" aria-label="close">✕</button></header>
+        <div class="cite-tabs" id="citeTabs">
+            <button type="button" data-fmt="abnt">ABNT</button><button type="button" data-fmt="apa">APA</button><button type="button" data-fmt="bibtex">BibTeX</button>
+        </div>
+        <div class="cite-out" id="citeOut"></div>
+        <footer>
+            <small id="citeSrc"></small>
+            <a class="cite-btn" id="citeDoi" target="_blank" rel="noopener">DOI ↗</a>
+            <button type="button" class="cite-btn solid" id="citeCopy">📋 <span data-l="copy"></span></button>
+        </footer>
+    </div>
+</div>
+
+<script>
+(function () {
+    var EN = (document.documentElement.lang || 'pt').slice(0, 2) === 'en';
+    var T = EN ? {
+        copyRef: 'Copy reference (APA)', other: 'ABNT', copy: 'Copy', copied: 'Copied!', loading: 'Fetching the reference from doi.org…',
+        fail: 'Could not reach doi.org now; basic data below.', src: 'Source: doi.org (publisher metadata)', cite: '❝ Cite',
+        cites: 'cited',
+        note: 'The software itself also has a DOI on Zenodo (10.5281/zenodo.25255867), and GitHub offers “Cite this repository”. Each publication below has a ❝ Cite button.'
+    } : {
+        copyRef: 'Copiar referência (ABNT)', other: 'APA', copy: 'Copiar', copied: 'Copiado!', loading: 'Buscando a referência no doi.org…',
+        fail: 'Não foi possível consultar o doi.org agora; dados básicos abaixo.', src: 'Fonte: doi.org (metadados da editora)', cite: '❝ Citar',
+        cites: 'citações',
+        note: 'O software também tem DOI no Zenodo (10.5281/zenodo.25255867), e o GitHub oferece “Cite this repository”. Cada publicação abaixo tem um botão ❝ Citar.'
+    };
+    var REF = {
+        abnt: 'ZAMPIROLLI, F. A.; TEUBL, F.; PISANI, P. H.; PAIARES E SILVA, T. A. Intelligent Feedback for Individualized Introductory Programming Exercises. Computer Applications in Engineering Education, v. 34, n. 1, e70132, 2026. DOI: 10.1002/cae.70132.',
+        apa: 'Zampirolli, F. A., Teubl, F., Pisani, P. H., & Paiares e Silva, T. A. (2026). Intelligent Feedback for Individualized Introductory Programming Exercises. Computer Applications in Engineering Education, 34(1), e70132. https://doi.org/10.1002/cae.70132',
+        bibtex: '@article{Zampirolli2026MCTest,\n  title   = {Intelligent Feedback for Individualized Introductory Programming Exercises},\n  author  = {Zampirolli, Francisco de Assis and Teubl, Fernando and Pisani, Paulo Henrique and Paiares e Silva, Thiago Alexandre},\n  journal = {Computer Applications in Engineering Education},\n  volume  = {34},\n  number  = {1},\n  pages   = {e70132},\n  year    = {2026},\n  doi     = {10.1002/cae.70132}\n}'
+    };
+    var MAIN = EN ? 'apa' : 'abnt', OTHER = EN ? 'abnt' : 'apa';
+    window.MCTestCite = { ref: REF, main: MAIN, copy: copy };
+
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+    function copy(text, btn) {
+        function done() {
+            if (!btn) return;
+            var old = btn.innerHTML; btn.classList.add('ok'); btn.textContent = '✓ ' + T.copied;
+            setTimeout(function () { btn.innerHTML = old; btn.classList.remove('ok'); }, 1600);
+        }
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+        function fallback() {
+            var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove(); done();
+        }
+    }
+
+    // ---- cartão "Como citar"
+    document.getElementById('citeRef').innerHTML = esc(REF[MAIN]).replace(/(https:\/\/doi\.org\/\S+|10\.1002\/cae\.70132)/,
+        '<a href="https://doi.org/10.1002/cae.70132" target="_blank" rel="noopener">$1</a>');
+    [].forEach.call(document.querySelectorAll('#citar [data-l], #citeModal [data-l]'), function (el) { el.textContent = T[el.getAttribute('data-l')]; });
+    document.querySelector('#citar [data-cite-copy="other"]').textContent = T.other;
+    document.getElementById('citar').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-cite-copy]');
+        if (!b) return;
+        var k = b.getAttribute('data-cite-copy');
+        copy(k === 'main' ? REF[MAIN] : k === 'other' ? REF[OTHER] : REF.bibtex, b);
+    });
+
+    // ---- "Citar" em cada publicação: referência exata pelo DOI (doi.org, metadados da editora)
+    var modal = document.getElementById('citeModal'), out = document.getElementById('citeOut'), cur = null, fmt = EN ? 'apa' : 'abnt';
+    var ACCEPT = {
+        bibtex: 'application/x-bibtex',
+        apa: 'text/x-bibliography; style=apa; locale=en-US',
+        abnt: 'text/x-bibliography; style=associacao-brasileira-de-normas-tecnicas; locale=pt-BR'
+    };
+    function doiOf(a) { var m = (a.getAttribute('href') || '').match(/doi\.org\/(10\.[^?#\s]+)/i); return m ? decodeURIComponent(m[1]) : null; }
+    function cacheGet(k) { try { return sessionStorage.getItem('mctest.cite.' + k); } catch (e) { return null; } }
+    function cacheSet(k, v) { try { sessionStorage.setItem('mctest.cite.' + k, v); } catch (e) {} }
+    function show() {
+        [].forEach.call(document.querySelectorAll('#citeTabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-fmt') === fmt); });
+        out.classList.toggle('code', fmt === 'bibtex');
+        var key = fmt + '|' + cur.doi, hit = cacheGet(key);
+        if (hit) { out.textContent = hit; return; }
+        out.textContent = T.loading;
+        var want = key;
+        fetch('https://doi.org/' + cur.doi, {headers: {Accept: ACCEPT[fmt]}})
+            .then(function (r) { if (!r.ok) throw r.status; return r.text(); })
+            .then(function (t) {
+                t = t.trim();
+                if (fmt === 'bibtex') t = t.replace(/, (\w+)=/g, ',\n  $1 = ').replace(/ }$/, '\n}');
+                cacheSet(want, t);
+                if (cur && fmt + '|' + cur.doi === want) out.textContent = t;
+            })
+            .catch(function () {
+                if (cur && fmt + '|' + cur.doi === want) out.textContent = T.fail + '\n\n' + cur.title + '\n' + cur.meta + '\nhttps://doi.org/' + cur.doi;
+            });
+    }
+    function openCite(a) {
+        cur = {doi: doiOf(a), title: (a.querySelector('.pub-title') || a).textContent.trim(),
+               meta: ((a.querySelector('.pub-meta') || {}).textContent || '').replace(/\s+/g, ' ').trim()};
+        document.getElementById('citeModalTitle').textContent = cur.title;
+        document.getElementById('citeDoi').href = 'https://doi.org/' + cur.doi;
+        document.getElementById('citeSrc').textContent = T.src;
+        modal.classList.add('open'); show();
+        document.getElementById('citeCopy').focus();
+    }
+    function closeCite() { modal.classList.remove('open'); cur = null; }
+    document.getElementById('citeTabs').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-fmt]'); if (b && cur) { fmt = b.getAttribute('data-fmt'); show(); }
+    });
+    document.getElementById('citeCopy').addEventListener('click', function () { copy(out.textContent, this); });
+    document.getElementById('citeClose').addEventListener('click', closeCite);
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeCite(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('open')) closeCite(); });
+
+    // as publicações vêm DEPOIS deste cartão na página: só procurá-las quando o documento terminar de carregar
+    var items = [];
+    function initPubs() {
+    items = [].filter.call(document.querySelectorAll('a.pub-item'), function (a) { return !!doiOf(a); });
+    items.forEach(function (a) {
+        var h = a.querySelector('.pub-header > div') || a.querySelector('.pub-header') || a;
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'pub-cite'; b.textContent = T.cite;
+        b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openCite(a); });
+        h.appendChild(b);
+    });
+
+    // ---- contagem de citações (Crossref), só quando a seção de publicações é aberta; guardada por 7 dias
+    var KEY = 'mctest.crossref.v1', WEEK = 7 * 864e5, loaded = false;
+    function counts() {
+        if (loaded) return; loaded = true;
+        var cache = {};
+        try { cache = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+        var queue = items.slice(), running = 0;
+        function badge(a, n) {
+            if (!n) return;
+            var s = document.createElement('span'); s.className = 'pub-cites'; s.textContent = n + ' ' + T.cites; s.title = 'Crossref';
+            (a.querySelector('.pub-header > div') || a).insertBefore(s, a.querySelector('.pub-cite'));
+        }
+        function finish() {
+            try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) {}
+        }
+        function next() {
+            if (!queue.length) { if (!running) finish(); return; }
+            var a = queue.shift(), d = doiOf(a).toLowerCase(), c = cache[d];
+            if (c && Date.now() - c.t < WEEK) { badge(a, c.n); next(); return; }
+            running++;
+            fetch('https://api.crossref.org/works/' + encodeURIComponent(d))
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (j) { var n = j && j.message ? j.message['is-referenced-by-count'] || 0 : 0; cache[d] = {n: n, t: Date.now()}; badge(a, n); })
+                .catch(function () {})
+                .then(function () { running--; next(); });
+        }
+        for (var k = 0; k < 4; k++) next();
+    }
+    // busca as contagens só quando a pessoa abre "Publicações" (não pesa no carregamento da página inicial)
+    var hdr = document.querySelector('[data-target="#secPublications"]');
+    if (hdr) hdr.addEventListener('click', function () { setTimeout(counts, 50); });
+    if (document.querySelector('#secPublications.show') || location.hash === '#secPublications') counts();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPubs); else initPubs();
+})();
+</script>

@@ -6597,3 +6597,15 @@ msgstr "Ver versão para desenvolvimento e backup diário:"
 #: main/templates/index.html
 msgid "publications on teaching — with a special focus on Computing — many of them originating from the <strong>MCTest</strong> project."
 msgstr "publicações na área de ensino — com foco especial em Computação — muitas delas originadas do projeto <strong>MCTest</strong>."
+
+#: main/templates
+msgid "How to cite MCTest"
+msgstr "Como citar o MCTest"
+
+#: main/templates
+msgid "Used MCTest in research, a thesis or a teaching report? Please cite:"
+msgstr "Usou o MCTest em pesquisa, numa dissertação ou num relato de ensino? Cite:"
+
+#: main/templates
+msgid "How to cite"
+msgstr "Como citar"

@@ -119,6 +119,13 @@
     .mtt-card p { font-size: .9rem !important; margin: 0 0 .7rem !important; }
     .mtt-card a.btnl { display: inline-block; margin: .15rem .35rem .15rem 0; padding: .38rem .85rem; border-radius: 999px; font-size: .84rem; font-weight: 700;
                        background: var(--brand); color: #fff; text-decoration: none; }
+    .mtt-citebar { width: 100%; max-width: 880px; margin-top: 1rem; text-align: left; border: 1px dashed var(--brand); border-radius: 14px;
+                   padding: .8rem 1.1rem; font-size: .88rem; color: var(--ink); background: color-mix(in srgb, var(--brand) 5%, transparent); }
+    .mtt-citebar span { color: var(--ink2); }
+    .mtt-citebar div { margin-top: .5rem; }
+    .mtt-citebar .btnl { display: inline-block; margin: .15rem .35rem .15rem 0; padding: .32rem .8rem; border-radius: 999px; font-size: .8rem;
+                         font-weight: 700; background: var(--brand); color: #fff; text-decoration: none; border: 1px solid var(--brand); cursor: pointer; }
+    .mtt-citebar .btnl.ghost { background: transparent; color: var(--brand); }
     .mtt-card a.btnl.ghost { background: transparent; color: var(--brand); border: 1px solid var(--brand); }
 
     .mtt-foot { display: flex; align-items: center; gap: .8rem; padding: .7rem 1.1rem; border-top: 1px solid var(--line); }
@@ -348,12 +355,14 @@
                 p: 'O MCTest é de código aberto (AGPL) e qualquer instituição pode instalá-lo no seu próprio servidor.',
                 c1: ['Sou professor da UFABC', 'Peça ao coordenador da sua disciplina para cadastrá-lo — ele pode incluir vários professores de uma vez, por CSV. Depois, é só entrar no MCTest e criar a sua primeira prova.'],
                 c2: ['Sou de outra instituição', 'Baixe o código no GitHub e instale com o script de instalação. O livro explica todo o processo, passo a passo.'],
-                gh: 'Código no GitHub', book: 'Livro' },
+                gh: 'Código no GitHub', book: 'Livro',
+                cite: 'Usou o MCTest em pesquisa ou num relato de ensino? Cite:', copyBib: 'Copiar BibTeX', howCite: 'Como citar' },
           en: { k: 'Ready to start?', t: 'Free software, made at a public university',
                 p: 'MCTest is open source (AGPL) and any institution can install it on its own server.',
                 c1: ['I teach at UFABC', 'Ask your course coordinator to register you — they can add many professors at once by CSV. Then just sign in and build your first exam.'],
                 c2: ['I am from another institution', 'Get the code on GitHub and install it with the setup script. The book walks through the whole process, step by step.'],
-                gh: 'Code on GitHub', book: 'Book' } }
+                gh: 'Code on GitHub', book: 'Book',
+                cite: 'Used MCTest in research or a teaching report? Please cite:', copyBib: 'Copy BibTeX', howCite: 'How to cite' } }
     ];
 
     var $ = function (id) { return document.getElementById(id); };
@@ -448,6 +457,11 @@
                  '<div class="mtt-card"><h4>🌍 ' + esc(t.c2[0]) + '</h4><p>' + esc(t.c2[1]) + '</p>' +
                  '<a class="btnl" href="' + GH + '" target="_blank" rel="noopener">' + esc(t.gh) + '</a>' +
                  '<a class="btnl ghost" href="' + BOOK + '" target="_blank" rel="noopener">' + esc(t.book) + '</a></div></div>';
+            h += '<div class="mtt-citebar"><b>❝ ' + esc(t.cite) + '</b> <span>Zampirolli, F. A. et al. (2026). Intelligent Feedback for Individualized ' +
+                 'Introductory Programming Exercises. <i>Computer Applications in Engineering Education</i>, 34(1), e70132.</span>' +
+                 '<div><button type="button" class="btnl" id="mttCopyBib">' + esc(t.copyBib) + '</button>' +
+                 '<a class="btnl ghost" href="https://doi.org/10.1002/cae.70132" target="_blank" rel="noopener">DOI</a>' +
+                 '<a class="btnl ghost" href="#citar" data-close="1">' + esc(t.howCite) + '</a></div></div>';
         }
         $('mttText').innerHTML = h;
         $('mttText').scrollTop = 0;
@@ -540,6 +554,8 @@
     root.addEventListener('click', function (e) {
         var g = e.target.closest('[data-go]');
         if (g) { go(+g.getAttribute('data-go')); return; }
+        if (e.target.closest('#mttCopyBib') && window.MCTestCite) { window.MCTestCite.copy(window.MCTestCite.ref.bibtex, e.target.closest('#mttCopyBib')); return; }
+        if (e.target.closest('[data-close]')) { close(); return; }
         var l = e.target.closest('[data-lang]');
         if (l) { setLang(l.getAttribute('data-lang')); return; }
         if (e.target === root) close();
