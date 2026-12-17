@@ -2,26 +2,27 @@
 {# "Como citar o MCTest" + botão "Citar" em cada publicação (.pub-item com DOI). #}
 {# A citação preferida é a mesma de mctest/citation.py e de CITATION.cff: ao trocar, troque nos três. #}
 <style>
-    .cite-card { border: 0; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 22px -10px rgba(67, 56, 202, .45); margin-bottom: 1.5rem; }
-    .cite-card .cite-head { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 60%, #db2777 100%); color: #fff; padding: .9rem 1.3rem;
-                            display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
-    .cite-card .cite-head h4 { margin: 0; font-weight: 800; font-size: 1.2rem; }
-    .cite-card .cite-head small { opacity: .9; }
-    .cite-body { padding: 1.1rem 1.3rem 1.2rem; background: #fff; }
-    .cite-ref { font-size: .95rem; line-height: 1.55; color: #1f2335; background: #f5f6fb; border: 1px solid #e3e6f0; border-left: 4px solid #4f46e5;
-                border-radius: 8px; padding: .75rem .95rem; margin-bottom: .8rem; }
-    .cite-ref a { color: #4338ca; }
-    .cite-actions { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
-    .cite-btn { border: 1px solid #c7c9f5; background: #fff; color: #4338ca; border-radius: 999px; padding: .3rem .85rem; font-size: .84rem;
-                font-weight: 700; cursor: pointer; text-decoration: none !important; display: inline-flex; align-items: center; gap: .35rem; }
-    .cite-btn:hover { background: #eef0ff; color: #3730a3; }
-    .cite-btn.solid { background: #4f46e5; color: #fff; border-color: #4f46e5; }
-    .cite-btn.solid:hover { background: #4338ca; color: #fff; }
-    .cite-btn.ok { background: #059669 !important; border-color: #059669 !important; color: #fff !important; }
-    .cite-item { margin-bottom: 1rem; }
-    .cite-tag { font-size: .78rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #6d28d9; margin-bottom: .3rem; }
-    .cite-ref { margin-bottom: .55rem; }
-    .cite-note { font-size: .8rem; color: #6b7088; margin-top: .7rem; }
+    .cite-card { border: 1px solid #e6e8f0; border-radius: 12px; background: #fcfcfe; padding: 1.1rem 1.4rem 1rem; margin: 0 0 1.5rem; }
+    .cite-card h5 { margin: 0; font-size: 1.02rem; font-weight: 700; color: #3f3d8f; letter-spacing: .01em; }
+    .cite-card h5 .q { color: #a5a3d9; font-family: Georgia, serif; font-size: 1.5rem; line-height: 0; vertical-align: -.32rem; margin-right: .3rem; }
+    .cite-card .cite-sub { font-size: .84rem; color: #7a7f96; margin: .2rem 0 .9rem; }
+    .cite-item { padding: .55rem 0 .6rem; border-top: 1px dashed #e3e5ee; }
+    .cite-tag { font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #9a9fb5; margin-bottom: .2rem; }
+    .cite-ref { font-size: .9rem; line-height: 1.55; color: #2d3142; }
+    .cite-actions { margin-top: .3rem; font-size: .78rem; }
+    .cite-btn { border: 0; background: none; padding: 0; color: #5b5bd6; font-weight: 600; cursor: pointer; text-decoration: none !important; }
+    .cite-btn:hover { color: #3730a3; text-decoration: underline !important; }
+    .cite-actions .cite-btn + .cite-btn::before { content: "·"; color: #c3c6d6; margin: 0 .45rem; display: inline-block; text-decoration: none; }
+    .cite-btn.ok { color: #059669 !important; }
+    .cite-note { font-size: .74rem; color: #9a9fb5; margin-top: .5rem; padding-top: .55rem; border-top: 1px dashed #e3e5ee; }
+
+    /* janela do botão "Citar" */
+    .cite-box .cite-btn { border: 1px solid #c7c9f5; border-radius: 999px; padding: .3rem .85rem; font-size: .84rem; font-weight: 700;
+                          display: inline-flex; align-items: center; gap: .35rem; }
+    .cite-box .cite-btn:hover { background: #eef0ff; text-decoration: none !important; }
+    .cite-box .cite-btn.solid { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .cite-box .cite-btn.solid:hover { background: #4338ca; color: #fff; }
+    .cite-box .cite-btn.ok { background: #059669 !important; border-color: #059669 !important; color: #fff !important; }
 
     /* botão "Citar" em cada publicação */
     .pub-cite { border: 1px solid #d5d8ea; background: #fff; color: #4338ca; border-radius: 999px; padding: 1px 9px; font-size: 11.5px;
@@ -50,34 +51,24 @@
     .cite-x { border: 0; background: transparent; font-size: 1.1rem; cursor: pointer; color: #5b6178; }
 </style>
 
-<div class="card cite-card" id="citar">
-    <div class="cite-head mt-keep-colors">
-        <h4>❝ {% trans "How to cite MCTest" %}</h4>
-        <small>{% trans "Used MCTest in research, a thesis or a teaching report? We would appreciate it if you cited:" %}</small>
-    </div>
-    <div class="cite-body">
-        <div class="cite-item" data-ref="book">
-            <div class="cite-tag">📘 <span data-l="bookTag"></span></div>
-            <div class="cite-ref"></div>
-            <div class="cite-actions">
-                <button type="button" class="cite-btn solid mt-keep-colors" data-cite-copy="main">📋 <span data-l="copyRef"></span></button>
-                <button type="button" class="cite-btn" data-cite-copy="bibtex">BibTeX</button>
-                <button type="button" class="cite-btn" data-cite-copy="other" data-l="other"></button>
-                <a class="cite-btn" href="https://fzampirolli.github.io/publications/2023-mctest-livro/" target="_blank" rel="noopener"><span data-l="bookLink"></span> ↗</a>
-                <a class="cite-btn" href="https://github.com/fzampirolli/mctest" target="_blank" rel="noopener">GitHub ↗</a>
-            </div>
+<div class="cite-card" id="citar">
+    <h5><span class="q">❝</span>{% trans "How to cite MCTest" %}</h5>
+    <div class="cite-sub">{% trans "Used MCTest in research, a thesis or a teaching report? We would appreciate it if you cited:" %}</div>
+    <div class="cite-item" data-ref="book">
+        <div class="cite-tag" data-l="bookTag"></div>
+        <div class="cite-ref"></div>
+        <div class="cite-actions">
+            <button type="button" class="cite-btn" data-cite-copy="main" data-l="copyRef"></button><button type="button" class="cite-btn" data-cite-copy="other" data-l="copyOther"></button><button type="button" class="cite-btn" data-cite-copy="bibtex">BibTeX</button><a class="cite-btn" href="https://fzampirolli.github.io/publications/2023-mctest-livro/" target="_blank" rel="noopener"><span data-l="bookLink"></span> ↗</a><a class="cite-btn" href="https://github.com/fzampirolli/mctest" target="_blank" rel="noopener">GitHub ↗</a>
         </div>
-        <div class="cite-item" data-ref="cae">
-            <div class="cite-tag">📄 <span data-l="caeTag"></span></div>
-            <div class="cite-ref"></div>
-            <div class="cite-actions">
-                <button type="button" class="cite-btn solid mt-keep-colors" data-cite-copy="apa">📋 <span data-l="copyApa"></span></button>
-                <button type="button" class="cite-btn" data-cite-copy="bibtex">BibTeX</button>
-                <a class="cite-btn" href="https://doi.org/10.1002/cae.70132" target="_blank" rel="noopener">DOI ↗</a>
-            </div>
-        </div>
-        <div class="cite-note" data-l="note"></div>
     </div>
+    <div class="cite-item" data-ref="cae">
+        <div class="cite-tag" data-l="caeTag"></div>
+        <div class="cite-ref"></div>
+        <div class="cite-actions">
+            <button type="button" class="cite-btn" data-cite-copy="apa" data-l="copyApa"></button><button type="button" class="cite-btn" data-cite-copy="bibtex">BibTeX</button><a class="cite-btn" href="https://doi.org/10.1002/cae.70132" target="_blank" rel="noopener">DOI ↗</a>
+        </div>
+    </div>
+    <div class="cite-note" data-l="note"></div>
 </div>
 
 <div class="cite-modal" id="citeModal" role="dialog" aria-modal="true" aria-labelledby="citeModalTitle">
@@ -99,15 +90,15 @@
 (function () {
     var EN = (document.documentElement.lang || 'pt').slice(0, 2) === 'en';
     var T = EN ? {
-        copyRef: 'Copy (APA)', copyApa: 'Copy (APA)', other: 'ABNT', bookTag: 'The MCTest book (2023)', caeTag: 'Latest article (2026)', bookLink: 'Book', copy: 'Copy', copied: 'Copied!', loading: 'Fetching the reference from doi.org…',
+        copyRef: 'Copy APA', copyApa: 'Copy APA', copyOther: 'Copy ABNT', other: 'ABNT', bookTag: 'Book · 2023', caeTag: 'Latest article · 2026', bookLink: 'Book', copy: 'Copy', copied: 'Copied!', loading: 'Fetching the reference from doi.org…',
         fail: 'Could not reach doi.org now; basic data below.', src: 'Source: doi.org (publisher metadata)', cite: '❝ Cite',
         cites: 'cited',
-        note: 'The software itself also has a DOI on Zenodo (10.5281/zenodo.25255867), and GitHub offers “Cite this repository”. Each publication above has a ❝ Cite button.'
+        note: 'Software DOI on Zenodo: 10.5281/zenodo.25255867 · each publication above has a ❝ Cite button.'
     } : {
-        copyRef: 'Copiar (ABNT)', copyApa: 'Copiar (APA)', other: 'APA', bookTag: 'O livro do MCTest (2023)', caeTag: 'Artigo mais recente (2026)', bookLink: 'Livro', copy: 'Copiar', copied: 'Copiado!', loading: 'Buscando a referência no doi.org…',
+        copyRef: 'Copiar ABNT', copyApa: 'Copiar APA', copyOther: 'Copiar APA', other: 'APA', bookTag: 'Livro · 2023', caeTag: 'Artigo mais recente · 2026', bookLink: 'Livro', copy: 'Copiar', copied: 'Copiado!', loading: 'Buscando a referência no doi.org…',
         fail: 'Não foi possível consultar o doi.org agora; dados básicos abaixo.', src: 'Fonte: doi.org (metadados da editora)', cite: '❝ Citar',
         cites: 'citações',
-        note: 'O software também tem DOI no Zenodo (10.5281/zenodo.25255867), e o GitHub oferece “Cite this repository”. Cada publicação acima tem um botão ❝ Citar.'
+        note: 'DOI do software no Zenodo: 10.5281/zenodo.25255867 · cada publicação acima tem um botão ❝ Citar.'
     };
     var REF = {
         book: {
@@ -127,7 +118,7 @@
     function copy(text, btn) {
         function done() {
             if (!btn) return;
-            var old = btn.innerHTML; btn.classList.add('ok'); btn.textContent = '✓ ' + T.copied;
+            var old = btn.innerHTML; btn.classList.add('ok'); btn.textContent = '✓ ' + T.copied;   // volta ao texto original abaixo
             setTimeout(function () { btn.innerHTML = old; btn.classList.remove('ok'); }, 1600);
         }
         if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
@@ -140,7 +131,8 @@
     // ---- cartão "Como citar": o livro primeiro, depois o artigo mais recente
     [].forEach.call(document.querySelectorAll('#citar .cite-item'), function (it) {
         var r = REF[it.getAttribute('data-ref')];
-        it.querySelector('.cite-ref').textContent = r[MAIN] || r.apa;   // o artigo da CAE (periódico internacional) só em APA
+        // hífens do ISBN não quebram a linha (só na exibição; o texto copiado continua com hífen comum)
+        it.querySelector('.cite-ref').textContent = (r[MAIN] || r.apa).replace(/ISBN [\d-]+/, function (m) { return m.replace(/-/g, '\u2011'); });   // o artigo da CAE (periódico internacional) só em APA
     });
     [].forEach.call(document.querySelectorAll('#citar [data-l], #citeModal [data-l]'), function (el) { el.textContent = T[el.getAttribute('data-l')]; });
     document.getElementById('citar').addEventListener('click', function (e) {
