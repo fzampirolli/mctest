@@ -2,20 +2,19 @@
 {# "Como citar o MCTest" + botão "Citar" em cada publicação (.pub-item com DOI). #}
 {# A citação preferida é a mesma de mctest/citation.py e de CITATION.cff: ao trocar, troque nos três. #}
 <style>
-    .cite-card { border: 1px solid #e6e8f0; border-radius: 12px; background: #fcfcfe; padding: 1.1rem 1.4rem 1rem; margin: 0 0 1.5rem; }
-    /* título com a mesma fonte dos cabeçalhos das seções (ex.: "Para verificação": h4, peso 600) */
-    .cite-card h4 { margin: 0; font-weight: 600; letter-spacing: .5px; }
-    .cite-card h4 .q { font-family: Georgia, serif; line-height: 0; margin-right: 1rem; }
-    .cite-card .cite-sub { font-size: .84rem; color: #7a7f96; margin: .2rem 0 .9rem; }
-    .cite-item { padding: .55rem 0 .6rem; border-top: 1px dashed #e3e5ee; }
-    .cite-tag { font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #9a9fb5; margin-bottom: .2rem; }
-    .cite-ref { font-size: .9rem; line-height: 1.55; color: #2d3142; }
-    .cite-actions { margin-top: .3rem; font-size: .78rem; }
-    .cite-btn { border: 0; background: none; padding: 0; color: #5b5bd6; font-weight: 600; cursor: pointer; text-decoration: none !important; }
+    /* o cartão segue o mesmo padrão das seções da página (card + card-header + collapse) */
+    #citar .cite-sub { font-size: .9rem; color: #6b7088; margin-bottom: 1rem; }
+    .cite-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 860px) { .cite-grid { grid-template-columns: 1fr; } }
+    .cite-item { display: flex; flex-direction: column; border: 1px solid #edeef5; border-radius: 10px; padding: .9rem 1rem .8rem; background: #fafbfe; }
+    .cite-tag { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8b90a8; margin-bottom: .35rem; }
+    .cite-ref { font-size: .88rem; line-height: 1.55; color: #2d3142; flex: 1; }
+    .cite-actions { margin-top: .7rem; font-size: .8rem; }
+    .cite-btn { border: 0; background: none; padding: 0; color: #4f46e5; font-weight: 600; cursor: pointer; text-decoration: none !important; }
     .cite-btn:hover { color: #3730a3; text-decoration: underline !important; }
-    .cite-actions .cite-btn + .cite-btn::before { content: "·"; color: #c3c6d6; margin: 0 .45rem; display: inline-block; text-decoration: none; }
+    .cite-actions .cite-btn + .cite-btn::before { content: "·"; color: #c3c6d6; margin: 0 .5rem; display: inline-block; }
     .cite-btn.ok { color: #059669 !important; }
-    .cite-note { font-size: .74rem; color: #9a9fb5; margin-top: .5rem; padding-top: .55rem; border-top: 1px dashed #e3e5ee; }
+    .cite-note { font-size: .78rem; color: #8b90a8; margin-top: .9rem; }
 
     /* janela do botão "Citar" */
     .cite-box .cite-btn { border: 1px solid #c7c9f5; border-radius: 999px; padding: .3rem .85rem; font-size: .84rem; font-weight: 700;
@@ -50,24 +49,32 @@
     .cite-x { border: 0; background: transparent; font-size: 1.1rem; cursor: pointer; color: #5b6178; }
 </style>
 
-<div class="cite-card" id="citar">
-    <h4><span class="q">❝</span>{% trans "How to cite MCTest" %}</h4>
-    <div class="cite-sub">{% trans "Used MCTest in research, a thesis or a teaching report? We would appreciate it if you cited:" %}</div>
-    <div class="cite-item" data-ref="book">
-        <div class="cite-tag" data-l="bookTag"></div>
-        <div class="cite-ref"></div>
-        <div class="cite-actions">
-            <button type="button" class="cite-btn" data-cite-copy="main" data-l="copyRef"></button><button type="button" class="cite-btn" data-cite-copy="other" data-l="copyOther"></button><button type="button" class="cite-btn" data-cite-copy="bibtex">BibTeX</button><a class="cite-btn" href="https://fzampirolli.github.io/publications/2023-mctest-livro/" target="_blank" rel="noopener"><span data-l="bookLink"></span> ↗</a><a class="cite-btn" href="https://github.com/fzampirolli/mctest" target="_blank" rel="noopener">GitHub ↗</a>
+<div class="card mb-4 shadow-sm border-0" id="citar">
+    <div class="card-header bg-white" style="cursor: pointer;" data-toggle="collapse" data-target="#secCite">
+        <h4 class="m-0"><span class="mr-3" style="font-family: Georgia, serif; font-size: 1.35em; line-height: 0; vertical-align: -.18em;">❝</span>{% trans "How to cite MCTest" %}</h4>
+    </div>
+    <div id="secCite" class="collapse">
+        <div class="card-body">
+            <div class="cite-sub">{% trans "Used MCTest in research, a thesis or a teaching report? We would appreciate it if you cited:" %}</div>
+            <div class="cite-grid">
+                <div class="cite-item" data-ref="book">
+                    <div class="cite-tag" data-l="bookTag"></div>
+                    <div class="cite-ref"></div>
+                    <div class="cite-actions">
+                        <button type="button" class="cite-btn" data-cite-copy="main" data-l="copyRef"></button><button type="button" class="cite-btn" data-cite-copy="other" data-l="copyOther"></button><button type="button" class="cite-btn" data-cite-copy="bibtex">BibTeX</button><a class="cite-btn" href="https://fzampirolli.github.io/publications/2023-mctest-livro/" target="_blank" rel="noopener"><span data-l="bookLink"></span> ↗</a><a class="cite-btn" href="https://github.com/fzampirolli/mctest" target="_blank" rel="noopener">GitHub ↗</a>
+                    </div>
+                </div>
+                <div class="cite-item" data-ref="cae">
+                    <div class="cite-tag" data-l="caeTag"></div>
+                    <div class="cite-ref"></div>
+                    <div class="cite-actions">
+                        <button type="button" class="cite-btn" data-cite-copy="apa" data-l="copyApa"></button><button type="button" class="cite-btn" data-cite-copy="bibtex">BibTeX</button><a class="cite-btn" href="https://doi.org/10.1002/cae.70132" target="_blank" rel="noopener">DOI ↗</a>
+                    </div>
+                </div>
+            </div>
+            <div class="cite-note" data-l="note"></div>
         </div>
     </div>
-    <div class="cite-item" data-ref="cae">
-        <div class="cite-tag" data-l="caeTag"></div>
-        <div class="cite-ref"></div>
-        <div class="cite-actions">
-            <button type="button" class="cite-btn" data-cite-copy="apa" data-l="copyApa"></button><button type="button" class="cite-btn" data-cite-copy="bibtex">BibTeX</button><a class="cite-btn" href="https://doi.org/10.1002/cae.70132" target="_blank" rel="noopener">DOI ↗</a>
-        </div>
-    </div>
-    <div class="cite-note" data-l="note"></div>
 </div>
 
 <div class="cite-modal" id="citeModal" role="dialog" aria-modal="true" aria-labelledby="citeModalTitle">
@@ -227,5 +234,13 @@
     });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPubs); else initPubs();
+    function openFromHash() {
+        if (location.hash !== '#citar') return;
+        var c = document.getElementById('secCite');
+        if (c && window.jQuery && jQuery.fn.collapse) jQuery(c).collapse('show'); else if (c) c.classList.add('show');
+        document.getElementById('citar').scrollIntoView({block: 'start'});
+    }
+    window.addEventListener('hashchange', openFromHash);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openFromHash); else openFromHash();
 })();
 </script>
