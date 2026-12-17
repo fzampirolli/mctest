@@ -6561,3 +6561,27 @@ msgstr "sinal amostrado desenhado pelo código (Shannon-Nyquist); figura com nom
 #: topic
 msgid "generate the PDF of the question (saved version) in a new tab"
 msgstr "gerar o PDF da questão (versão salva) numa nova aba"
+
+#: topic
+msgid "Follow a model"
+msgstr "Seguir modelo"
+
+#: topic
+msgid "rewrites the question in the structure of a model (e.g. VPL)"
+msgstr "reescreve a questão na estrutura de um modelo (ex.: VPL)"
+
+#: topic
+msgid "Model to follow"
+msgstr "Modelo a seguir"
+
+#: topic
+msgid "Same problem and same correct answer; only the structure changes. The proposal is tested before it is shown."
+msgstr "Mesmo problema e mesma resposta correta; só a estrutura muda. A proposta é testada antes de aparecer."
+
+#: topic
+msgid "Multiple choice with items I, II, III"
+msgstr "Múltipla escolha com itens I, II, III"
+
+#: topic
+msgid "Simple multiple choice (no code)"
+msgstr "Múltipla escolha simples (sem código)"

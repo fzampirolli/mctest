@@ -70,7 +70,7 @@ FEEDBACK_MAX = 200          # Answer.answer_feedback max_length
 INSTRUCTIONS_MAX = 2000
 MAX_ANSWERS = 10
 
-MODES = ('improve', 'distractors', 'create', 'fixcode')
+MODES = ('improve', 'distractors', 'create', 'fixcode', 'model')
 
 
 def enabled():
@@ -414,6 +414,10 @@ def parse_fix_response(content, statement):
 def default_instructions(mode, qtype, n_answers, topic='', difficulty='', bloom=''):
     """Sugestão de prompt exibida (editável) na página."""
     n_distr = max(3, (n_answers or 5) - 1)
+    if mode == 'model':
+        return ('Reescreva esta questão seguindo o MODELO escolhido (estrutura do enunciado e do código), '
+                'mantendo o mesmo problema, o mesmo assunto e a mesma resposta correta. '
+                'Aponte nas observações o que o professor deve conferir.')
     if mode == 'fixcode':
         return ('Corrija o código Python do [[def:]] para que rode sem erro em todos os sorteios, mudando o mínimo '
                 'necessário. Confira se o código calcula exatamente o que o enunciado pede e se cada [[code:]] '
@@ -765,3 +769,105 @@ def get_job(job_id, user_id):
     if job['status'] == 'done':
         out['result'] = job['result']
     return out
+
+
+# ---------------------------------------------------------------------------
+# Modo "Seguir modelo": reescreve a questão inteira (enunciado + [[def:]]) na
+# estrutura de um dos modelos do menu Modelos da página 5.4.
+# ---------------------------------------------------------------------------
+MODEL_RULES = {
+    'vpl': (
+        'questão dissertativa de PROGRAMAÇÃO (VPL) corrigida pelo Moodle com casos de teste:\n'
+        '- o enunciado descreve o problema, o formato da ENTRADA (o que o programa lê, um valor por linha) e o '
+        'formato exato da SAÍDA (casas decimais, texto);\n'
+        '- mostra um exemplo com \\noindent \\textbf{Exemplo de Entrada:} e \\textbf{Exemplo de Saída:}, cada um '
+        'num \\begin{verbatim}[[code:caso0_inp]]\\end{verbatim} / [[code:caso0_out]];\n'
+        '- tem \\begin{comment}[[code:moodle_cases]]\\end{comment} (casos escondidos, usados pelo Moodle);\n'
+        '- o código monta cases[\'input\'] e cases[\'output\'] como LISTAS DE TEXTOS (um texto por caso, linhas '
+        'separadas por \\n e terminando em \\n), com uns 10 casos sorteados e diferentes entre si, '
+        'moodle_cases = json.dumps(cases), caso0_inp = cases[\'input\'][0], caso0_out = cases[\'output\'][0];\n'
+        '- se o problema original não lê nada (valores fixos no enunciado), transforme esses valores em ENTRADA '
+        'do programa: cada caso de teste sorteia novos valores, e a saída de cada caso é calculada pelo código;\n'
+        '- a conta da saída é EXATAMENTE a do problema original (mesma fórmula e arredondamento).'),
+    'qm': (
+        'questão de múltipla escolha PARAMÉTRICA: o código sorteia os valores e calcula a correta e os '
+        'distratores (cada distrator nasce de um erro típico), sem repetições, numa lista resp em que resp[0] é a '
+        'correta; as alternativas da questão são [[code:resp[0]]] ... [[code:resp[4]]].'),
+    'simple': (
+        'questão de múltipla escolha SEM código: enunciado direto, sem [[def:]] nem [[code:]].'),
+    'items': (
+        'questão de múltipla escolha com itens I, II, III... gerados por gerar_QM_itens(setTrue, setFalse, '
+        'num_itens, num_alternativas, num_itens_corretos, num_afirmacoes_por_item), com '
+        '\\begin{enumerate}[label=(\\Roman*)] [[code:itens_format]] \\end{enumerate} e alternativas '
+        '[[code:descricoes[0]]] ... [[code:descricoes[4]]].'),
+    'nyquist': (
+        'questão de múltipla escolha PARAMÉTRICA COM FIGURA: o código desenha a figura com matplotlib numa '
+        'figura própria (fig, ax = plt.subplots()), grava em \'./tmp/\' + nome_fig + \'.png\' com nome_fig ÚNICO '
+        'por sorteio, fecha com plt.close(fig); o enunciado usa \\includegraphics[scale=0.5]{[[code:nome_fig]]}; '
+        'a correta e os distratores ficam em resp, como no modelo.'),
+}
+
+SYSTEM_PROMPT_MODEL = SYSTEM_PROMPT_FIX.split('Sua tarefa:')[0] + """Sua tarefa: REESCREVER a questão do professor para que siga a ESTRUTURA do
+MODELO dado (como o enunciado é organizado, como o código gera os valores e o
+que ele precisa definir). Mantenha o MESMO problema, o mesmo assunto, a mesma
+faixa de valores e a mesma resposta correta (mesma fórmula e arredondamento);
+não invente outro exercício e não copie o assunto do modelo. Preserve o estilo
+e as frases do professor sempre que possível. Se o modelo pedir alguma coisa
+que o problema original não tem (ex.: entrada do programa), adapte com o
+mínimo de mudança e explique em OBSERVACOES.
+
+Responda SOMENTE neste formato, sem nada antes ou depois:
+<<<ENUNCIADO>>>
+(a questão COMPLETA reescrita: o LaTeX do enunciado e, se houver código, o bloco
+[[def: ... ]] no fim; sem ```)
+<<<OBSERVACOES>>>
+(1 a 5 linhas: o que mudou para seguir o modelo e o que o professor deve conferir;
+use "ATENÇÃO:" para o que pode ter mudado o sentido da questão)
+<<<FIM>>>"""
+
+
+def build_model_prompt(data, model_key, model_text):
+    statement = str(data.get('statement') or '')[:STATEMENT_MAX].replace('\r', '')
+    answers = [str((a or {}).get('text') or '').strip()[:ANSWER_MAX] for a in (data.get('answers') or [])[:MAX_ANSWERS]]
+    answers = [a for a in answers if a]
+    qtype = 'QT' if data.get('question_type') == 'QT' else 'QM'
+    instructions = str(data.get('instructions') or '').strip()[:INSTRUCTIONS_MAX] or default_instructions('model', qtype, len(answers))
+    rule = MODEL_RULES.get(model_key, '')
+    parts = ['Instruções do professor: ' + instructions, '',
+             'Tipo: ' + ('dissertativa (QT)' if qtype == 'QT' else 'múltipla escolha (QM)'), '',
+             'O que o MODELO "%s" exige: %s' % (model_key, rule), '',
+             'MODELO (só para a estrutura; NÃO copie o assunto):', '<<<MODELO', str(model_text or '')[:6000], 'MODELO>>>', '',
+             'Questão ATUAL do professor, a reescrever:', '<<<ATUAL', statement.rstrip(), 'ATUAL>>>']
+    if answers:
+        parts += ['', 'Alternativas/resposta atuais (não mudam; as variáveis [[code:]] usadas nelas precisam '
+                  'continuar existindo no código, ou explique em OBSERVACOES o que o professor deve trocar):']
+        parts += ['%d. %s' % (k + 1, a) for k, a in enumerate(answers)]
+    return SYSTEM_PROMPT_MODEL, '\n'.join(parts)
+
+
+_MODEL_SEC_RE = re.compile(r'^[ \t]*<<<\s*(ENUNCIADO|OBSERVA[CÇ][OÕ]ES|FIM)\s*>>>[ \t]*$', re.IGNORECASE | re.MULTILINE)
+
+
+def parse_model_response(content):
+    content = (content or '').replace('\r', '')
+    marks = list(_MODEL_SEC_RE.finditer(content))
+    text, obs = None, ''
+    for k, m in enumerate(marks):
+        name = m.group(1).upper()
+        body = content[m.end():marks[k + 1].start() if k + 1 < len(marks) else len(content)]
+        if name == 'ENUNCIADO' and text is None:
+            text = body
+        elif name.startswith('OBSERVA'):
+            obs = _clean(body)
+        elif name == 'FIM':
+            break
+    if text is None or not text.strip():
+        return {'ok': False, 'error': 'A resposta da IA não está no formato esperado (<<<ENUNCIADO>>> ...).',
+                'raw': content[:4000]}
+    text = re.sub(r'^\s*```[a-zA-Z]*\s*\n|\n\s*```\s*$', '', text.strip('\n')).strip('\n')
+    warnings = []
+    if re.search(r'\binput\s*\(|\bopen\s*\(|urllib|requests\.', def_block(text)[2] if def_block(text) else ''):
+        warnings.append('O código proposto usa input(), open() ou rede: isso não funciona no MCTest.')
+    # fixcode: True = mesma tela do "Corrigir código" (diferença por linhas, só "Aplicar tudo", alternativas mantidas)
+    return {'ok': True, 'statement': text[:STATEMENT_MAX + 4000], 'answers': [], 'observations': obs[:1500],
+            'warnings': warnings, 'fixcode': True, 'model': True}

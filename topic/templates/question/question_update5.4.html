@@ -1750,6 +1750,13 @@
                                                 <span>🆕 <b>{% trans "Create from scratch" %}</b><small>{% trans "from the topic and your instructions" %}</small></span></label>
                                             <label class="ai-mode" id="aiModeFix" style="display:none;"><input type="radio" name="ai_mode" form="aiNoForm" value="fixcode" class="ai-mode-input">
                                                 <span>🛠 <b>{% trans "Fix the code" %}</b><small>{% trans "the [[def:]] Python, with the error MCTest found" %}</small></span></label>
+                                            <label class="ai-mode" id="aiModeModel"><input type="radio" name="ai_mode" form="aiNoForm" value="model" class="ai-mode-input">
+                                                <span>📐 <b>{% trans "Follow a model" %}</b><small>{% trans "rewrites the question in the structure of a model (e.g. VPL)" %}</small></span></label>
+                                        </div>
+                                        <div id="aiModelPick" class="mt-2" style="display:none;">
+                                            <label class="field-label" for="aiModelKey">{% trans "Model to follow" %}</label>
+                                            <select id="aiModelKey" class="form-control" style="max-width:420px;"></select>
+                                            <small class="text-muted d-block">{% trans "Same problem and same correct answer; only the structure changes. The proposal is tested before it is shown." %}</small>
                                         </div>
 
                                         <label class="field-label mt-3" for="aiInstructions">
@@ -3085,6 +3092,10 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     findingError: "{% trans "Running the code to find the error" %}",
                     stFind: "{% trans "run the code and find the error" %}",
                     stQueue: "{% trans "wait for the AI server" %}",
+                    mQM: "{% trans "Parametric multiple choice" %}",
+                    mFig: "{% trans "Multiple choice with a figure" %}",
+                    mItems: "{% trans "Multiple choice with items I, II, III" %}",
+                    mSimple: "{% trans "Simple multiple choice (no code)" %}",
                     stWrite: "{% trans "the AI writes the proposal" %}",
                     stTest: "{% trans "MCTest tests it in 10 draws" %}",
                     stCheck: "{% trans "check the proposal" %}",
@@ -3159,7 +3170,27 @@ x0 = random.choice([3, 4, 5, 6, 7])
                 }
 
                 $instr.on('input', function () { edited = true; });
-                $('.ai-mode-input').on('change', function () { setDefault(false); });
+                $('.ai-mode-input').on('change', function () { setDefault(false); syncModel(); });
+
+                // "Follow a model": the models of the Models menu (window.MCTestQ.models), filtered by type
+                var MODEL_OPTS = [['vpl', 'QT', '💻 VPL'], ['qm', 'QM', '🎯 ' + A.mQM], ['nyquist', 'QM', '📶 ' + A.mFig],
+                                  ['items', 'QM', '🔢 ' + A.mItems], ['simple', 'QM', '📝 ' + A.mSimple]];
+                function autoModel() {
+                    var v = $('#id_question_text').val() || '', qt = $('#id_question_type').val() === 'QT';
+                    if (qt) return 'vpl';
+                    if (!/\[\[def:/.test(v)) return 'simple';
+                    if (/gerar_QM_itens/.test(v)) return 'items';
+                    return /\\includegraphics/.test(v) ? 'nyquist' : 'qm';
+                }
+                function syncModel() {
+                    var on = mode() === 'model';
+                    $('#aiModelPick').toggle(on);
+                    if (!on) return;
+                    var qt = $('#id_question_type').val() === 'QT', cur = $('#aiModelKey').val();
+                    var opts = MODEL_OPTS.filter(function (o) { return (o[1] === 'QT') === qt; });
+                    $('#aiModelKey').html(opts.map(function (o) { return '<option value="' + o[0] + '">' + esc(o[2]) + '</option>'; }).join(''));
+                    $('#aiModelKey').val(opts.some(function (o) { return o[0] === cur; }) ? cur : autoModel());
+                }
                 $('#aiResetPrompt').on('click', function () { setDefault(true); });
 
                 function syncType() {
@@ -3170,7 +3201,7 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     $('#aiModeFix').toggle(param);
                     if (!param && mode() === 'fixcode') { $('.ai-mode-input[value=improve]').prop('checked', true); setDefault(false); }
                 }
-                $('#id_question_type').on('change', syncType);
+                $('#id_question_type').on('change', syncType).on('change', syncModel);
                 $('#id_question_text').on('change', syncType);
                 syncType();
                 setDefault(true);
@@ -3196,7 +3227,9 @@ x0 = random.choice([3, 4, 5, 6, 7])
                         topic: $('#id_topic option:selected').text(),
                         difficulty: $('#id_question_difficulty option:selected').text(),
                         bloom: $('#id_question_bloom_taxonomy option:selected').text(),
-                        pasted: $('#aiPasted').val()
+                        pasted: $('#aiPasted').val(),
+                        model_key: mode() === 'model' ? $('#aiModelKey').val() : '',
+                        model_text: mode() === 'model' ? (((window.MCTestQ_models || {})[$('#aiModelKey').val()] || {}).text || '') : ''
                     };
                 }
 
@@ -3211,7 +3244,7 @@ x0 = random.choice([3, 4, 5, 6, 7])
                 // progress card: steps and a timer that ticks every second
                 var tick = null, t0 = 0;
                 function steps(cur) {   // cur: index of the step running now
-                    var list = mode() === 'fixcode' ? [A.stFind, A.stWrite, A.stTest] : [A.stQueue, A.stWrite, A.stCheck];
+                    var list = mode() === 'fixcode' ? [A.stFind, A.stWrite, A.stTest] : mode() === 'model' ? [A.stQueue, A.stWrite, A.stTest] : [A.stQueue, A.stWrite, A.stCheck];
                     $('#aiSteps').html(list.map(function (t, i) {
                         return '<li class="' + (i < cur ? 'done' : i === cur ? 'now' : '') + '"><span class="n">' + (i < cur ? '✓' : i + 1) + '</span>' + esc(t) + '</li>';
                     }).join(''));
@@ -4521,7 +4554,7 @@ x0 = random.choice([3, 4, 5, 6, 7])
                 // =====================================================================
                 // 3. Ready-made models (MCTest standard)
                 // =====================================================================
-                var MODELS = {
+                var MODELS = window.MCTestQ_models = {
                     simple: {type: 'QM', parametric: 'no',
                         answers: [
                             {a: String.raw`$2x\sin x + x^2\cos x$`, f: String.raw`Correto: regra do produto, $(uv)' = u'v + uv'$.`},

@@ -1468,6 +1468,25 @@ def question_ai(request, pk):
                     '\n\nCódigo que você propôs:\n<<<CODIGO\n' + (blk[2].strip('\n') if blk else '') +
                     '\nCODIGO>>>\n\nCorrija esse erro (confira parênteses, colchetes, indentação e nomes) '
                     'e responda de novo no mesmo formato, com o código COMPLETO.')
+    elif data.get('mode') == 'model':
+        # "Seguir modelo": a IA reescreve a questão inteira na estrutura de um modelo do menu Modelos
+        statement = str(data.get('statement') or '')
+        answers = [{'text': str((a or {}).get('text') or '')} for a in (data.get('answers') or [])]
+        system, user_prompt = AIQ.build_model_prompt(data, str(data.get('model_key') or ''), str(data.get('model_text') or ''))
+        masker = AIQ.Masker()
+        parser = AIQ.parse_model_response
+        uid = request.user.pk
+
+        def after(result):   # testa a proposta (10 sorteios) antes de mostrar; 1 nova tentativa se falhar
+            if not AIQ.def_block(result['statement']):
+                return None
+            result['check'] = PCHK.check_proposal(uid, result['statement'], answers, qtype)
+            if not result['check']['errors']:
+                return None
+            err = next((it['msg'] for it in result['check']['items'] if it['level'] == 'error'), '')
+            return ('ATENÇÃO: sua proposta anterior FALHOU ao rodar no MCTest:\n' + err[:900] +
+                    '\n\nQuestão que você propôs:\n<<<PROPOSTA\n' + result['statement'][:8000] +
+                    '\nPROPOSTA>>>\n\nCorrija esse erro e responda de novo no mesmo formato, com a questão COMPLETA.')
     else:
         system, user_prompt, masker = AIQ.build_prompt(data)
 
