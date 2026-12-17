@@ -6445,3 +6445,7 @@ msgstr "🤖 Melhorar a questão com IA"
 #: topic
 msgid "Open this section to ask the AI to improve the statement and the feedback, to create new plausible distractors (wrong answers based on common mistakes) or to create a question from scratch. Write the level of the class and the mistakes you see in class. The proposal shows up for you to review before using it; nothing is saved on its own. Without the AI server, copy the prompt to any chat and paste the answer back."
 msgstr "Abra esta seção para pedir à IA: melhorar o enunciado e os retornos, criar novos distratores plausíveis (alternativas erradas baseadas em erros comuns) ou criar uma questão do zero. Diga o nível da turma e os erros que você vê em aula. A proposta aparece para você revisar antes de usar; nada é salvo sozinho. Sem o servidor de IA, copie o prompt para qualquer chat e cole a resposta de volta."
+
+#: main
+msgid "Your questions with errors: open the list to fix them"
+msgstr "Suas questões com erro: abra a lista para corrigi-las"

@@ -150,6 +150,41 @@
         <ul class="navbar-nav float-right">
             {% if user.is_authenticated %}
 
+                {% if user.groups.all.0.name == 'professor' %}
+                    {# questões do professor com erro (código que falha ou erro grave); some quando não há nenhuma #}
+                    <li class="nav-item" id="navFixItem" style="display:none;">
+                        <a class="nav-link" href="/topic/myquestions/warnings/" id="navFixLink"
+                           style="background:#fff5f5;color:#c92a2a;border-radius:16px;padding:4px 10px;margin:4px 6px 0 0;font-weight:600;">
+                            🩺 {% trans "To fix" %} <span id="navFixCount" class="badge badge-danger" style="border-radius:9px;"></span>
+                        </a>
+                    </li>
+                    <script>
+                    (function () {
+                        var KEY = 'mctest.navFix.{{ user.pk }}', TTL = 120000;   // pede ao servidor no máximo a cada 2 min
+                        function show(n) {
+                            var li = document.getElementById('navFixItem');
+                            if (!li) return;
+                            document.getElementById('navFixCount').textContent = n;
+                            document.getElementById('navFixLink').title = "{% trans "Your questions with errors: open the list to fix them" %}" + ' (' + n + ')';
+                            li.style.display = n > 0 ? '' : 'none';
+                        }
+                        window.mctestNavFix = function (n) {   // a página 5.4 atualiza o número depois de salvar/testar
+                            try { sessionStorage.setItem(KEY, JSON.stringify({n: n, t: Date.now()})); } catch (e) {}
+                            show(n);
+                        };
+                        var c = null;
+                        try { c = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}
+                        if (c && Date.now() - c.t < TTL) { show(c.n); return; }
+                        window.addEventListener('load', function () {
+                            fetch('/topic/myquestions/warnings/?format=count', {credentials: 'same-origin'})
+                                .then(function (r) { return r.ok ? r.json() : null; })
+                                .then(function (r) { if (r && r.ok) window.mctestNavFix(r.errors); })
+                                .catch(function () {});
+                        });
+                    })();
+                    </script>
+                {% endif %}
+
                 <li class="nav-item">
                     <a class="nav-link" href="#">{{ user.username }}:</a>
                 </li>

@@ -1563,12 +1563,18 @@ def question_warnings(request):
     perms = request.user.get_group_permissions()
     if not perms or 'topic.change_question' not in perms:
         return HttpResponse(_('You do not have permission to edit questions.'), status=403)
-    as_json = request.GET.get('format') == 'json'
+    fmt = request.GET.get('format')
+    as_json = fmt in ('json', 'count')   # count: só o número de questões com erro (botão da barra do topo)
     cache_key = 'q54fix:%d:%s' % (request.user.pk, translation.get_language())
+
+    def _reply(d):
+        if fmt == 'count':
+            return JsonResponse({'ok': True, 'errors': sum(1 for x in d['items'] if x['errors'] > 0)})
+        return JsonResponse(d)
     if as_json and request.GET.get('fresh') != '1':
         hit = cache.get(cache_key)   # a lista do topo da página 5.4 é pedida a cada abertura
         if hit is not None:
-            return JsonResponse(hit)
+            return _reply(hit)
     qs = (Question.objects.filter(question_who_created=request.user)
           .select_related('topic').annotate(num_answers=Count('answers2')).order_by('topic__topic_text', 'id'))
     rows, total, n_param = [], 0, 0
@@ -1598,7 +1604,7 @@ def question_warnings(request):
         out.sort(key=lambda x: (-min(x['errors'], 1), x['id']))   # erros primeiro
         data = {'ok': True, 'total': total, 'items': out}
         cache.set(cache_key, data, 60)
-        return JsonResponse(data)
+        return _reply(data)
     only = request.GET.get('all') != '1'
     shown = [r for r in rows if r['warnings'] or r['failed']] if only else rows
     return render(request, 'question/question_warnings.html', {

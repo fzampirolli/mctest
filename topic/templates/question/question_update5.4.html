@@ -4683,6 +4683,7 @@ plt.close(fig)
                         var nErr = fixItems.filter(function (x) { return x.errors > 0; }).length;
                         if (!nErr) fixTab = 'all';
                         var n = nErr || fixItems.length;
+                        if (window.mctestNavFix) window.mctestNavFix(nErr);   // botão da barra do topo
                         $('#fixCount').text(n).toggleClass('warn', !nErr).toggle(n > 0);
                         $('#fixNext').toggle(!!nextFix());
                         var me = fixItems.find(function (x) { return x.id === PK; });
