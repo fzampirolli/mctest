@@ -279,6 +279,11 @@ Por isso o enunciado em LaTeX e o código Python precisam CONVERSAR:
 - toda função (def) que usa uma variável definida fora dela declara, na
   primeira linha do corpo, "global variavel" para CADA uma dessas variáveis;
   o valor da correta vai em "global correctAnswer" + "correctAnswer = ...";
+- NUNCA escreva "[[" ou "]]" dentro do código, nem em comentários: o MCTest
+  lê [[code:...]] em qualquer lugar do texto e termina o bloco [[def:]] no
+  ÚLTIMO "]]";
+- as alternativas são EXATAMENTE as linhas listadas (nada além delas): não
+  suponha prefixos ou textos que não estão lá;
 - nada de input(), print() de depuração, laços que podem não terminar,
   leitura de arquivos ou acesso à rede; o código precisa rodar em poucos
   segundos.
@@ -310,6 +315,21 @@ FIX_EXAMPLE = (
     "código é a que o enunciado pede; cada distrator nasce de um erro típico; a função declara global "
     "as variáveis de fora; o \\% e o \\$ estão escapados no LaTeX."
 )
+
+
+def defuse_comments(code):
+    """"[[" ou "]]" num comentário Python (ex.: "# o enunciado usa [[code:resp[0]]]") é lido pelo MCTest
+    como [[code:]] ou como o fim do [[def:]]: desarma, só dentro dos comentários."""
+    out = []
+    for ln in (code or '').split('\n'):
+        k = ln.find('#')
+        if k >= 0:
+            com = ln[k:]
+            while '[[' in com or ']]' in com:
+                com = com.replace('[[', '[ [').replace(']]', '] ]')
+            ln = ln[:k] + com
+        out.append(ln)
+    return '\n'.join(out)
 
 
 def def_block(text):
@@ -391,6 +411,7 @@ def parse_fix_response(content, statement):
     warnings = []
     if not code.strip():
         return {'ok': False, 'error': 'A IA devolveu o código vazio.', 'raw': content[:4000]}
+    code = defuse_comments(code)
     if ']]' in code:
         warnings.append('O código proposto tem "]]": o MCTest termina o [[def:]] no último "]]"; confira.')
     if re.search(r'\binput\s*\(|\bopen\s*\(|urllib|requests\.', code):
@@ -865,6 +886,11 @@ def parse_model_response(content):
         return {'ok': False, 'error': 'A resposta da IA não está no formato esperado (<<<ENUNCIADO>>> ...).',
                 'raw': content[:4000]}
     text = re.sub(r'^\s*```[a-zA-Z]*\s*\n|\n\s*```\s*$', '', text.strip('\n')).strip('\n')
+    blk = def_block(text)
+    if blk:   # o fim do [[def:]] é o último "]]": desarma "[[" e "]]" dos comentários antes de achá-lo de novo
+        i = text.find('[[def:') + len('[[def:')
+        j = text.rfind(']]')
+        text = text[:i] + defuse_comments(text[i:j]) + text[j:]
     warnings = []
     if re.search(r'\binput\s*\(|\bopen\s*\(|urllib|requests\.', def_block(text)[2] if def_block(text) else ''):
         warnings.append('O código proposto usa input(), open() ou rede: isso não funciona no MCTest.')
