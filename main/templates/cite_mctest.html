@@ -3,8 +3,9 @@
 {# A citação preferida é a mesma de mctest/citation.py e de CITATION.cff: ao trocar, troque nos três. #}
 <style>
     .cite-card { border: 1px solid #e6e8f0; border-radius: 12px; background: #fcfcfe; padding: 1.1rem 1.4rem 1rem; margin: 0 0 1.5rem; }
-    .cite-card h5 { margin: 0; font-size: 1.02rem; font-weight: 700; color: #3f3d8f; letter-spacing: .01em; }
-    .cite-card h5 .q { color: #a5a3d9; font-family: Georgia, serif; font-size: 1.5rem; line-height: 0; vertical-align: -.32rem; margin-right: .3rem; }
+    /* título com a mesma fonte dos cabeçalhos das seções (ex.: "Para verificação": h4, peso 600) */
+    .cite-card h4 { margin: 0; font-weight: 600; letter-spacing: .5px; }
+    .cite-card h4 .q { font-family: Georgia, serif; line-height: 0; margin-right: 1rem; }
     .cite-card .cite-sub { font-size: .84rem; color: #7a7f96; margin: .2rem 0 .9rem; }
     .cite-item { padding: .55rem 0 .6rem; border-top: 1px dashed #e3e5ee; }
     .cite-tag { font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #9a9fb5; margin-bottom: .2rem; }
@@ -50,7 +51,7 @@
 </style>
 
 <div class="cite-card" id="citar">
-    <h5><span class="q">❝</span>{% trans "How to cite MCTest" %}</h5>
+    <h4><span class="q">❝</span>{% trans "How to cite MCTest" %}</h4>
     <div class="cite-sub">{% trans "Used MCTest in research, a thesis or a teaching report? We would appreciate it if you cited:" %}</div>
     <div class="cite-item" data-ref="book">
         <div class="cite-tag" data-l="bookTag"></div>
@@ -90,11 +91,11 @@
     var T = EN ? {
         copyRef: 'Copy APA', copyApa: 'Copy APA', copyOther: 'Copy ABNT', other: 'ABNT', bookTag: 'Book · 2023', caeTag: 'Latest article · 2026', bookLink: 'Book', copy: 'Copy', copied: 'Copied!', loading: 'Fetching the reference from doi.org…',
         fail: 'Could not reach doi.org now; basic data below.', src: 'Source: doi.org (publisher metadata)', cite: 'Cite', srcLocal: 'Source: data on this page', link: 'Link',
-        note: 'Software DOI on Zenodo: 10.5281/zenodo.25255867 · in Publications, click the ❝ before a title to cite it.'
+        note: 'Software DOI on Zenodo: 10.5281/zenodo.25255867 · in Publications, use ❝ Cite before each title.'
     } : {
         copyRef: 'Copiar ABNT', copyApa: 'Copiar APA', copyOther: 'Copiar APA', other: 'APA', bookTag: 'Livro · 2023', caeTag: 'Artigo mais recente · 2026', bookLink: 'Livro', copy: 'Copiar', copied: 'Copiado!', loading: 'Buscando a referência no doi.org…',
         fail: 'Não foi possível consultar o doi.org agora; dados básicos abaixo.', src: 'Fonte: doi.org (metadados da editora)', cite: 'Citar', srcLocal: 'Fonte: dados desta página', link: 'Link',
-        note: 'DOI do software no Zenodo: 10.5281/zenodo.25255867 · em Publicações, clique no ❝ antes do título para citar.'
+        note: 'DOI do software no Zenodo: 10.5281/zenodo.25255867 · em Publicações, use ❝ Citar antes de cada título.'
     };
     var REF = {
         book: {
