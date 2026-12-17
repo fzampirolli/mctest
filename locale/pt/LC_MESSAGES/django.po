@@ -5181,3 +5181,399 @@ msgstr "habilidade θ"
 #: topic/templates/question/question_update5.4.html
 msgid "The steeper the red line, the larger a and the better the question separates students who know from those who don't."
 msgstr "Quanto mais inclinada a reta vermelha, maior o a e melhor a questão separa quem sabe de quem não sabe."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Back to the list of my questions (unsaved changes are lost)"
+msgstr "Voltar à lista das minhas questões (alterações não salvas são perdidas)"
+
+#: topic/templates/question/question_update5.4.html
+msgid "AI assistant"
+msgstr "Assistente de IA"
+
+#: topic/templates/question/question_update5.4.html
+msgid "AI"
+msgstr "IA"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Parametric or not: go to the Description"
+msgstr "Paramétrica ou não: ir para a Descrição"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Number of answers: go to the Answers"
+msgstr "Número de alternativas: ir para as Alternativas"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Accuracy in the corrected exams: go to Statistics"
+msgstr "Taxa de acerto nas provas corrigidas: ir para Estatísticas"
+
+#: topic/templates/question/question_update5.4.html
+msgid "There are warnings: go to the Description and the Answers to see them"
+msgstr "Há avisos: veja-os na Descrição e nas Alternativas"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Click to open or close this section"
+msgstr "Clique para abrir ou fechar esta seção"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Help: click to show or hide the explanation"
+msgstr "Ajuda: clique para mostrar ou ocultar a explicação"
+
+#: topic/templates/question/question_update5.4.html
+msgid "create or improve the description and the answers"
+msgstr "criar ou melhorar a descrição e as alternativas"
+
+#: topic/templates/question/question_update5.4.html
+msgid "What should the AI do?"
+msgstr "O que a IA deve fazer?"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Improve"
+msgstr "Melhorar"
+
+#: topic/templates/question/question_update5.4.html
+msgid "clearer statement, better distractors, feedback"
+msgstr "enunciado mais claro, distratores melhores, feedback"
+
+#: topic/templates/question/question_update5.4.html
+msgid "New distractors"
+msgstr "Novos distratores"
+
+#: topic/templates/question/question_update5.4.html
+msgid "keeps the statement and the correct answer"
+msgstr "mantém o enunciado e a alternativa correta"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Create from scratch"
+msgstr "Criar do zero"
+
+#: topic/templates/question/question_update5.4.html
+msgid "from the topic and your instructions"
+msgstr "a partir do tópico e das suas instruções"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Instructions for the AI"
+msgstr "Instruções para a IA"
+
+#: topic/templates/question/question_update5.4.html
+msgid "suggested prompt — edit as you like"
+msgstr "prompt sugerido — edite à vontade"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Tip: say the level of the class, the misconceptions you see in class, or the number of answers you want."
+msgstr "Dica: diga o nível da turma, os erros que você vê em sala ou quantas alternativas quer."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Discard your edits and restore the suggested prompt for this mode"
+msgstr "Descartar suas edições e restaurar o prompt sugerido para este modo"
+
+#: topic/templates/question/question_update5.4.html
+msgid "restore suggestion"
+msgstr "restaurar sugestão"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Send the prompt and the current (unsaved) question to the AI server; nothing is saved"
+msgstr "Envia o prompt e a questão atual (mesmo sem salvar) ao servidor de IA; nada é salvo"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Generate proposal"
+msgstr "Gerar proposta"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Copy the complete prompt to use in any chat (ChatGPT, Claude, Gemini...)"
+msgstr "Copia o prompt completo para usar em qualquer chat (ChatGPT, Claude, Gemini...)"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Copy prompt"
+msgstr "Copiar prompt"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Paste here the answer you got from another chat, in the same format of the prompt"
+msgstr "Cole aqui a resposta obtida em outro chat, no mesmo formato pedido no prompt"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Paste answer from another chat"
+msgstr "Colar resposta de outro chat"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Server model"
+msgstr "Modelo do servidor"
+
+#: topic/templates/question/question_update5.4.html
+msgid "The AI server is not configured on this MCTest: use Copy prompt / Paste answer."
+msgstr "O servidor de IA não está configurado neste MCTest: use Copiar prompt / Colar resposta."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Read the pasted answer and show it as a proposal"
+msgstr "Lê a resposta colada e mostra como proposta"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Read answer"
+msgstr "Ler resposta"
+
+#: topic/templates/question/question_update5.4.html
+msgid "It usually takes 30 s to 2 min. You can keep editing the other fields."
+msgstr "Costuma levar de 30 s a 2 min. Você pode continuar editando os outros campos."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Proposed description"
+msgstr "Descrição proposta"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Show what the AI added (green) and removed (red)"
+msgstr "Mostra o que a IA acrescentou (verde) e removeu (vermelho)"
+
+#: topic/templates/question/question_update5.4.html
+msgid "changes"
+msgstr "mudanças"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Show the proposed text as it would be saved"
+msgstr "Mostra o texto proposto como ficaria salvo"
+
+#: topic/templates/question/question_update5.4.html
+msgid "final text"
+msgstr "texto final"
+
+#: topic/templates/question/question_update5.4.html
+msgid "added"
+msgstr "acrescentado"
+
+#: topic/templates/question/question_update5.4.html
+msgid "removed"
+msgstr "removido"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Proposed answers"
+msgstr "Alternativas propostas"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Put the proposed description and answers in the form (you still need to Save)"
+msgstr "Coloca a descrição e as alternativas propostas no formulário (ainda é preciso Salvar)"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Apply all"
+msgstr "Aplicar tudo"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Put only the proposed description in the form (you still need to Save)"
+msgstr "Coloca só a descrição proposta no formulário (ainda é preciso Salvar)"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Apply description"
+msgstr "Aplicar descrição"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Put only the proposed answers in the form; answers left over are marked for deletion (you still need to Save)"
+msgstr "Coloca só as alternativas propostas no formulário; as que sobrarem ficam marcadas para excluir (ainda é preciso Salvar)"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Apply answers"
+msgstr "Aplicar alternativas"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Discard the proposal; the form is not changed"
+msgstr "Descarta a proposta; o formulário não muda"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Discard"
+msgstr "Descartar"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Applied to the form. Review it, click Save Changes and then Create-PDF to check the result."
+msgstr "Aplicado ao formulário. Revise, clique em Salvar Alterações e depois em Criar-PDF para conferir o resultado."
+
+#: topic/templates/question/question_update5.4.html
+msgid "The AI only proposes: nothing is saved until you click Save Changes. It can make mistakes (including in math) and does not run the [[def:]] code — the parametric code is sent protected and comes back unchanged. Always check the result with Create-PDF."
+msgstr "A IA só propõe: nada é salvo até você clicar em Salvar Alterações. Ela pode errar (inclusive na matemática) e não executa o código [[def:]] — o código paramétrico vai protegido e volta sem alterações. Confira sempre o resultado com Criar-PDF."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Show or hide an example of parametric question and a LaTeX quick reference"
+msgstr "Mostra ou oculta um exemplo de questão paramétrica e uma referência rápida de LaTeX"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Show the probability of a correct answer for θ from −3 to +3 in a table"
+msgstr "Mostra numa tabela a probabilidade de acerto para θ de −3 a +3"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Generate the PDF of this question (saved version) in a new tab"
+msgstr "Gera o PDF desta questão (versão salva) em uma nova aba"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Open the Google Colab notebook to test the Python code of parametric questions"
+msgstr "Abre o notebook do Google Colab para testar o código Python de questões paramétricas"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Copy the description to the clipboard, to paste in Colab"
+msgstr "Copia a descrição para a área de transferência, para colar no Colab"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Download all your questions in a JSON file"
+msgstr "Baixa todas as suas questões em um arquivo JSON"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Create a copy of this question (saved version) in a new tab"
+msgstr "Cria uma cópia desta questão (versão salva) em uma nova aba"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Send the chosen PNG image to the server"
+msgstr "Envia a imagem PNG escolhida ao servidor"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Terms of use of MCTest"
+msgstr "Termos de uso do MCTest"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Save the question and the answers in the database (Ctrl+S)"
+msgstr "Salva a questão e as alternativas no banco de dados (Ctrl+S)"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Waiting for the AI server..."
+msgstr "Aguardando o servidor de IA..."
+
+#: topic/templates/question/question_update5.4.html
+msgid "The AI is writing the proposal..."
+msgstr "A IA está escrevendo a proposta..."
+
+#: topic/templates/question/question_update5.4.html
+msgid "s"
+msgstr "s"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Prompt copied! Paste it in any chat and then use Paste answer."
+msgstr "Prompt copiado! Cole em qualquer chat e depois use Colar resposta."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Model"
+msgstr "Modelo"
+
+#: topic/templates/question/question_update5.4.html
+msgid "(no changes)"
+msgstr "(sem mudanças)"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Could not contact MCTest. Check your connection and try again."
+msgstr "Não foi possível falar com o MCTest. Verifique a conexão e tente de novo."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Replace the current description and answers with the proposal?"
+msgstr "Substituir a descrição e as alternativas atuais pela proposta?"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Mark to delete this answer when saving"
+msgstr "Marque para excluir esta alternativa ao salvar"
+
+#: topic/templates/question/question_update5.4.html
+msgid "The AI server is not configured on this MCTest."
+msgstr "O servidor de IA não está configurado neste MCTest."
+
+#: topic/templates/question/question_update5.4.html
+msgid "You already have a request in progress. Please wait."
+msgstr "Você já tem um pedido em andamento. Aguarde."
+
+#: topic/templates/question/question_update5.4.html
+msgid "AI server offline"
+msgstr "servidor de IA fora do ar"
+
+#: topic/templates/question/question_update5.4.html
+msgid "model not loaded yet (the first request takes longer)"
+msgstr "modelo ainda não carregado (o primeiro pedido demora mais)"
+
+#: topic/templates/question/question_update5.4.html
+msgid "model loaded"
+msgstr "modelo carregado"
+
+#: topic/templates/question/question_update5.4.html
+msgid "on the GPU"
+msgstr "na GPU"
+
+#: topic/templates/question/question_update5.4.html
+msgid "GPU / model"
+msgstr "GPU / modelo"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Choose the AI node (GPU) and the model; offline nodes cannot be chosen"
+msgstr "Escolha o nó de IA (GPU) e o modelo; nós fora do ar não podem ser escolhidos"
+
+#: topic/templates/question/question_update5.4.html
+msgid "checking the AI nodes..."
+msgstr "verificando os nós de IA..."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Check again which nodes are online and which models are loaded"
+msgstr "Verificar de novo quais nós estão no ar e quais modelos estão carregados"
+
+#: topic/templates/question/question_update5.4.html
+msgid "no AI node online: use Copy prompt / Paste answer"
+msgstr "nenhum nó de IA no ar: use Copiar prompt / Colar resposta"
+
+#: topic/templates/question/question_update5.4.html
+msgid "recommended"
+msgstr "recomendado"
+
+#: topic/templates/question/question_update5.4.html
+msgid "(empty description)"
+msgstr "(descrição vazia)"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Add a new empty answer line (saved only when you click Save Changes)"
+msgstr "Acrescenta uma linha de alternativa vazia (só é gravada ao clicar em Salvar Mudanças)"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Add answer"
+msgstr "Adicionar alternativa"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Empty lines are ignored when saving. In the exam, MCTest shuffles the answers."
+msgstr "Linhas vazias são ignoradas ao salvar. No exame, o MCTest embaralha as alternativas."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Highlighted values are drawn for each student by the [[def:]] code; run Create-PDF to see real values."
+msgstr "Os valores destacados são sorteados para cada estudante pelo código [[def:]]; use Criar-PDF para ver valores reais."
+
+#: topic/templates/question/question_update5.4.html
+msgid "How the student sees it"
+msgstr "Como o estudante vê"
+
+#: topic/templates/question/question_update5.4.html
+msgid "In the exam, the answers are shuffled; here the first one is the correct one (✔)."
+msgstr "No exame, as alternativas são embaralhadas; aqui a primeira é a correta (✔)."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Make this the correct answer: it moves to the first position and the current correct one takes its place"
+msgstr "Tornar esta a alternativa correta: ela vai para a primeira posição e a correta atual ocupa o lugar dela"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Preview"
+msgstr "Prévia"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Show, side by side, how the student will see the question (approximate preview; the PDF is the final word)"
+msgstr "Mostra, lado a lado, como o estudante verá a questão (prévia aproximada; o PDF é a palavra final)"
+
+#: topic/templates/question/question_update5.4.html
+msgid "approximate · the PDF is the final word"
+msgstr "aproximada · o PDF é a palavra final"
+
+#: topic/templates/question/question_update5.4.html
+msgid "image"
+msgstr "imagem"
+
+#: topic/templates/question/question_update5.4.html
+msgid "make correct"
+msgstr "tornar correta"
+
+#: topic/templates/question/question_update5.4.html
+msgid "value drawn by the [[def:]] code"
+msgstr "valor sorteado pelo código [[def:]]"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Put back the description and answers as they were before applying the proposal"
+msgstr "Volta a descrição e as alternativas ao que eram antes de aplicar a proposta"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Undo"
+msgstr "Desfazer"
+
+#: topic/templates/question/question_update5.4.html
+msgid "In [[def:]], the function {f} uses {v} from outside without declaring it: add  global {v}  as the first line of the function (MCTest standard)."
+msgstr "No [[def:]], a função {f} usa {v} de fora dela sem declarar: acrescente  global {v}  na primeira linha da função (padrão MCTest)."

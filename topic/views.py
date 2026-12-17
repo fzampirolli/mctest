@@ -1392,7 +1392,77 @@ def UpdateQuestion(request, pk):
         'form': form,
         'formset': formset,
         'questioninst': question_inst,
+        'ai_enabled': AIQ.enabled(),
+        'ai_defaults': {m: AIQ.default_instructions(
+            m, question_inst.question_type, question_inst.answers2.count(),
+            str(question_inst.topic), question_inst.get_question_difficulty_display(),
+            question_inst.get_question_bloom_taxonomy_display()) for m in AIQ.MODES},
     })
+
+
+#########################################################
+# Assistente de IA para criar/melhorar a questão (página 5.4).
+# A IA só propõe; nada é gravado aqui. Ver topic/ai_question.py.
+from topic import ai_question as AIQ
+from django.views.decorators.http import require_http_methods
+
+
+def _ai_can_edit(request, question_inst):
+    perms = request.user.get_group_permissions()
+    if not perms or 'topic.change_question' not in perms:
+        return False
+    return Utils.validateProfByQuestion(question_inst, request.user) is None
+
+
+@login_required
+@require_http_methods(['POST'])
+def question_ai(request, pk):
+    """POST JSON: action = prompt | start | parse.
+
+    prompt: devolve o prompt completo (para copiar em qualquer chat);
+    start:  inicia a geração no servidor de IA e devolve o id da tarefa;
+    parse:  lê uma resposta colada de outro chat (mesmo formato <<<...>>>).
+    O conteúdo vem do formulário ATUAL (não salvo), não do banco.
+    """
+    question_inst = get_object_or_404(Question, pk=pk)
+    if not _ai_can_edit(request, question_inst):
+        return JsonResponse({'ok': False, 'error': 'forbidden'}, status=403)
+    try:
+        data = json.loads(request.body.decode('utf-8') or '{}')
+    except ValueError:
+        return JsonResponse({'ok': False, 'error': 'JSON inválido'}, status=400)
+    if not isinstance(data, dict):
+        return JsonResponse({'ok': False, 'error': 'JSON inválido'}, status=400)
+
+    system, user_prompt, masker = AIQ.build_prompt(data)
+    qtype = 'QT' if data.get('question_type') == 'QT' else 'QM'
+    action = data.get('action')
+
+    if action == 'status':
+        return JsonResponse({'ok': True, 'nodes': AIQ.nodes_status()})
+    if action == 'prompt':
+        return JsonResponse({'ok': True, 'prompt': AIQ.full_prompt_text(system, user_prompt)})
+    if action == 'parse':
+        pasted = str(data.get('pasted') or '')[:40000]
+        return JsonResponse({'ok': True, 'result': AIQ.parse_response(pasted, masker, qtype)})
+    if action == 'start':
+        if not AIQ.enabled():
+            return JsonResponse({'ok': False, 'error': str(_('The AI server is not configured on this MCTest.'))})
+        job = AIQ.start_job(request.user.pk, pk, system, user_prompt, masker, qtype,
+                            str(data.get('node') or ''), str(data.get('model') or ''))
+        if job is None:
+            return JsonResponse({'ok': False, 'error': str(_('You already have a request in progress. Please wait.'))})
+        return JsonResponse({'ok': True, 'job': job})
+    return JsonResponse({'ok': False, 'error': 'ação desconhecida'}, status=400)
+
+
+@login_required
+def question_ai_job(request, pk, job):
+    out = AIQ.get_job(job, request.user.pk)
+    if out is None:
+        return JsonResponse({'ok': False, 'error': 'not found'}, status=404)
+    out['ok'] = True
+    return JsonResponse(out)
 
 
 #########################################################

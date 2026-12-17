@@ -61,6 +61,8 @@ urlpatterns += [
     path('question/<int:pk>/copy/', views.copy_question, name='copy_question'),
     path('question/<int:pk>/copy/', views.similar_question_ai, name='copy_question'),
     #path('ai-assist/', views.ai_assist, name='ai_assist'),
+    path('question/<int:pk>/ai/', views.question_ai, name='question-ai'),
+    path('question/<int:pk>/ai/<str:job>/', views.question_ai_job, name='question-ai-job'),
     # ai_assist: comentado uso em question_update.html - incluir na versão MCTest 5.4
 ]
 
