@@ -6,7 +6,6 @@ Ao trocar a citação preferida, atualize também CITATION.cff e main/templates/
 
 DOI = '10.1002/cae.70132'
 DOI_URL = 'https://doi.org/' + DOI
-SCHOLAR_URL = 'https://scholar.google.com/citations?user=9jboxEoAAAAJ'
 GITHUB_URL = 'https://github.com/fzampirolli/mctest'
 
 ISBN = '978-65-00-79086-3'
@@ -27,10 +26,8 @@ REF_APA = ('Zampirolli, F. A., Teubl, F., Pisani, P. H., & Paiares e Silva, T. A
 def email_footer(is_en=False):
     """Parágrafo final dos e-mails ao professor."""
     if is_en:
-        return ('\n--\nUsed MCTest in research, a thesis or a teaching report? We would appreciate it if you cited:\n' + BOOK_APA + '\n' + REF_APA +
-                '\nOther publications: ' + SCHOLAR_URL + '\n')
-    return ('\n--\nUsou o MCTest em pesquisa, numa dissertação ou num relato de ensino? Agradecemos se citar:\n' + BOOK_ABNT + '\n' + REF_APA +
-            '\nOutras publicações: ' + SCHOLAR_URL + '\n')
+        return ('\n--\nUsed MCTest in research, a thesis or a teaching report? We would appreciate it if you cited:\n' + BOOK_APA + '\n' + REF_APA + '\n')
+    return ('\n--\nUsou o MCTest em pesquisa, numa dissertação ou num relato de ensino? Agradecemos se citar:\n' + BOOK_ABNT + '\n' + REF_APA + '\n')
 
 
 def latex_short():
