@@ -2261,7 +2261,7 @@ x0 = random.choice([3, 4, 5, 6, 7])
                                             <h6>📄 Create-PDF</h6>
                                             <form action="../createPDF/" method="post" target="_blank" class="needs-saved" id="createPdfForm">
                                                 {% csrf_token %}
-                                                <button title="{% trans "Generate the PDF of this question (saved version) in a new tab" %}" type="submit" class="btn btn-primary btn-workflow">
+                                                <button title="{% trans "Generate the PDF of this question (saved version) in a new tab" %} (Alt+G)" type="submit" class="btn btn-primary btn-workflow">
                                                     {% trans "Create-PDF" %}
                                                 </button>
                                             </form>
@@ -4166,6 +4166,7 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     kAc: "{% trans "after [[code: — suggests the variables of the [[def:]] (↑ ↓ Enter)" %}",
                     kPrev: "{% trans "open or close the preview" %}",
                     kTest: "{% trans "test the code" %}",
+                    kPdf: "{% trans "generate the PDF of the question (saved version) in a new tab" %}",
                     kNext: "{% trans "next question to fix" %}",
                     kEsc: "{% trans "close menus and windows" %}",
                     kHelp: "{% trans "this help" %}",
@@ -4992,7 +4993,7 @@ plt.close(fig)
                 // =====================================================================
                 function showKeys() {
                     var rows = [['Ctrl', 'S', S.kSave], ['Ctrl', 'Z', S.kUndo], ['Tab', '', S.kTab], ['[[code:', '', S.kAc],
-                        ['🖱️', '', S.kHover], ['Alt', 'P', S.kPrev], ['Alt', 'T', S.kTest], ['Alt', '→', S.kNext], ['Esc', '', S.kEsc], ['?', '', S.kHelp]];
+                        ['🖱️', '', S.kHover], ['Alt', 'P', S.kPrev], ['Alt', 'T', S.kTest], ['Alt', 'G', S.kPdf], ['Alt', '→', S.kNext], ['Esc', '', S.kEsc], ['?', '', S.kHelp]];
                     modal('⌨️ ' + esc(S.kbdTitle), '<table class="kbd-table">' + rows.map(function (r) {
                         return '<tr><td style="white-space:nowrap;"><kbd>' + esc(r[0]) + '</kbd>' + (r[1] ? ' + <kbd>' + esc(r[1]) + '</kbd>' : '') + '</td><td>' + esc(r[2]) + '</td></tr>';
                     }).join('') + '</table>');
@@ -5003,6 +5004,7 @@ plt.close(fig)
                     if (e.altKey && !e.ctrlKey && !e.metaKey) {
                         var k = (e.key || '').toLowerCase();
                         if (k === 'p') { e.preventDefault(); $('#previewToggle').trigger('click'); }
+                        else if (k === 'g') { e.preventDefault(); $('#createPdfForm button[type=submit]').trigger('click'); }   // mesmo botão Create-PDF: avisa se há mudanças não salvas
                         else if (k === 't') { e.preventDefault(); if ($('#testCodeBtn').is(':visible')) $('#testCodeBtn').trigger('click'); }
                         else if (e.key === 'ArrowRight' && !isTyping(e.target)) { e.preventDefault(); goNext(); }
                         return;

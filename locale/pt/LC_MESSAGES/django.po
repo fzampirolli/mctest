@@ -6557,3 +6557,7 @@ msgstr "Múltipla escolha com figura"
 #: topic
 msgid "sampled signal drawn by the code (Shannon-Nyquist); new figure name in every draw"
 msgstr "sinal amostrado desenhado pelo código (Shannon-Nyquist); figura com nome novo a cada sorteio"
+
+#: topic
+msgid "generate the PDF of the question (saved version) in a new tab"
+msgstr "gerar o PDF da questão (versão salva) numa nova aba"
