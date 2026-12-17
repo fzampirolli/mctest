@@ -6603,8 +6603,8 @@ msgid "How to cite MCTest"
 msgstr "Como citar o MCTest"
 
 #: main/templates
-msgid "Used MCTest in research, a thesis or a teaching report? Please cite:"
-msgstr "Usou o MCTest em pesquisa, numa dissertação ou num relato de ensino? Cite:"
+msgid "Used MCTest in research, a thesis or a teaching report? We would appreciate it if you cited:"
+msgstr "Usou o MCTest em pesquisa, numa dissertação ou num relato de ensino? Agradecemos se citar:"
 
 #: main/templates
 msgid "How to cite"

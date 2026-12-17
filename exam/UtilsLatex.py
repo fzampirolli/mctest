@@ -513,7 +513,7 @@ class Utils(object):
             with open(path_to_file_VARIATIONS_DB, 'w') as f:
                 # Inicializa a string XML
                 xml_content = '''<?xml version="1.0" encoding="UTF-8"?><quiz>\n'''
-                xml_content += '<!-- Gerado pelo MCTest (%s). Para citar: %s -->\n' % (CITE.GITHUB_URL, CITE.REF_APA.replace('--', '-'))
+                xml_content += '<!-- Gerado pelo MCTest (%s). Para citar: %s -->\n' % (CITE.GITHUB_URL, (CITE.BOOK_APA + ' ' + CITE.REF_APA).replace('--', '-'))
 
                 for q in varia_gab_all:
                     xml_content += str(q) + '\n'

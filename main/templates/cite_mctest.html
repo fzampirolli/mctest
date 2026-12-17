@@ -18,6 +18,9 @@
     .cite-btn.solid { background: #4f46e5; color: #fff; border-color: #4f46e5; }
     .cite-btn.solid:hover { background: #4338ca; color: #fff; }
     .cite-btn.ok { background: #059669 !important; border-color: #059669 !important; color: #fff !important; }
+    .cite-item { margin-bottom: 1rem; }
+    .cite-tag { font-size: .78rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #6d28d9; margin-bottom: .3rem; }
+    .cite-ref { margin-bottom: .55rem; }
     .cite-note { font-size: .8rem; color: #6b7088; margin-top: .7rem; }
 
     /* botão "Citar" em cada publicação */
@@ -50,15 +53,29 @@
 <div class="card cite-card" id="citar">
     <div class="cite-head mt-keep-colors">
         <h4>❝ {% trans "How to cite MCTest" %}</h4>
-        <small>{% trans "Used MCTest in research, a thesis or a teaching report? Please cite:" %}</small>
+        <small>{% trans "Used MCTest in research, a thesis or a teaching report? We would appreciate it if you cited:" %}</small>
     </div>
     <div class="cite-body">
-        <div class="cite-ref" id="citeRef"></div>
+        <div class="cite-item" data-ref="book">
+            <div class="cite-tag">📘 <span data-l="bookTag"></span></div>
+            <div class="cite-ref"></div>
+            <div class="cite-actions">
+                <button type="button" class="cite-btn solid mt-keep-colors" data-cite-copy="main">📋 <span data-l="copyRef"></span></button>
+                <button type="button" class="cite-btn" data-cite-copy="bibtex">BibTeX</button>
+                <button type="button" class="cite-btn" data-cite-copy="other" data-l="other"></button>
+                <a class="cite-btn" href="https://fzampirolli.github.io/publications/2023-mctest-livro/" target="_blank" rel="noopener"><span data-l="bookLink"></span> ↗</a>
+            </div>
+        </div>
+        <div class="cite-item" data-ref="cae">
+            <div class="cite-tag">📄 <span data-l="caeTag"></span></div>
+            <div class="cite-ref"></div>
+            <div class="cite-actions">
+                <button type="button" class="cite-btn solid mt-keep-colors" data-cite-copy="apa">📋 <span data-l="copyApa"></span></button>
+                <button type="button" class="cite-btn" data-cite-copy="bibtex">BibTeX</button>
+                <a class="cite-btn" href="https://doi.org/10.1002/cae.70132" target="_blank" rel="noopener">DOI ↗</a>
+            </div>
+        </div>
         <div class="cite-actions">
-            <button type="button" class="cite-btn solid mt-keep-colors" data-cite-copy="main">📋 <span data-l="copyRef"></span></button>
-            <button type="button" class="cite-btn" data-cite-copy="bibtex">BibTeX</button>
-            <button type="button" class="cite-btn" data-cite-copy="other"></button>
-            <a class="cite-btn" href="https://doi.org/10.1002/cae.70132" target="_blank" rel="noopener">DOI ↗</a>
             <a class="cite-btn" href="https://scholar.google.com/citations?user=9jboxEoAAAAJ" target="_blank" rel="noopener">Google Scholar ↗</a>
             <a class="cite-btn" href="https://github.com/fzampirolli/mctest" target="_blank" rel="noopener">GitHub ↗</a>
         </div>
@@ -85,20 +102,26 @@
 (function () {
     var EN = (document.documentElement.lang || 'pt').slice(0, 2) === 'en';
     var T = EN ? {
-        copyRef: 'Copy reference (APA)', other: 'ABNT', copy: 'Copy', copied: 'Copied!', loading: 'Fetching the reference from doi.org…',
+        copyRef: 'Copy (APA)', copyApa: 'Copy (APA)', other: 'ABNT', bookTag: 'The MCTest book (2023)', caeTag: 'Latest article (2026)', bookLink: 'Book', copy: 'Copy', copied: 'Copied!', loading: 'Fetching the reference from doi.org…',
         fail: 'Could not reach doi.org now; basic data below.', src: 'Source: doi.org (publisher metadata)', cite: '❝ Cite',
         cites: 'cited',
-        note: 'The software itself also has a DOI on Zenodo (10.5281/zenodo.25255867), and GitHub offers “Cite this repository”. Each publication below has a ❝ Cite button.'
+        note: 'The software itself also has a DOI on Zenodo (10.5281/zenodo.25255867), and GitHub offers “Cite this repository”. Each publication above has a ❝ Cite button.'
     } : {
-        copyRef: 'Copiar referência (ABNT)', other: 'APA', copy: 'Copiar', copied: 'Copiado!', loading: 'Buscando a referência no doi.org…',
+        copyRef: 'Copiar (ABNT)', copyApa: 'Copiar (APA)', other: 'APA', bookTag: 'O livro do MCTest (2023)', caeTag: 'Artigo mais recente (2026)', bookLink: 'Livro', copy: 'Copiar', copied: 'Copiado!', loading: 'Buscando a referência no doi.org…',
         fail: 'Não foi possível consultar o doi.org agora; dados básicos abaixo.', src: 'Fonte: doi.org (metadados da editora)', cite: '❝ Citar',
         cites: 'citações',
-        note: 'O software também tem DOI no Zenodo (10.5281/zenodo.25255867), e o GitHub oferece “Cite this repository”. Cada publicação abaixo tem um botão ❝ Citar.'
+        note: 'O software também tem DOI no Zenodo (10.5281/zenodo.25255867), e o GitHub oferece “Cite this repository”. Cada publicação acima tem um botão ❝ Citar.'
     };
     var REF = {
-        abnt: 'ZAMPIROLLI, F. A.; TEUBL, F.; PISANI, P. H.; PAIARES E SILVA, T. A. Intelligent Feedback for Individualized Introductory Programming Exercises. Computer Applications in Engineering Education, v. 34, n. 1, e70132, 2026. DOI: 10.1002/cae.70132.',
-        apa: 'Zampirolli, F. A., Teubl, F., Pisani, P. H., & Paiares e Silva, T. A. (2026). Intelligent Feedback for Individualized Introductory Programming Exercises. Computer Applications in Engineering Education, 34(1), e70132. https://doi.org/10.1002/cae.70132',
-        bibtex: '@article{Zampirolli2026MCTest,\n  title   = {Intelligent Feedback for Individualized Introductory Programming Exercises},\n  author  = {Zampirolli, Francisco de Assis and Teubl, Fernando and Pisani, Paulo Henrique and Paiares e Silva, Thiago Alexandre},\n  journal = {Computer Applications in Engineering Education},\n  volume  = {34},\n  number  = {1},\n  pages   = {e70132},\n  year    = {2026},\n  doi     = {10.1002/cae.70132}\n}'
+        book: {
+            abnt: 'ZAMPIROLLI, F. A. MCTest: como criar e corrigir exames parametrizados automaticamente. 1. ed. Santo André, SP: Edição do Autor, 2023. ISBN 978-65-00-79086-3.',
+            apa: 'Zampirolli, F. A. (2023). MCTest: Como criar e corrigir exames parametrizados automaticamente (1st ed.). Edição do Autor. ISBN 978-65-00-79086-3. https://fzampirolli.github.io/publications/2023-mctest-livro/',
+            bibtex: '@book{Zampirolli2023MCTest,\n  title     = {MCTest: como criar e corrigir exames parametrizados automaticamente},\n  author    = {Zampirolli, Francisco de Assis},\n  edition   = {1},\n  publisher = {Edi{\\c{c}}{\\~a}o do Autor},\n  address   = {Santo Andr{\\\'e}, SP},\n  year      = {2023},\n  isbn      = {978-65-00-79086-3},\n  url       = {https://fzampirolli.github.io/publications/2023-mctest-livro/}\n}'
+        },
+        cae: {
+            apa: 'Zampirolli, F. A., Teubl, F., Pisani, P. H., & Paiares e Silva, T. A. (2026). Intelligent Feedback for Individualized Introductory Programming Exercises. Computer Applications in Engineering Education, 34(1), e70132. https://doi.org/10.1002/cae.70132',
+            bibtex: '@article{Zampirolli2026Feedback,\n  title   = {Intelligent Feedback for Individualized Introductory Programming Exercises},\n  author  = {Zampirolli, Francisco de Assis and Teubl, Fernando and Pisani, Paulo Henrique and Paiares e Silva, Thiago Alexandre},\n  journal = {Computer Applications in Engineering Education},\n  volume  = {34},\n  number  = {1},\n  pages   = {e70132},\n  year    = {2026},\n  doi     = {10.1002/cae.70132}\n}'
+        }
     };
     var MAIN = EN ? 'apa' : 'abnt', OTHER = EN ? 'abnt' : 'apa';
     window.MCTestCite = { ref: REF, main: MAIN, copy: copy };
@@ -117,16 +140,17 @@
         }
     }
 
-    // ---- cartão "Como citar"
-    document.getElementById('citeRef').innerHTML = esc(REF[MAIN]).replace(/(https:\/\/doi\.org\/\S+|10\.1002\/cae\.70132)/,
-        '<a href="https://doi.org/10.1002/cae.70132" target="_blank" rel="noopener">$1</a>');
+    // ---- cartão "Como citar": o livro primeiro, depois o artigo mais recente
+    [].forEach.call(document.querySelectorAll('#citar .cite-item'), function (it) {
+        var r = REF[it.getAttribute('data-ref')];
+        it.querySelector('.cite-ref').textContent = r[MAIN] || r.apa;   // o artigo da CAE (periódico internacional) só em APA
+    });
     [].forEach.call(document.querySelectorAll('#citar [data-l], #citeModal [data-l]'), function (el) { el.textContent = T[el.getAttribute('data-l')]; });
-    document.querySelector('#citar [data-cite-copy="other"]').textContent = T.other;
     document.getElementById('citar').addEventListener('click', function (e) {
         var b = e.target.closest('[data-cite-copy]');
         if (!b) return;
-        var k = b.getAttribute('data-cite-copy');
-        copy(k === 'main' ? REF[MAIN] : k === 'other' ? REF[OTHER] : REF.bibtex, b);
+        var k = b.getAttribute('data-cite-copy'), r = REF[b.closest('.cite-item').getAttribute('data-ref')];
+        copy(k === 'main' ? (r[MAIN] || r.apa) : k === 'other' ? r[OTHER] : k === 'apa' ? r.apa : r.bibtex, b);
     });
 
     // ---- "Citar" em cada publicação: referência exata pelo DOI (doi.org, metadados da editora)
