@@ -31,6 +31,7 @@ import datetime
 import random
 import subprocess
 import threading
+import types
 import os
 import json
 
@@ -286,6 +287,14 @@ class UtilsMC(object):
             # Mesmo assim resolve o problema real: a página não trava mais
             # esperando um código que nunca termina.
             exec_namespace = dict(globals())
+            # createWrongAnswers lê `correctAnswer`/`a2` via `global`, que
+            # resolve nos globals do *módulo*; mas o `global correctAnswer`
+            # do [[def:]] agora grava em exec_namespace (cópia). Recria a
+            # função ligada a exec_namespace para que ela enxergue as
+            # variáveis definidas pela questão (e a recursão também).
+            exec_namespace['createWrongAnswers'] = types.FunctionType(
+                createWrongAnswers.__code__, exec_namespace, 'createWrongAnswers',
+                createWrongAnswers.__defaults__, createWrongAnswers.__closure__)
             exec_error = {}
 
             def _run_def_code():
