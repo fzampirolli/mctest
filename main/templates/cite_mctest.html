@@ -25,11 +25,9 @@
     .cite-box .cite-btn.ok { background: #059669 !important; border-color: #059669 !important; color: #fff !important; }
 
     /* botão "Citar" em cada publicação */
-    .pub-cite { border: 0; background: none; padding: 0 .4rem 0 0; margin: 0; color: #b4b2dc; font-family: Georgia, serif; font-size: 1.25em;
-                line-height: 1; vertical-align: -.12em; cursor: pointer; transition: color .15s, transform .15s; }
-    .pub-cite:hover, .pub-cite:focus-visible { color: #4f46e5; transform: scale(1.15); outline: none; }
-    .pub-cites { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; color: #92400e; background: #fef3c7;
-                 border-radius: 999px; padding: 1px 8px; vertical-align: middle; }
+    .pub-cite { border: 1px solid #dcdcf7; background: #f4f4ff; color: #4f46e5; border-radius: 999px; padding: 0 .55rem; margin: 0 .5rem 0 0;
+                font-size: .72rem; font-weight: 700; line-height: 1.55; vertical-align: .12em; cursor: pointer; transition: background .15s, color .15s; }
+    .pub-cite:hover, .pub-cite:focus-visible { background: #4f46e5; border-color: #4f46e5; color: #fff; outline: none; }
 
     /* janela de citação */
     .cite-modal { position: fixed; inset: 0; z-index: 2100; display: none; align-items: center; justify-content: center;
@@ -92,12 +90,10 @@
     var T = EN ? {
         copyRef: 'Copy APA', copyApa: 'Copy APA', copyOther: 'Copy ABNT', other: 'ABNT', bookTag: 'Book · 2023', caeTag: 'Latest article · 2026', bookLink: 'Book', copy: 'Copy', copied: 'Copied!', loading: 'Fetching the reference from doi.org…',
         fail: 'Could not reach doi.org now; basic data below.', src: 'Source: doi.org (publisher metadata)', cite: 'Cite', srcLocal: 'Source: data on this page', link: 'Link',
-        cites: 'citations', cite1: 'citation',
         note: 'Software DOI on Zenodo: 10.5281/zenodo.25255867 · in Publications, click the ❝ before a title to cite it.'
     } : {
         copyRef: 'Copiar ABNT', copyApa: 'Copiar APA', copyOther: 'Copiar APA', other: 'APA', bookTag: 'Livro · 2023', caeTag: 'Artigo mais recente · 2026', bookLink: 'Livro', copy: 'Copiar', copied: 'Copiado!', loading: 'Buscando a referência no doi.org…',
         fail: 'Não foi possível consultar o doi.org agora; dados básicos abaixo.', src: 'Fonte: doi.org (metadados da editora)', cite: 'Citar', srcLocal: 'Fonte: dados desta página', link: 'Link',
-        cites: 'citações', cite1: 'citação',
         note: 'DOI do software no Zenodo: 10.5281/zenodo.25255867 · em Publicações, clique no ❝ antes do título para citar.'
     };
     var REF = {
@@ -217,53 +213,17 @@
     modal.addEventListener('click', function (e) { if (e.target === modal) closeCite(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('open')) closeCite(); });
 
-    // as publicações vêm DEPOIS deste cartão na página: só procurá-las quando o documento terminar de carregar
-    var items = [];
+    // as publicações vêm antes deste cartão, mas o script pode rodar antes delas: esperar o documento carregar
     function initPubs() {
-    // botão discreto "❝" antes do título, em TODAS as publicações; as contagens (Crossref) só para as que têm DOI
+    // botão "❝ Citar" antes do título, em TODAS as publicações
     [].forEach.call(document.querySelectorAll('a.pub-item'), function (a) {
         var t = a.querySelector('.pub-title') || a;
         var b = document.createElement('button');
-        b.type = 'button'; b.className = 'pub-cite'; b.textContent = '❝'; b.title = T.cite; b.setAttribute('aria-label', T.cite);
+        b.type = 'button'; b.className = 'pub-cite'; b.textContent = '❝ ' + T.cite; b.title = T.cite;
         b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openCite(a); });
         if (t.firstChild && t.firstChild.nodeType === 3) t.firstChild.nodeValue = t.firstChild.nodeValue.replace(/^\s+/, '');
         t.insertBefore(b, t.firstChild);
     });
-    items = [].filter.call(document.querySelectorAll('a.pub-item'), function (a) { return !!doiOf(a); });
-
-    // ---- contagem de citações (Crossref), só quando a seção de publicações é aberta; guardada por 7 dias
-    var KEY = 'mctest.crossref.v1', WEEK = 7 * 864e5, loaded = false;
-    function counts() {
-        if (loaded) return; loaded = true;
-        var cache = {};
-        try { cache = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
-        var queue = items.slice(), running = 0;
-        function badge(a, n) {
-            if (!n) return;
-            var s = document.createElement('span'); s.className = 'pub-cites'; s.textContent = n + ' ' + (n === 1 ? T.cite1 : T.cites); s.title = 'Crossref';
-            var yb = a.querySelector('.badge-year');
-            (yb ? yb.parentNode : (a.querySelector('.pub-header') || a)).appendChild(s);
-        }
-        function finish() {
-            try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) {}
-        }
-        function next() {
-            if (!queue.length) { if (!running) finish(); return; }
-            var a = queue.shift(), d = doiOf(a).toLowerCase(), c = cache[d];
-            if (c && Date.now() - c.t < WEEK) { badge(a, c.n); next(); return; }
-            running++;
-            fetch('https://api.crossref.org/works/' + encodeURIComponent(d))
-                .then(function (r) { return r.ok ? r.json() : null; })
-                .then(function (j) { var n = j && j.message ? j.message['is-referenced-by-count'] || 0 : 0; cache[d] = {n: n, t: Date.now()}; badge(a, n); })
-                .catch(function () {})
-                .then(function () { running--; next(); });
-        }
-        for (var k = 0; k < 4; k++) next();
-    }
-    // busca as contagens só quando a pessoa abre "Publicações" (não pesa no carregamento da página inicial)
-    var hdr = document.querySelector('[data-target="#secPublications"]');
-    if (hdr) hdr.addEventListener('click', function () { setTimeout(counts, 50); });
-    if (document.querySelector('#secPublications.show') || location.hash === '#secPublications') counts();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPubs); else initPubs();
 })();
