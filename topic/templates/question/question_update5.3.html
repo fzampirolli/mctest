@@ -10,6 +10,12 @@
 
                         <h5 class="card-title">{% trans "Question Update" %}</h5>
 
+                        <div class="container mt-3 text-right">
+                            <a href="?version=5.4" class="btn btn-sm btn-outline-info shadow-sm">
+                                <i class="fa fa-rocket"></i> Ir para Nova Versão (5.4)
+                            </a>
+                        </div>
+
                         {% if user.groups.all.0.name == 'professor' %}
 
                             <!-- Create-PDF and Save-Json Buttons -->

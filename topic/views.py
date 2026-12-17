@@ -1252,6 +1252,13 @@ def UpdateQuestion(request, pk):
     else:
         return HttpResponseRedirect("/")
 
+    # Lógica de Versão (mesmo padrão de UpdateExam): ?version=5.4 usa o novo layout
+    current_version = request.GET.get('version', '5.3')
+    if current_version == '5.4':
+        template_name = 'question/question_update5.4.html'
+    else:
+        template_name = 'question/question_update5.3.html'
+
     question_inst = get_object_or_404(Question, pk=pk)
     AnswerInlineFormSet = inlineformset_factory(
         Question, Answer, fk_name='question', fields=('answer_text', 'answer_feedback',),
@@ -1336,7 +1343,10 @@ def UpdateQuestion(request, pk):
                                       instance=question_inst)
         if formset.is_valid():
             formset.save()
-            return HttpResponseRedirect('/topic/question/' + str(pk) + '/update/')
+            url = '/topic/question/' + str(pk) + '/update/'
+            if current_version == '5.4':
+                url += '?version=5.4'
+            return HttpResponseRedirect(url)
 
     else:  # If this is a GET (or any other method) create the default form.
         formset = AnswerInlineFormSet(instance=question_inst)
@@ -1378,7 +1388,7 @@ def UpdateQuestion(request, pk):
             'question_IRT_c_guessing': question_inst.question_IRT_c_guessing,
         })
 
-    return render(request, 'question/question_update.html', {
+    return render(request, template_name, {
         'form': form,
         'formset': formset,
         'questioninst': question_inst,
@@ -1431,7 +1441,7 @@ class QuestionCreate(LoginRequiredMixin, generic.CreateView):
 
 class QuestionUpdate(UpdateView):
     model = Question
-    template_name = 'question/question_update.html'
+    template_name = 'question/question_update5.3.html'
     fields = '__all__'
     success_url = reverse_lazy('topic:question-detail')
 

@@ -1,0 +1,1830 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% load widget_tweaks %}
+{% block content %}
+
+    <style>
+        :root {
+            --q-primary: #667eea;
+            --q-primary-dark: #5568d3;
+            --q-ink: #343a40;
+            --q-muted: #6c757d;
+            --q-line: #e6e8ef;
+            --q-soft: #f6f7fb;
+        }
+
+        /* ---------- sections ---------- */
+        .workflow-section {
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        .workflow-header {
+            padding: 13px 20px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+
+        .workflow-header:hover {
+            background: linear-gradient(135deg, #5568d3 0%, #63397d 100%);
+        }
+
+        .workflow-header:focus-visible {
+            outline: 3px solid #ffc107;
+            outline-offset: -3px;
+        }
+
+        .workflow-header h5 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .header-meta {
+            font-size: 12px;
+            font-weight: 400;
+            opacity: .9;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .toggle-icon {
+            transition: transform 0.3s;
+            font-size: 16px;
+        }
+
+        .workflow-header[aria-expanded="false"] .toggle-icon {
+            transform: rotate(-90deg);
+        }
+
+        .section-body {
+            padding: 20px;
+        }
+
+        .workflow-steps {
+            display: flex;
+        }
+
+        .workflow-step {
+            flex: 1;
+            padding: 18px 20px;
+            border-right: 1px solid var(--q-line);
+        }
+
+        .workflow-step:last-child {
+            border-right: none;
+        }
+
+        .workflow-step h6 {
+            color: var(--q-primary);
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .workflow-step small {
+            display: block;
+            color: #666;
+            font-size: 11px;
+            line-height: 1.5;
+            margin-top: 8px;
+        }
+
+        .btn-workflow {
+            font-size: 13px;
+            padding: 8px 16px;
+            font-weight: 600;
+            width: 100%;
+            margin-bottom: 6px;
+        }
+
+        /* ---------- summary chips ---------- */
+        .chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: var(--q-soft);
+            border: 1px solid var(--q-line);
+            color: var(--q-ink);
+            font-size: 12px;
+            cursor: pointer;
+            transition: background .15s, border-color .15s;
+        }
+
+        .chip:hover {
+            border-color: var(--q-primary);
+            background: #eef0fd;
+            text-decoration: none;
+            color: var(--q-ink);
+        }
+
+        .chip b {
+            font-weight: 600;
+        }
+
+        .chip-warn {
+            background: #fff8e1;
+            border-color: #ffe08a;
+        }
+
+        /* ---------- fields + help ---------- */
+        .field-label {
+            font-size: 78%;
+            text-transform: uppercase;
+            font-weight: bold;
+            color: var(--q-muted);
+            letter-spacing: .02em;
+            margin-bottom: 4px;
+        }
+
+        .help-btn {
+            border: none;
+            background: none;
+            color: #adb5bd;
+            padding: 0 0 0 4px;
+            font-size: 13px;
+            line-height: 1;
+            cursor: pointer;
+            vertical-align: baseline;
+        }
+
+        .help-btn:hover, .help-btn[aria-expanded="true"] {
+            color: var(--q-primary);
+        }
+
+        .field-help {
+            display: none;
+            font-size: 12px;
+            color: #495057;
+            background: #f3f4fe;
+            border-left: 3px solid var(--q-primary);
+            padding: 7px 10px;
+            border-radius: 0 4px 4px 0;
+            margin-top: 6px;
+            line-height: 1.45;
+        }
+
+        /* ---------- quick guide ---------- */
+        .guide-steps {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            counter-reset: step;
+        }
+
+        .guide-step {
+            flex: 1 1 180px;
+            background: var(--q-soft);
+            border-radius: 8px;
+            padding: 12px 14px 12px 46px;
+            position: relative;
+            font-size: 12.5px;
+            line-height: 1.45;
+            color: #495057;
+        }
+
+        .guide-step::before {
+            counter-increment: step;
+            content: counter(step);
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--q-primary);
+            color: white;
+            font-weight: 600;
+            font-size: 13px;
+            text-align: center;
+            line-height: 24px;
+        }
+
+        .guide-step strong {
+            display: block;
+            color: var(--q-ink);
+            margin-bottom: 2px;
+        }
+
+        /* ---------- description editor ---------- */
+        .editor-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            align-items: center;
+            background: var(--q-soft);
+            border: 1px solid #ced4da;
+            border-bottom: none;
+            border-radius: 4px 4px 0 0;
+            padding: 5px 6px;
+        }
+
+        .editor-toolbar .btn {
+            font-size: 12px;
+            padding: 2px 8px;
+            font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        .editor-toolbar .sep {
+            width: 1px;
+            height: 18px;
+            background: #ced4da;
+            margin: 0 4px;
+        }
+
+        #id_question_text {
+            font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            min-height: 300px;
+            resize: vertical;
+            tab-size: 4;
+            border-radius: 0 0 4px 4px;
+        }
+
+        .lint {
+            font-size: 12px;
+            padding: 6px 10px;
+            border-radius: 4px;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .lint-warn {
+            background: #fff8e1;
+            border-left: 3px solid #f0ad00;
+            color: #6d5200;
+        }
+
+        .syntax-help pre {
+            background: #272b33;
+            color: #e6e6e6;
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .syntax-help pre .k {
+            color: #c3a6ff;
+        }
+
+        .syntax-help table td {
+            font-size: 12px;
+            padding: 4px 8px;
+            vertical-align: top;
+        }
+
+        .syntax-help code {
+            white-space: nowrap;
+        }
+
+        /* ---------- answers ---------- */
+        .answers-table td {
+            vertical-align: top;
+            border-top: 1px solid var(--q-line);
+        }
+
+        .answers-table textarea {
+            font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+            font-size: 13px;
+            width: 100%;
+            resize: vertical;
+            overflow: hidden;
+        }
+
+        .ans-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .02em;
+            white-space: nowrap;
+        }
+
+        .ans-correct .ans-label {
+            color: #1e7e34;
+        }
+
+        .ans-distractor .ans-label {
+            color: var(--q-muted);
+        }
+
+        .ans-correct td:first-child {
+            box-shadow: inset 3px 0 0 #28a745;
+        }
+
+        .ans-correct {
+            background: #f1faf4;
+        }
+
+        .ans-deleted {
+            opacity: .45;
+        }
+
+        .ans-deleted textarea {
+            text-decoration: line-through;
+        }
+
+        .answers-disabled {
+            opacity: .5;
+        }
+
+        .char-count {
+            font-size: 10.5px;
+            color: #adb5bd;
+            text-align: right;
+        }
+
+        .char-count.over {
+            color: #c82333;
+            font-weight: 600;
+        }
+
+        /* ---------- statistics ---------- */
+        .stat-tile {
+            background: var(--q-soft);
+            border-radius: 8px;
+            padding: 12px 14px;
+            height: 100%;
+        }
+
+        .stat-tile .stat-value {
+            font-size: 26px;
+            font-weight: 600;
+            color: var(--q-ink);
+            line-height: 1.1;
+        }
+
+        .stat-tile input {
+            max-width: 130px;
+        }
+
+        .acc-bar {
+            height: 6px;
+            border-radius: 3px;
+            background: #e3e6ef;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .acc-bar > div {
+            height: 100%;
+            background: var(--q-primary);
+            border-radius: 3px;
+            transition: width .3s;
+        }
+
+        .icc-wrap {
+            position: relative;
+        }
+
+        #iccSvg {
+            width: 100%;
+            height: auto;
+            display: block;
+            font-family: inherit;
+        }
+
+        #iccSvg .grid {
+            stroke: #eceef3;
+            stroke-width: 1;
+        }
+
+        #iccSvg .axis {
+            stroke: #c5c9d3;
+            stroke-width: 1;
+        }
+
+        #iccSvg .tick {
+            fill: #8a909c;
+            font-size: 11px;
+        }
+
+        #iccSvg .axis-title {
+            fill: #6c757d;
+            font-size: 11px;
+        }
+
+        #iccSvg .curve {
+            fill: none;
+            stroke: var(--q-primary);
+            stroke-width: 2.25;
+            stroke-linecap: round;
+        }
+
+        #iccSvg .area {
+            fill: url(#iccGrad);
+        }
+
+        #iccSvg .guide {
+            stroke: #9aa0ac;
+            stroke-width: 1;
+            stroke-dasharray: 3 4;
+        }
+
+        #iccSvg .slope {
+            stroke: #e03131;
+            stroke-width: 2.5;
+            stroke-dasharray: 7 4;
+            stroke-linecap: round;
+        }
+
+        #iccSvg .angle-ref {
+            stroke: #e03131;
+            stroke-width: 1;
+            stroke-dasharray: 2 3;
+            opacity: .6;
+        }
+
+        #iccSvg .angle-arc {
+            fill: rgba(224, 49, 49, .10);
+            stroke: #e03131;
+            stroke-width: 1.5;
+        }
+
+        #iccSvg .angle-label {
+            fill: #e03131;
+            font-size: 13px;
+            font-weight: 700;
+            font-style: italic;
+        }
+
+        #iccSvg .verdict {
+            font-weight: 600;
+            fill: var(--q-ink);
+        }
+
+        #iccSvg .ann {
+            fill: #495057;
+            font-size: 11px;
+        }
+
+        #iccSvg .ann-strong {
+            fill: var(--q-ink);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        #iccSvg .halo {
+            paint-order: stroke;
+            stroke: white;
+            stroke-width: 3px;
+            stroke-linejoin: round;
+        }
+
+        #iccSvg .hover-line {
+            stroke: #adb5bd;
+            stroke-width: 1;
+        }
+
+        .icc-tip {
+            position: absolute;
+            pointer-events: none;
+            background: white;
+            border: 1px solid var(--q-line);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, .1);
+            border-radius: 6px;
+            padding: 6px 9px;
+            font-size: 12px;
+            color: var(--q-ink);
+            white-space: nowrap;
+            display: none;
+            transform: translate(-50%, -115%);
+        }
+
+        .icc-tip .muted {
+            color: var(--q-muted);
+        }
+
+        .irt-param {
+            border-bottom: 1px solid var(--q-line);
+            padding: 10px 0;
+        }
+
+        .irt-param:last-child {
+            border-bottom: none;
+        }
+
+        .irt-param .form-control {
+            max-width: 150px;
+            display: inline-block;
+        }
+
+        .irt-letter {
+            display: inline-block;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #eef0fd;
+            color: var(--q-primary-dark);
+            font-weight: 700;
+            text-align: center;
+            line-height: 22px;
+            font-size: 12px;
+            margin-right: 6px;
+        }
+
+        .irt-badge {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #eef0fd;
+            color: var(--q-primary-dark);
+            font-weight: 600;
+            margin-left: 6px;
+        }
+
+        .irt-explain {
+            font-size: 11.5px;
+            color: var(--q-muted);
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        .irt-reading {
+            background: var(--q-soft);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: #495057;
+            line-height: 1.5;
+        }
+
+        .icc-empty {
+            border: 1px dashed #ced4da;
+            border-radius: 8px;
+            padding: 22px;
+            text-align: center;
+            color: var(--q-muted);
+            font-size: 13px;
+        }
+
+        .icc-table {
+            font-size: 12px;
+        }
+
+        .icc-table td, .icc-table th {
+            padding: 3px 8px;
+            text-align: center;
+        }
+
+        /* ---------- sticky action bar (single Save) ---------- */
+        .action-bar {
+            position: sticky;
+            bottom: 0;
+            z-index: 20;
+            background: rgba(255, 255, 255, .96);
+            backdrop-filter: blur(4px);
+            border-top: 1px solid var(--q-line);
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, .06);
+            padding: 10px 16px;
+            margin: 0 -20px -20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .dirty-indicator {
+            font-size: 13px;
+            color: var(--q-muted);
+        }
+
+        .dirty-indicator .dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #28a745;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+
+        .dirty .dirty-indicator {
+            color: #8a5a00;
+            font-weight: 600;
+        }
+
+        .dirty .dirty-indicator .dot {
+            background: #f0ad00;
+        }
+
+        kbd.k {
+            background: #f1f3f5;
+            color: #495057;
+            border: 1px solid #dee2e6;
+            box-shadow: none;
+            font-size: 11px;
+            padding: 1px 5px;
+        }
+
+        @media (max-width: 768px) {
+            .workflow-steps {
+                flex-direction: column;
+            }
+
+            .workflow-step {
+                border-right: none;
+                border-bottom: 1px solid var(--q-line);
+            }
+        }
+    </style>
+
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                        <!-- ===== Header (no Save here: single Save lives in the sticky bar) ===== -->
+                        <div class="d-flex justify-content-between align-items-center flex-wrap border-bottom pb-3 mb-3">
+                            <div>
+                                <h4 class="card-title mb-0 text-primary">
+                                    <i class="fa fa-edit"></i> {% trans "Question Update" %}
+                                </h4>
+                                <small class="text-muted">ID: {{ questioninst.pk }}
+                                    | {% trans "Created by" %}: {{ questioninst.question_who_created }}
+                                    | {% trans "Last Update" %}: {{ questioninst.question_last_update|date:"d/m/Y" }}</small>
+                            </div>
+
+                            <div class="btn-group mt-2 mt-md-0">
+                                <a href="?version=5.3" class="btn btn-outline-secondary"
+                                   title="Voltar para Versão Antiga (5.3)">
+                                    <i class="fa fa-history"></i> {% trans "version" %} 5.3
+                                </a>
+                                <a href="{% url 'topic:myquestions-list' %}" class="btn btn-outline-secondary">
+                                    <i class="fa fa-arrow-left"></i> {% trans "Back" %}
+                                </a>
+                                {% if user.groups.all.0.name == 'professor' %}
+                                    <a href="../delete/" class="btn btn-outline-danger"
+                                       title="{% trans "Delete this Question" %}">
+                                        <i class="fa fa-trash"></i>
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if user.groups.all.0.name == 'professor' %}
+
+                            {% if form.errors or formset.total_error_count %}
+                                <div class="alert alert-danger">
+                                    <i class="fa fa-exclamation-circle"></i>
+                                    {% trans "The question was not saved. Please check the fields marked below." %}
+                                    {{ form.non_field_errors }}
+                                    {{ formset.non_form_errors }}
+                                </div>
+                            {% endif %}
+
+                            <!-- ===== Summary chips (click to jump) ===== -->
+                            <div class="chip-row">
+                                <a class="chip" data-jump="#fieldsTop" title="{% trans "Type" %}">
+                                    <span id="chipType"></span>
+                                </a>
+                                <a class="chip" data-jump="#secDescription">
+                                    🎲 <span id="chipParam"></span>
+                                </a>
+                                <a class="chip" data-jump="#secAnswers">
+                                    ✅ <span id="chipAnswers"></span>
+                                </a>
+                                <a class="chip" data-jump="#secStats">
+                                    📊 <span id="chipAcc"></span>
+                                </a>
+                                <a class="chip" data-jump="#secStats" id="chipIRT">
+                                    <svg width="46" height="16" viewBox="0 0 46 16" aria-hidden="true">
+                                        <path id="sparkPath" d="" fill="none" stroke="#667eea" stroke-width="1.6"
+                                              stroke-linecap="round"/>
+                                    </svg>
+                                    <span id="chipIRTText"></span>
+                                </a>
+                                <a class="chip chip-warn" data-jump="#secDescription" id="chipLint"
+                                   style="display:none;">
+                                    ⚠️ <span id="chipLintText"></span>
+                                </a>
+                            </div>
+
+                            <!-- ===== Quick guide ===== -->
+                            <div class="workflow-section" id="secGuide">
+                                <div class="workflow-header" data-target="#bodyGuide" tabindex="0" role="button"
+                                     aria-expanded="true">
+                                    <h5>💡 {% trans "Quick guide" %}</h5>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div id="bodyGuide" class="section-body">
+                                    <div class="guide-steps">
+                                        <div class="guide-step">
+                                            <strong>{% trans "Write the statement" %}</strong>
+                                            {% trans "Use LaTeX for formulas ($x^2$). For values drawn at random, use a parametric question." %}
+                                        </div>
+                                        <div class="guide-step">
+                                            <strong>{% trans "Fill in the answers" %}</strong>
+                                            {% trans "The first answer is always the correct one; the others are distractors. MCTest shuffles them in each exam." %}
+                                        </div>
+                                        <div class="guide-step">
+                                            <strong>{% trans "Save" %}</strong>
+                                            {% trans "Use the bar at the bottom of the page or Ctrl+S. A yellow dot means there are unsaved changes." %}
+                                        </div>
+                                        <div class="guide-step">
+                                            <strong>{% trans "Check the PDF" %}</strong>
+                                            {% trans "In Tools, Create-PDF shows the saved question exactly as it will be printed." %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <form action="" method="post" id="mainForm" novalidate>
+                                {% csrf_token %}
+
+                                <!-- ===== Main attributes ===== -->
+                                <div id="fieldsTop">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <div class="form-group">
+                                                <label class="field-label" for="id_topic">{% trans "Topic" %}</label>
+                                                <button type="button" class="help-btn" data-help="#h_topic"
+                                                        aria-label="{% trans "Help" %}"><i class="fa fa-question-circle"></i></button>
+                                                {% render_field form.topic class+="form-control" %}
+                                                {{ form.topic.errors }}
+                                                <div class="field-help" id="h_topic">
+                                                    {% trans "Questions are organized by topic. When you create an exam, you choose topics and MCTest draws the questions from them." %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label class="field-label" for="id_question_type">{% trans "Type" %}</label>
+                                                <button type="button" class="help-btn" data-help="#h_type"
+                                                        aria-label="{% trans "Help" %}"><i class="fa fa-question-circle"></i></button>
+                                                {% render_field form.question_type class+="form-control" %}
+                                                {{ form.question_type.errors }}
+                                                <div class="field-help" id="h_type">
+                                                    <b>QM</b>: {% trans "multiple choice, corrected automatically from the scanned answer sheet." %}<br>
+                                                    <b>QT</b>: {% trans "text (open) question, answered in writing and corrected by the teacher; answers are not used." %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <div class="form-group">
+                                                <label class="field-label" for="id_question_short_description">{% trans "Short Description" %}</label>
+                                                <button type="button" class="help-btn" data-help="#h_short"
+                                                        aria-label="{% trans "Help" %}"><i class="fa fa-question-circle"></i></button>
+                                                {% render_field form.question_short_description class+="form-control form-control-lg" %}
+                                                {{ form.question_short_description.errors }}
+                                                <div class="field-help" id="h_short">
+                                                    {% trans "A short name to find this question in lists and searches (e.g. 'Quadratic equation - roots')." %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label class="field-label" for="id_question_group">{% trans "Group" %}</label>
+                                                <button type="button" class="help-btn" data-help="#h_group"
+                                                        aria-label="{% trans "Help" %}"><i class="fa fa-question-circle"></i></button>
+                                                {% render_field form.question_group class+="form-control form-control-lg" %}
+                                                {{ form.question_group.errors }}
+                                                <div class="field-help" id="h_group">
+                                                    {{ form.question_group.help_text }}.
+                                                    {% trans "Give the same group to similar questions so that a student never receives two of them in the same exam." %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label class="field-label" for="id_question_difficulty">{% trans "Difficult" %}</label>
+                                                <button type="button" class="help-btn" data-help="#h_diff"
+                                                        aria-label="{% trans "Help" %}"><i class="fa fa-question-circle"></i></button>
+                                                {% render_field form.question_difficulty class+="form-control" %}
+                                                {{ form.question_difficulty.errors }}
+                                                <div class="field-help" id="h_diff">
+                                                    {% trans "Your estimate of the difficulty. After the question is applied, compare it with the real accuracy and with the IRT difficulty (b) in Statistics." %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label class="field-label" for="id_question_bloom_taxonomy">{% trans "Bloom Taxonomy" %}</label>
+                                                <button type="button" class="help-btn" data-help="#h_bloom"
+                                                        aria-label="{% trans "Help" %}"><i class="fa fa-question-circle"></i></button>
+                                                {% render_field form.question_bloom_taxonomy class+="form-control" %}
+                                                {{ form.question_bloom_taxonomy.errors }}
+                                                <div class="field-help" id="h_bloom">
+                                                    {% trans "Cognitive level required: remember → understand → apply → analyze → evaluate → create. While the question has no IRT calibration, adaptive exams use this level to estimate its difficulty." %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label class="field-label" for="id_question_parametric">{% trans "Parametric" %}</label>
+                                                <button type="button" class="help-btn" data-help="#h_param"
+                                                        aria-label="{% trans "Help" %}"><i class="fa fa-question-circle"></i></button>
+                                                {% render_field form.question_parametric class+="form-control" %}
+                                                {{ form.question_parametric.errors }}
+                                                <div class="field-help" id="h_param">
+                                                    {% trans "Yes: the statement has Python code between [[def: and ]] that draws values, shown with [[code:variable]]. Each student receives different values. See the Syntax help in Description." %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- ===== Description ===== -->
+                                <div class="workflow-section" id="secDescription">
+                                    <div class="workflow-header" data-target="#bodyDescription" tabindex="0"
+                                         role="button" aria-expanded="true">
+                                        <h5>📝 {% trans "Description" %}
+                                            <span class="header-meta" id="descStats"></span></h5>
+                                        <span class="toggle-icon">▼</span>
+                                    </div>
+                                    <div id="bodyDescription" class="section-body">
+                                        <div class="editor-toolbar" role="toolbar">
+                                            <button type="button" class="btn btn-light" data-wrap="$|$"
+                                                    title="{% trans "Inline formula" %}">$x$</button>
+                                            <button type="button" class="btn btn-light" data-wrap="$$ | $$"
+                                                    title="{% trans "Centered formula" %}">$$ $$</button>
+                                            <button type="button" class="btn btn-light" data-wrap="\textbf{|}"
+                                                    title="{% trans "Bold" %}"><b>B</b></button>
+                                            <button type="button" class="btn btn-light" data-wrap="\textit{|}"
+                                                    title="{% trans "Italic" %}"><i>I</i></button>
+                                            <button type="button" class="btn btn-light"
+                                                    data-wrap="\begin{verbatim}&#10;|&#10;\end{verbatim}"
+                                                    title="{% trans "Program code (verbatim)" %}">&lt;/&gt;</button>
+                                            <span class="sep"></span>
+                                            <button type="button" class="btn btn-light"
+                                                    data-wrap="[[def:&#10;import random&#10;|&#10;]]"
+                                                    title="{% trans "Python block that draws the values (parametric)" %}">[[def:]]</button>
+                                            <button type="button" class="btn btn-light" data-wrap="[[code:|]]"
+                                                    title="{% trans "Shows the value of a variable or expression" %}">[[code:]]</button>
+                                            <span class="sep"></span>
+                                            <button type="button" class="btn btn-link btn-sm" id="syntaxToggle"
+                                                    style="font-family:inherit;">
+                                                <i class="fa fa-book"></i> {% trans "Syntax help" %}
+                                            </button>
+                                        </div>
+                                        {% render_field form.question_text class+="form-control" rows="16" spellcheck="false" %}
+                                        {{ form.question_text.errors }}
+                                        <div id="lintBox" class="lint lint-warn"></div>
+
+                                        <div class="syntax-help mt-3" id="syntaxHelp" style="display:none;">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <h6 class="text-primary">{% trans "Parametric question: example" %}</h6>
+<pre>Resolva a equação abaixo:
+
+$$ x^2 + 3x = <span class="k">[[code:</span>x0<span class="k">]]</span> $$
+
+<span class="k">[[def:</span>
+import random
+x0 = random.choice([3, 4, 5, 6, 7])
+<span class="k">]]</span></pre>
+                                                    <p class="small text-muted mb-0">
+                                                        {% trans "The [[def:]] block runs before the PDF is generated; each [[code:...]] is replaced by the value of the Python expression. Answers can also use [[code:...]]." %}
+                                                    </p>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <h6 class="text-primary">{% trans "Quick reference" %}</h6>
+                                                    <table class="table table-sm mb-0">
+                                                        <tr><td><code>$a^2$</code></td><td>{% trans "inline formula" %}</td></tr>
+                                                        <tr><td><code>$$\frac{a}{b}$$</code></td><td>{% trans "centered formula" %}</td></tr>
+                                                        <tr><td><code>\textbf{...}</code></td><td>{% trans "bold" %}</td></tr>
+                                                        <tr><td><code>\begin{verbatim}</code></td><td>{% trans "program code, printed as typed" %}</td></tr>
+                                                        <tr><td><code>[[def: ... ]]</code></td><td>{% trans "Python code that draws the values" %}</td></tr>
+                                                        <tr><td><code>[[code:x]]</code></td><td>{% trans "value of x in the text or in the answers" %}</td></tr>
+                                                        <tr><td><code>\%</code></td><td>{% trans "percent sign (% alone starts a LaTeX comment)" %}</td></tr>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- ===== Answers ===== -->
+                                <div class="workflow-section" id="secAnswers">
+                                    <div class="workflow-header" data-target="#bodyAnswers" tabindex="0" role="button"
+                                         aria-expanded="true">
+                                        <h5>✅ {% trans "Answers" %} <span class="header-meta" id="answersMeta"></span></h5>
+                                        <span class="toggle-icon">▼</span>
+                                    </div>
+                                    <div id="bodyAnswers" class="section-body">
+                                        <p class="small text-muted mb-2">
+                                            <i class="fa fa-info-circle"></i>
+                                            {% trans "The first answer is always the correct one; the others are distractors. Good distractors are plausible mistakes." %}
+                                            <span id="answersQTHint" style="display:none;"><br>
+                                                <b>QT</b>: {% trans "answers are only used in multiple-choice questions (QM)." %}</span>
+                                        </p>
+
+                                        {{ formset.management_form }}
+                                        <div id="answersWrapper">
+                                            <table class="table table-sm answers-table mb-1">
+                                                <thead>
+                                                <tr class="small text-muted">
+                                                    <th style="width:13%; border-top:none;"></th>
+                                                    <th style="width:52%; border-top:none;">{% trans "Answer" %}</th>
+                                                    <th style="width:28%; border-top:none;">{% trans "Feedback" %}
+                                                        <span class="font-weight-normal">({% trans "optional" %})</span></th>
+                                                    <th style="width:7%; border-top:none;" class="text-center"
+                                                        title="{% trans "Mark to delete when saving" %}"><i class="fa fa-trash-o"></i></th>
+                                                </tr>
+                                                </thead>
+                                                <tbody>
+                                                {% for f_form in formset %}
+                                                    <tr class="answer-row {% if forloop.first %}ans-correct{% else %}ans-distractor{% endif %}">
+                                                        <td class="pt-2">
+                                                            {% for hidden in f_form.hidden_fields %}{{ hidden }}{% endfor %}
+                                                            {% if forloop.first %}
+                                                                <span class="ans-label"><i class="fa fa-check-circle"></i> {% trans "Correct" %}</span>
+                                                            {% else %}
+                                                                <span class="ans-label">{% trans "Distractor" %} {{ forloop.counter0 }}</span>
+                                                            {% endif %}
+                                                            {% if not f_form.instance.pk %}
+                                                                <div><span class="badge badge-light border mt-1">+ {% trans "new" %}</span></div>
+                                                            {% endif %}
+                                                        </td>
+                                                        <td>
+                                                            {% render_field f_form.answer_text class+="form-control autogrow" rows="1" spellcheck="false" %}
+                                                            {{ f_form.answer_text.errors }}
+                                                        </td>
+                                                        <td>
+                                                            {% render_field f_form.answer_feedback class+="form-control autogrow feedback-field" rows="1" maxlength="200" %}
+                                                            <div class="char-count"></div>
+                                                            {{ f_form.answer_feedback.errors }}
+                                                        </td>
+                                                        <td class="text-center pt-2">
+                                                            {% if f_form.instance.pk %}
+                                                                {{ f_form.DELETE|add_class:"answer-delete" }}
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                {% endfor %}
+                                                </tbody>
+                                            </table>
+                                            <small class="text-muted">
+                                                <i class="fa fa-plus-circle"></i>
+                                                {% trans "To add answers, fill in the empty line (new) and save; another empty line will appear." %}
+                                            </small>
+                                        </div>
+                                        <div id="answersLint" class="lint lint-warn"></div>
+                                    </div>
+                                </div>
+
+                                <!-- ===== Statistics + IRT/ICC ===== -->
+                                <div class="workflow-section" id="secStats">
+                                    <div class="workflow-header" data-target="#bodyStats" tabindex="0" role="button"
+                                         aria-expanded="false">
+                                        <h5>📊 {% trans "Statistics" %}
+                                            <span class="header-meta" id="statsMeta"></span></h5>
+                                        <span class="toggle-icon">▼</span>
+                                    </div>
+                                    <div id="bodyStats" class="section-body" style="display:none;">
+
+                                        <p class="small text-muted">
+                                            <i class="fa fa-refresh"></i>
+                                            {% trans "These values are updated automatically every time an exam with this question is corrected (Upload-PDF). Edit them only to fix a mistake." %}
+                                        </p>
+
+                                        <!-- accuracy tiles -->
+                                        <div class="row mb-4">
+                                            <div class="col-md-4 mb-2">
+                                                <div class="stat-tile">
+                                                    <label class="field-label d-block" for="id_question_correction_count">{% trans "Correction Count" %}</label>
+                                                    {% render_field form.question_correction_count class+="form-control form-control-sm" min="0" %}
+                                                    {{ form.question_correction_count.errors }}
+                                                    <div class="irt-explain">{% trans "How many times the question was corrected." %}</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 mb-2">
+                                                <div class="stat-tile">
+                                                    <label class="field-label d-block" for="id_question_correct_count">{% trans "Correct Count" %}</label>
+                                                    {% render_field form.question_correct_count class+="form-control form-control-sm" min="0" %}
+                                                    {{ form.question_correct_count.errors }}
+                                                    <div class="irt-explain">{% trans "How many of those were correct." %}</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 mb-2">
+                                                <div class="stat-tile">
+                                                    <div class="field-label">{% trans "Accuracy" %}</div>
+                                                    <div class="stat-value" id="accuracyResult">–</div>
+                                                    <div class="acc-bar"><div id="accuracyBar" style="width:0"></div></div>
+                                                    <div class="irt-explain" id="accuracyCalc"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- IRT -->
+                                        <h6 class="font-weight-bold mb-1" style="color:var(--q-ink);">
+                                            {% trans "Item Characteristic Curve (ICC)" %}
+                                            <button type="button" class="help-btn" data-help="#h_icc"
+                                                    aria-label="{% trans "Help" %}"><i class="fa fa-question-circle"></i></button>
+                                        </h6>
+                                        <div class="field-help mb-2" id="h_icc">
+                                            {% trans "Item Response Theory (IRT) describes the probability of a student with ability θ answering the question correctly:" %}
+                                            <span style="white-space:nowrap;"><b>P(θ) = c + (1 − c) / (1 + e<sup>−a(θ − b)</sup>)</b></span>.
+                                            {% trans "θ is measured in standard deviations: 0 is an average student, +2 a very strong one. The parameters are estimated by MCTest from the corrections and can be adjusted below — the curve updates as you type." %}
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-lg-8 mb-3">
+                                                <div class="icc-wrap" id="iccWrap">
+                                                    <svg id="iccSvg" viewBox="0 0 600 270" role="img"
+                                                         aria-labelledby="iccTitle iccDesc">
+                                                        <title id="iccTitle">{% trans "Item Characteristic Curve (ICC)" %}</title>
+                                                        <desc id="iccDesc"></desc>
+                                                        <defs>
+                                                            <linearGradient id="iccGrad" x1="0" y1="0" x2="0" y2="1">
+                                                                <stop offset="0%" stop-color="#667eea" stop-opacity=".16"/>
+                                                                <stop offset="100%" stop-color="#667eea" stop-opacity="0"/>
+                                                            </linearGradient>
+                                                        </defs>
+                                                        <g id="iccLayer"></g>
+                                                    </svg>
+                                                    <div class="icc-tip" id="iccTip"></div>
+                                                    <div class="icc-empty" id="iccEmpty" style="display:none;">
+                                                        <div style="font-size:22px;">〰️</div>
+                                                        <strong>{% trans "This question has not been calibrated by IRT yet." %}</strong><br>
+                                                        {% trans "The curve appears after the question is corrected in exams (Upload-PDF). The value b = −5 means “not calibrated”." %}<br>
+                                                        <span class="small">{% trans "Until then, adaptive exams estimate the difficulty from the Bloom Taxonomy level." %}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="irt-reading mt-2" id="iccReading"></div>
+                                                <div class="mt-1 text-right">
+                                                    <button type="button" class="btn btn-link btn-sm p-0" id="iccTableToggle">
+                                                        <i class="fa fa-table"></i> {% trans "show values" %}
+                                                    </button>
+                                                </div>
+                                                <table class="table table-sm table-bordered icc-table mt-1" id="iccTable"
+                                                       style="display:none;"></table>
+                                            </div>
+
+                                            <div class="col-lg-4">
+                                                <div class="irt-param">
+                                                    <label class="mb-1" for="id_question_IRT_a_discrimination">
+                                                        <span class="irt-letter">a</span><b>{% trans "Discrimination" %}</b>
+                                                    </label>
+                                                    <div>
+                                                        {% render_field form.question_IRT_a_discrimination class+="form-control form-control-sm irt-input" step="0.01" %}
+                                                        <span class="irt-badge" id="badgeA"></span>
+                                                    </div>
+                                                    {{ form.question_IRT_a_discrimination.errors }}
+                                                    <div class="irt-explain">{% trans "Slope of the curve: how well the question separates students who know from those who don't. Higher is better; ≤ 0 is a problem." %}</div>
+                                                </div>
+                                                <div class="irt-param">
+                                                    <label class="mb-1" for="id_question_IRT_b_ability">
+                                                        <span class="irt-letter">b</span><b>{% trans "Difficulty" %}</b>
+                                                    </label>
+                                                    <div>
+                                                        {% render_field form.question_IRT_b_ability class+="form-control form-control-sm irt-input" step="0.01" %}
+                                                        <span class="irt-badge" id="badgeB"></span>
+                                                    </div>
+                                                    {{ form.question_IRT_b_ability.errors }}
+                                                    <div class="irt-explain">{% trans "Ability θ where the curve is halfway between c and 100%. Further to the right, harder question." %}</div>
+                                                </div>
+                                                <div class="irt-param">
+                                                    <label class="mb-1" for="id_question_IRT_c_guessing">
+                                                        <span class="irt-letter">c</span><b>{% trans "Guessing" %}</b>
+                                                    </label>
+                                                    <div>
+                                                        {% render_field form.question_IRT_c_guessing class+="form-control form-control-sm irt-input" step="0.01" min="0" max="1" %}
+                                                        <span class="irt-badge" id="badgeC"></span>
+                                                    </div>
+                                                    {{ form.question_IRT_c_guessing.errors }}
+                                                    <div class="irt-explain" id="explainC">{% trans "Chance of a correct answer even for students with very low ability (guessing)." %}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="border-top pt-2 small">
+                                            <div>
+                                                <i class="fa fa-book" aria-hidden="true"></i>
+                                                <a href="https://github.com/fzampirolli/mctest/blob/master/book/2ed-br/livro.pdf"
+                                                   target="_blank" rel="noopener noreferrer" class="text-secondary">
+                                                    {% trans "For details, see Appendix B of the book (2nd Edition - Under Construction)" %}
+                                                </a>
+                                            </div>
+                                            <div>
+                                                <i class="fa fa-flask" aria-hidden="true"></i>
+                                                <a href="http://mctest.ufabc.edu.br:8000/ENEM/statistics.html"
+                                                   target="_blank" rel="noopener noreferrer" class="text-secondary">
+                                                    {% trans "To test these values (a, b, c), see Google Colab" %}
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- ===== Ownership ===== -->
+                                <div class="workflow-section" id="secOwner">
+                                    <div class="workflow-header" data-target="#bodyOwner" tabindex="0" role="button"
+                                         aria-expanded="false">
+                                        <h5>👤 {% trans "Who Created" %} / {% trans "Last Update" %}</h5>
+                                        <span class="toggle-icon">▼</span>
+                                    </div>
+                                    <div id="bodyOwner" class="section-body" style="display:none;">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label class="field-label" for="id_question_who_created">{% trans "Who Created" %}</label>
+                                                    {% render_field form.question_who_created class+="form-control" %}
+                                                    {{ form.question_who_created.errors }}
+                                                    <div class="irt-explain">{% trans "Only the creator and the discipline coordinators can change or delete the question." %}</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label class="field-label" for="id_question_last_update">{% trans "Last Update" %}</label>
+                                                    {% render_field form.question_last_update class+="form-control" %}
+                                                    {{ form.question_last_update.errors }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+
+                            <!-- ===== Tools (separate forms: act on the SAVED question) ===== -->
+                            <div class="workflow-section" id="secTools">
+                                <div class="workflow-header" data-target="#bodyTools" tabindex="0" role="button"
+                                     aria-expanded="true">
+                                    <h5>🛠️ {% trans "Tools" %}</h5>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div id="bodyTools">
+                                    <div class="workflow-steps">
+                                        <div class="workflow-step">
+                                            <h6>📄 Create-PDF</h6>
+                                            <form action="../createPDF/" method="post" target="_blank" class="needs-saved">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-primary btn-workflow">
+                                                    {% trans "Create-PDF" %}
+                                                </button>
+                                            </form>
+                                            <small>{% trans "See this question in PDF format" %}.
+                                                {% trans "Uses the saved version of the question." %}</small>
+                                        </div>
+
+                                        <div class="workflow-step">
+                                            <h6>🧪 Compile-Colab</h6>
+                                            <a href="https://colab.research.google.com/drive/1R7eyIorqdJMSW5XSI1NjD8jD4MEY0zRt#scrollTo=r9LuQe6AqlEd"
+                                               class="btn btn-outline-danger btn-workflow" target="_blank"
+                                               rel="noopener noreferrer">
+                                                {% trans "Compile-Colab" %}
+                                            </a>
+                                            <button type="button" class="btn btn-outline-secondary btn-workflow btn-sm"
+                                                    id="copyDescBtn">
+                                                <i class="fa fa-clipboard"></i> {% trans "Copy description" %}
+                                            </button>
+                                            <small>{% trans "Copy-Paste the description of question for test in Colab Google" %}</small>
+                                        </div>
+
+                                        <div class="workflow-step">
+                                            <h6>💾 Save-Json</h6>
+                                            <form action="../saveJson/" method="post" target="_blank">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-outline-primary btn-workflow">
+                                                    {% trans "Save-Json" %}
+                                                </button>
+                                            </form>
+                                            <small>{% trans "It will save all your questions to a file in json format" %}</small>
+                                        </div>
+
+                                        <div class="workflow-step">
+                                            <h6>📑 {% trans "Duplicate" %}</h6>
+                                            <form method="post" action="../copy/" target="_blank" class="needs-saved">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-outline-primary btn-workflow"
+                                                        name="copy_question" value="1">
+                                                    {% trans "Duplicate This Question" %}
+                                                </button>
+                                            </form>
+                                            <small>{% trans "Creates a copy that you can edit without changing this one." %}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ===== Upload image ===== -->
+                            <div class="workflow-section" id="secImage">
+                                <div class="workflow-header" data-target="#bodyImage" tabindex="0" role="button"
+                                     aria-expanded="false">
+                                    <h5>🖼️ {% trans "Upload-Image" %}</h5>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div id="bodyImage" class="section-body" style="display:none;">
+                                    <form action="/topic/myquestions/importImage/" method="POST"
+                                          enctype="multipart/form-data" target="_blank"
+                                          class="form-inline mb-3">
+                                        {% csrf_token %}
+                                        <input type="file" name="myfile" accept="image/png" class="form-control mr-2">
+                                        <button class="btn btn-primary" type="submit">{% trans "Upload-Image" %}</button>
+                                    </form>
+                                    <p class="small">{% trans "Choose a PNG file for import." %}
+                                        {% trans "Be cautious with the file name to avoid overwriting another file with the same name." %}
+                                        {% trans "One suggestion is to include a prefix in the file name like " %}
+                                        <code>fz_PDI_image01.png</code>.
+                                        {% trans "Do not include special characters and spaces in the file name." %}
+                                        {% trans "This file will be retained for 180 days in server." %}
+                                        {% trans "Remember that images in LaTeX make PDF generation extremely slow!" %}
+                                        {% trans "See below how to include this image in a question." %}
+                                    </p>
+                                    <pre class="bg-light p-2 border rounded small mb-0">
+% Para sempre fazer upload de imagem ao gerar PDF, usar esse formato:
+% \ShellEscape{wget -O tmp/fz_PDI_image01.png http://site.com/image.png}
+\begin{figure}[h!]\centering
+    \includegraphics[scale=0.99]{fz_PDI_image01}
+    \caption{Example figure}
+\end{figure}</pre>
+                                </div>
+                            </div>
+
+                            <p class="text-muted small mb-4">
+                                {% trans "Questions of the disciplines that I am enrolled" %}<br>
+                                {% trans "Contact your discipline coordinator" %}
+                            </p>
+
+                            <!-- ===== Sticky action bar: the ONLY Save button ===== -->
+                            <div class="action-bar" id="actionBar">
+                                <div class="dirty-indicator" id="dirtyIndicator" aria-live="polite">
+                                    <span class="dot"></span><span id="dirtyText">{% trans "No unsaved changes" %}</span>
+                                </div>
+                                <div>
+                                    <a href="{% url 'main:According' %}" class="btn btn-sm btn-link text-muted">{% trans "According" %}</a>
+                                    <span class="small text-muted d-none d-md-inline mr-2"><kbd class="k">Ctrl</kbd>+<kbd class="k">S</kbd></span>
+                                    <button type="submit" form="mainForm" class="btn btn-success font-weight-bold px-4"
+                                            id="saveBtn">
+                                        <i class="fa fa-save"></i> {% trans "Save Changes" %}
+                                    </button>
+                                </div>
+                            </div>
+
+                        {% else %}
+                            <p class="text-muted small mb-0">
+                                {% trans "Questions of the disciplines that I am enrolled" %}<br>
+                                {% trans "Contact your discipline coordinator" %}
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function ($) {
+            $(function () {
+                var T = {
+                    lines: "{% trans "lines" %}",
+                    chars: "{% trans "characters" %}",
+                    copied: "{% trans "Copied!" %}",
+                    noChanges: "{% trans "No unsaved changes" %}",
+                    unsaved: "{% trans "Unsaved changes" %}",
+                    saving: "{% trans "Saving..." %}",
+                    paramYes: "{% trans "Parametric" %}",
+                    paramNo: "{% trans "Not parametric" %}",
+                    answers: "{% trans "answers" %}",
+                    noCorrections: "{% trans "not applied yet" %}",
+                    accuracy: "{% trans "accuracy" %}",
+                    irtOk: "{% trans "IRT calibrated" %}",
+                    irtNo: "{% trans "IRT not calibrated" %}",
+                    warnings: "{% trans "warnings" %}",
+                    warnParamNoDef: "{% trans "The question is marked as Parametric, but the text has no [[def: ... ]] block." %}",
+                    warnDefNoParam: "{% trans "The text has a [[def: ... ]] block, but Parametric is set to No: the code will not be executed." %}",
+                    warnBrackets: "{% trans "There is a [[def: or [[code: without the closing ]]." %}",
+                    warnDollar: "{% trans "Odd number of $ outside the code: check if a LaTeX formula was left open." %}",
+                    warnFewAnswers: "{% trans "A multiple-choice question needs at least 2 answers (the first is the correct one)." %}",
+                    warnDupAnswers: "{% trans "There are repeated answers:" %}",
+                    saveFirst: "{% trans "There are unsaved changes: this tool uses the saved version. Save first?" %}",
+                    theta: "{% trans "ability θ (standard deviations)" %}",
+                    pCorrect: "{% trans "P(correct)" %}",
+                    student: "{% trans "student with θ =" %}",
+                    chance: "{% trans "chance of getting it right" %}",
+                    avgStudent: "{% trans "average student" %}",
+                    aLong: ["{% trans "does not discriminate abilities well" %}", "{% trans "moderate discrimination" %}", "{% trans "discriminates abilities well" %}"],
+                    aShort: ["{% trans "does not discriminate well" %}", "{% trans "moderate" %}", "{% trans "discriminates well" %}"],
+                    aNeg: "{% trans "negative: review!" %}",
+                    bCat: ["{% trans "very easy item" %}", "{% trans "easy item" %}", "{% trans "moderate item" %}", "{% trans "difficult item" %}", "{% trans "very difficult item" %}"],
+                    guess: "{% trans "guessing" %}",
+                    abilityAxis: "{% trans "ability θ" %}",
+                    cHigh: "{% trans "high" %}",
+                    cOk: "{% trans "expected" %}",
+                    cLow: "{% trans "low" %}",
+                    cExpected: "{% trans "With this number of answers, pure guessing gives about" %}",
+                    readAvg: "{% trans "An average student (θ = 0) has" %}",
+                    readAvg2: "{% trans "chance of getting this question right." %}",
+                    readTangent: "{% trans "The steeper the red line, the larger a and the better the question separates students who know from those who don't." %}",
+                    readWarnA: "{% trans "Attention: with a ≤ 0, stronger students do NOT do better on this question — check the answer key and the statement." %}",
+                    hideVals: "{% trans "hide values" %}",
+                    showVals: "{% trans "show values" %}"
+                };
+
+                var storeKey = 'mctest.q54.sections';
+                var LANG = "{% get_current_language as CUR_LANG %}{{ CUR_LANG|default:'pt' }}";
+                var $form = $('#mainForm');
+
+                // ===== Sections: toggle (click/Enter/Space) and remember state =====
+                var saved = {};
+                try { saved = JSON.parse(localStorage.getItem(storeKey) || '{}'); } catch (e) {}
+
+                function setSection($h, open, animate) {
+                    var $t = $($h.data('target'));
+                    $h.attr('aria-expanded', open ? 'true' : 'false');
+                    if (open) { animate ? $t.slideDown(250) : $t.show(); }
+                    else { animate ? $t.slideUp(250) : $t.hide(); }
+                    if (open && $h.data('target') === '#bodyStats') setTimeout(drawICC, 10);
+                }
+
+                $('.workflow-header[data-target]').each(function () {
+                    var k = $(this).data('target');
+                    if (k in saved) setSection($(this), saved[k], false);
+                }).on('click keydown', function (e) {
+                    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+                    e.preventDefault();
+                    var open = $(this).attr('aria-expanded') !== 'true';
+                    setSection($(this), open, true);
+                    saved[$(this).data('target')] = open;
+                    try { localStorage.setItem(storeKey, JSON.stringify(saved)); } catch (e2) {}
+                });
+
+                function openSection(sel) {
+                    var $h = $(sel).find('.workflow-header').first();
+                    if ($h.length && $h.attr('aria-expanded') !== 'true') setSection($h, true, false);
+                }
+
+                // ===== Chips jump to sections =====
+                $('.chip[data-jump]').on('click', function (e) {
+                    e.preventDefault();
+                    var sel = $(this).data('jump');
+                    openSection(sel);
+                    var top = $(sel).offset().top - 70;
+                    $('html, body').animate({scrollTop: top}, 300);
+                });
+
+                // ===== Field help (?) =====
+                $('.help-btn').on('click', function () {
+                    var $h = $($(this).data('help'));
+                    var open = !$h.is(':visible');
+                    $h.slideToggle(150);
+                    $(this).attr('aria-expanded', open ? 'true' : 'false');
+                });
+
+                // ===== Description editor =====
+                var $desc = $('#id_question_text');
+                var desc = $desc[0];
+
+                $desc.on('keydown', function (e) {
+                    if (e.key === 'Tab' && !e.shiftKey) {
+                        e.preventDefault();
+                        insertAround('    ', '');
+                    }
+                });
+
+                function insertAround(before, after) {
+                    var s = desc.selectionStart, e = desc.selectionEnd, v = desc.value;
+                    var sel = v.substring(s, e);
+                    desc.value = v.substring(0, s) + before + sel + after + v.substring(e);
+                    desc.focus();
+                    desc.selectionStart = s + before.length;
+                    desc.selectionEnd = s + before.length + sel.length;
+                    $desc.trigger('input');
+                }
+
+                $('.editor-toolbar [data-wrap]').on('click', function () {
+                    var parts = String($(this).data('wrap')).split('|');
+                    insertAround(parts[0], parts[1] || '');
+                });
+
+                $('#syntaxToggle').on('click', function () { $('#syntaxHelp').slideToggle(150); });
+
+                $('#copyDescBtn').on('click', function () {
+                    var btn = this, old = btn.innerHTML;
+                    navigator.clipboard.writeText(desc.value || '').then(function () {
+                        btn.innerHTML = '<i class="fa fa-check"></i> ' + T.copied;
+                        setTimeout(function () { btn.innerHTML = old; }, 1500);
+                    });
+                });
+
+                function count(s, sub) { return s.split(sub).length - 1; }
+
+                function lintDescription() {
+                    var v = desc.value || '', w = [];
+                    var isParam = $('#id_question_parametric').val() === 'yes';
+                    var hasDef = /(^|\n)[^%\n]*\[\[def:/.test(v);
+                    if (isParam && !hasDef) w.push(T.warnParamNoDef);
+                    if (!isParam && hasDef) w.push(T.warnDefNoParam);
+                    // ignore LaTeX comments (% ... but not \%) so commented-out tags do not trigger warnings
+                    var nc = v.split('\n').map(function (l) { return l.replace(/(^|[^\\])%.*$/, '$1'); }).join('\n');
+                    var unclosed = nc.split('\n').some(function (l) {
+                        var i = l.indexOf('[[code:');
+                        return i > -1 && l.indexOf(']]', i) < 0;
+                    });
+                    var re = /\[\[def:/g, m;
+                    while ((m = re.exec(nc)) !== null) { if (nc.indexOf(']]', m.index) < 0) unclosed = true; }
+                    if (unclosed) w.push(T.warnBrackets);
+                    var outside = nc.replace(/\[\[def:[\s\S]*?\]\]/g, '')
+                        .replace(/\\begin\{verbatim\}[\s\S]*?\\end\{verbatim\}/g, '')
+                        .replace(/\\\$/g, '');
+                    if (count(outside, '$') % 2 === 1) w.push(T.warnDollar);
+                    $('#lintBox').html(w.map(function (x) { return '⚠️ ' + $('<span>').text(x).html(); }).join('<br>')).toggle(w.length > 0);
+                    $('#descStats').text(v.split('\n').length + ' ' + T.lines + ' · ' + v.length + ' ' + T.chars);
+                    $('#chipParam').text(isParam ? T.paramYes : T.paramNo);
+                    return w.length;
+                }
+
+                // ===== Answers =====
+                function autogrow(el) {
+                    el.style.height = 'auto';
+                    el.style.height = (el.scrollHeight + 2) + 'px';
+                }
+
+                function updateFeedbackCount(el) {
+                    var n = (el.value || '').length;
+                    $(el).siblings('.char-count').text(n ? n + '/200' : '').toggleClass('over', n > 200);
+                }
+
+                $('.autogrow').each(function () { autogrow(this); }).on('input', function () { autogrow(this); });
+                $('.feedback-field').each(function () { updateFeedbackCount(this); })
+                    .on('input', function () { updateFeedbackCount(this); });
+
+                var nAnswers = 0;
+
+                function lintAnswers() {
+                    var isQT = $('#id_question_type').val() === 'QT';
+                    $('#answersWrapper').toggleClass('answers-disabled', isQT);
+                    $('#answersQTHint').toggle(isQT);
+                    var seen = {}, dups = [], n = 0;
+                    $('.answer-row').each(function () {
+                        var txt = ($(this).find('textarea').first().val() || '').trim();
+                        var del = $(this).find('.answer-delete').is(':checked');
+                        $(this).toggleClass('ans-deleted', del);
+                        if (txt === '' || del) return;
+                        n++;
+                        if (seen[txt]) dups.push(txt); else seen[txt] = 1;
+                    });
+                    nAnswers = n;
+                    var w = [];
+                    if (!isQT && n < 2) w.push(T.warnFewAnswers);
+                    if (!isQT && dups.length) w.push(T.warnDupAnswers + ' ' + dups.join(' | '));
+                    $('#answersLint').html(w.map(function (x) { return '⚠️ ' + $('<span>').text(x).html(); }).join('<br>')).toggle(w.length > 0);
+                    $('#answersMeta').text('(' + n + ')');
+                    $('#chipAnswers').text(isQT ? 'QT' : n + ' ' + T.answers);
+                    $('#chipType').html('<b>' + (isQT ? 'QT' : 'QM') + '</b> · ' +
+                        $('<span>').text($('#id_question_type option:selected').text()).html());
+                    return w.length;
+                }
+
+                // ===== Accuracy =====
+                function num(sel) { var x = parseFloat($(sel).val()); return isNaN(x) ? null : x; }
+
+                function updateAccuracy() {
+                    var total = num('#id_question_correction_count') || 0;
+                    var ok = num('#id_question_correct_count') || 0;
+                    if (total > 0) {
+                        var acc = 100 * ok / total;
+                        $('#accuracyResult').text(acc.toFixed(1) + '%');
+                        $('#accuracyBar').css('width', Math.max(0, Math.min(100, acc)) + '%');
+                        $('#accuracyCalc').text('= 100 × ' + ok + ' / ' + total);
+                        $('#chipAcc').text(acc.toFixed(0) + '% ' + T.accuracy + ' (n=' + total + ')');
+                        $('#statsMeta').text(acc.toFixed(1) + '% · n = ' + total);
+                    } else {
+                        $('#accuracyResult').text('–');
+                        $('#accuracyBar').css('width', 0);
+                        $('#accuracyCalc').text('');
+                        $('#chipAcc').text(T.noCorrections);
+                        $('#statsMeta').text('');
+                    }
+                }
+
+                // ===== IRT / ICC =====
+                function P(t, a, b, c) { return c + (1 - c) / (1 + Math.exp(-a * (t - b))); }
+
+                function irt() {
+                    var a = num('#id_question_IRT_a_discrimination'),
+                        b = num('#id_question_IRT_b_ability'),
+                        c = num('#id_question_IRT_c_guessing');
+                    if (c === null) c = 0;
+                    c = Math.max(0, Math.min(0.99, c));
+                    var calibrated = a !== null && b !== null && b !== -5 && a !== 0;
+                    return {a: a, b: b, c: c, ok: calibrated};
+                }
+
+                // Same ranges as the MCTest notebook TRI-CCI-ex.ipynb (and the book)
+                function catA(a, long) {
+                    if (a <= 0) return T.aNeg;
+                    var i = a <= 0.5 ? 0 : (a >= 1.5 ? 2 : 1);
+                    return long ? T.aLong[i] : T.aShort[i];
+                }
+
+                function catB(b) {
+                    if (b <= -3) return T.bCat[0];
+                    if (b <= -1) return T.bCat[1];
+                    if (b <= 1) return T.bCat[2];
+                    if (b <= 3) return T.bCat[3];
+                    return T.bCat[4];
+                }
+
+                function pct(x) { return Math.round(100 * x) + '%'; }
+
+                function fmt(x) { return (Math.round(x * 100) / 100).toLocaleString(LANG); }
+
+                var NS = 'http://www.w3.org/2000/svg';
+
+                function el(name, attrs, text) {
+                    var e = document.createElementNS(NS, name);
+                    for (var k in attrs) e.setAttribute(k, attrs[k]);
+                    if (text !== undefined) e.textContent = text;
+                    return e;
+                }
+
+                var W = 600, H = 270, M = {l: 46, r: 18, t: 16, b: 42};
+                var geom = null;
+
+                function drawSparkline(p) {
+                    var d = '';
+                    if (p.ok) {
+                        for (var i = 0; i <= 30; i++) {
+                            var t = -4 + 8 * i / 30;
+                            d += (i ? 'L' : 'M') + (1 + 44 * i / 30).toFixed(1) + ',' + (15 - 14 * P(t, p.a, p.b, p.c)).toFixed(1);
+                        }
+                    }
+                    $('#sparkPath').attr('d', d);
+                    $('#chipIRT svg').toggle(p.ok);
+                    $('#chipIRTText').text(p.ok
+                        ? 'a=' + fmt(p.a) + ' · b=' + fmt(p.b) + ' · c=' + fmt(p.c)
+                        : T.irtNo);
+                    $('#chipIRT').attr('title', p.ok ? T.irtOk : T.irtNo);
+                }
+
+                function drawICC() {
+                    var p = irt();
+                    drawSparkline(p);
+
+                    var nAlt = Math.max(nAnswers, 2);
+                    var expC = 1 / nAlt;
+                    $('#badgeA').text(p.ok ? catA(p.a, false) : '').toggle(p.ok);
+                    $('#badgeB').text(p.ok ? catB(p.b) : '').toggle(p.ok);
+                    $('#badgeC').text(p.c > expC + 0.1 ? T.cHigh : (p.c < expC - 0.15 ? T.cLow : T.cOk)).toggle(p.ok);
+                    $('#explainC').attr('title', T.cExpected + ' 1/' + nAlt + ' = ' + pct(expC));
+
+                    var $svg = $('#iccSvg'), layer = document.getElementById('iccLayer');
+                    while (layer.firstChild) layer.removeChild(layer.firstChild);
+                    $('#iccTip').hide();
+
+                    if (!p.ok) {
+                        $svg.hide();
+                        $('#iccEmpty').show();
+                        $('#iccReading').hide();
+                        $('#iccTableToggle').hide();
+                        $('#iccTable').hide();
+                        return;
+                    }
+                    $svg.show();
+                    $('#iccEmpty').hide();
+                    $('#iccReading').show();
+                    $('#iccTableToggle').show();
+
+                    var t0 = Math.min(-4, Math.floor(p.b - 1.5)), t1 = Math.max(4, Math.ceil(p.b + 1.5));
+                    var x = function (t) { return M.l + (t - t0) / (t1 - t0) * (W - M.l - M.r); };
+                    var y = function (v) { return M.t + (1 - v) * (H - M.t - M.b); };
+                    geom = {x: x, y: y, t0: t0, t1: t1, p: p};
+
+                    // grid + y labels
+                    [0, 0.25, 0.5, 0.75, 1].forEach(function (v) {
+                        layer.appendChild(el('line', {x1: M.l, x2: W - M.r, y1: y(v), y2: y(v), 'class': v === 0 ? 'axis' : 'grid'}));
+                        layer.appendChild(el('text', {x: M.l - 8, y: y(v) + 4, 'text-anchor': 'end', 'class': 'tick'}, (v * 100) + '%'));
+                    });
+                    // x ticks
+                    for (var t = t0; t <= t1; t++) {
+                        layer.appendChild(el('line', {x1: x(t), x2: x(t), y1: y(0), y2: y(0) + 4, 'class': 'axis'}));
+                        layer.appendChild(el('text', {x: x(t), y: y(0) + 17, 'text-anchor': 'middle', 'class': 'tick'}, (t > 0 ? '+' : '') + t));
+                    }
+                    // average student marker (θ = 0)
+                    layer.appendChild(el('line', {x1: x(0), x2: x(0), y1: y(1), y2: y(0), 'class': 'grid', 'stroke-dasharray': '2 3'}));
+                    var xt = el('text', {x: M.l + (W - M.l - M.r) / 2, y: H - 6, 'text-anchor': 'middle', 'class': 'axis-title'}, T.abilityAxis + ' → ');
+                    xt.appendChild(el('tspan', {'class': 'verdict'}, 'b = ' + fmt(p.b) + ' ⇒ ' + catB(p.b)));
+                    layer.appendChild(xt);
+                    layer.appendChild(el('text', {x: 12, y: M.t + (H - M.t - M.b) / 2, 'class': 'axis-title', 'text-anchor': 'middle',
+                        transform: 'rotate(-90 12 ' + (M.t + (H - M.t - M.b) / 2) + ')'}, T.pCorrect));
+
+                    // curve + area
+                    var d = '', N = 160;
+                    for (var i = 0; i <= N; i++) {
+                        var tt = t0 + (t1 - t0) * i / N;
+                        d += (i ? 'L' : 'M') + x(tt).toFixed(1) + ',' + y(P(tt, p.a, p.b, p.c)).toFixed(1);
+                    }
+                    layer.appendChild(el('path', {d: d + 'L' + x(t1) + ',' + y(0) + 'L' + x(t0) + ',' + y(0) + 'Z', 'class': 'area'}));
+
+                    // c asymptote
+                    if (p.c > 0.005) {
+                        layer.appendChild(el('line', {x1: M.l, x2: W - M.r, y1: y(p.c), y2: y(p.c), 'class': 'guide'}));
+                        layer.appendChild(el('text', {x: M.l + 6, y: y(p.c) - 5, 'class': 'ann halo'}, 'c = ' + fmt(p.c) + ' · ' + T.guess + ' (' + pct(p.c) + ')'));
+                    }
+
+                    // b guides
+                    var pb = (1 + p.c) / 2, inRange = p.b >= t0 && p.b <= t1;
+                    var bx = x(p.b), by = y(pb);
+                    if (inRange) {
+                        layer.appendChild(el('line', {x1: bx, x2: bx, y1: y(0), y2: by, 'class': 'guide'}));
+                        layer.appendChild(el('line', {x1: M.l, x2: bx, y1: by, y2: by, 'class': 'guide'}));
+                        layer.appendChild(el('text', {x: bx + 5, y: y(0) - 6, 'class': 'ann-strong halo'}, 'b = ' + fmt(p.b)));
+                    }
+
+                    layer.appendChild(el('path', {d: d, 'class': 'curve'}));
+
+                    if (inRange) {
+                        // tangent at b: slope dP/dθ = a(1 − c)/4, kept inside 0..100%
+                        var s = p.a * (1 - p.c) / 4, dt = 1.1;
+                        if (Math.abs(s) > 1e-9) dt = Math.min(dt, (1 - pb) / Math.abs(s), pb / Math.abs(s));
+                        var tx1 = x(p.b - dt), ty1 = y(pb - s * dt), tx2 = x(p.b + dt), ty2 = y(pb + s * dt);
+                        layer.appendChild(el('line', {x1: tx1, y1: ty1, x2: tx2, y2: ty2, 'class': 'slope'}));
+
+                        // angle between the horizontal and the tangent, marked "a"
+                        var ang = Math.atan2(by - ty2, tx2 - bx), R = 30;
+                        layer.appendChild(el('line', {x1: bx, y1: by, x2: bx + R + 14, y2: by, 'class': 'angle-ref'}));
+                        if (ang > 0.02) {
+                            layer.appendChild(el('path', {
+                                d: 'M' + bx + ',' + by + ' L' + (bx + R) + ',' + by +
+                                    ' A' + R + ',' + R + ' 0 0 0 ' + (bx + R * Math.cos(ang)).toFixed(1) + ',' + (by - R * Math.sin(ang)).toFixed(1) + ' Z',
+                                'class': 'angle-arc'
+                            }));
+                            layer.appendChild(el('text', {
+                                x: bx + (R + 9) * Math.cos(ang / 2), y: by - (R + 9) * Math.sin(ang / 2) + 4,
+                                'class': 'angle-label halo'
+                            }, 'a'));
+                        }
+
+                        // key in an empty corner (top-left for increasing curves): red dash sample + value + verdict
+                        var kx = p.a > 0 ? M.l + 10 : W - M.r - 10, ky = M.t + 14, sw = 22;
+                        var lab = el('text', {y: ky + 4, 'class': 'ann halo'});
+                        lab.appendChild(el('tspan', {'class': 'verdict'}, 'a = ' + fmt(p.a)));
+                        lab.appendChild(document.createTextNode(' · ' + catA(p.a, true)));
+                        if (p.a > 0) {
+                            layer.appendChild(el('line', {x1: kx, x2: kx + sw, y1: ky, y2: ky, 'class': 'slope'}));
+                            lab.setAttribute('x', kx + sw + 8);
+                        } else {
+                            layer.appendChild(el('line', {x1: kx - sw, x2: kx, y1: ky, y2: ky, 'class': 'slope'}));
+                            lab.setAttribute('x', kx - sw - 8);
+                            lab.setAttribute('text-anchor', 'end');
+                        }
+                        layer.appendChild(lab);
+
+                        layer.appendChild(el('circle', {cx: bx, cy: by, r: 5, fill: '#e03131', stroke: 'white', 'stroke-width': 2}));
+                    }
+
+                    // hover layer
+                    var hoverLine = el('line', {y1: y(1), y2: y(0), 'class': 'hover-line', visibility: 'hidden'});
+                    var hoverDot = el('circle', {r: 4, fill: 'white', stroke: '#667eea', 'stroke-width': 2, visibility: 'hidden'});
+                    layer.appendChild(hoverLine);
+                    layer.appendChild(hoverDot);
+                    var hit = el('rect', {x: M.l, y: M.t, width: W - M.l - M.r, height: H - M.t - M.b, fill: 'transparent', style: 'cursor:crosshair'});
+                    layer.appendChild(hit);
+
+                    function onMove(evt) {
+                        var svg = document.getElementById('iccSvg');
+                        var pt = svg.createSVGPoint();
+                        var src = evt.touches ? evt.touches[0] : evt;
+                        pt.x = src.clientX; pt.y = src.clientY;
+                        var loc = pt.matrixTransform(svg.getScreenCTM().inverse());
+                        var th = t0 + (loc.x - M.l) / (W - M.l - M.r) * (t1 - t0);
+                        th = Math.max(t0, Math.min(t1, Math.round(th * 10) / 10));
+                        var pv = P(th, p.a, p.b, p.c);
+                        hoverLine.setAttribute('x1', x(th)); hoverLine.setAttribute('x2', x(th));
+                        hoverDot.setAttribute('cx', x(th)); hoverDot.setAttribute('cy', y(pv));
+                        hoverLine.setAttribute('visibility', 'visible'); hoverDot.setAttribute('visibility', 'visible');
+                        var scale = svg.getBoundingClientRect().width / W;
+                        $('#iccTip').html('<span class="muted">' + T.student + '</span> <b>' + (th > 0 ? '+' : '') + th.toFixed(1) + '</b>' +
+                            (th === 0 ? ' <span class="muted">(' + T.avgStudent + ')</span>' : '') +
+                            '<br><b>' + pct(pv) + '</b> <span class="muted">' + T.chance + '</span>')
+                            .css({left: x(th) * scale, top: y(pv) * scale}).show();
+                    }
+
+                    function onLeave() {
+                        hoverLine.setAttribute('visibility', 'hidden');
+                        hoverDot.setAttribute('visibility', 'hidden');
+                        $('#iccTip').hide();
+                    }
+
+                    hit.addEventListener('mousemove', onMove);
+                    hit.addEventListener('touchmove', function (e) { e.preventDefault(); onMove(e); }, {passive: false});
+                    hit.addEventListener('mouseleave', onLeave);
+                    hit.addEventListener('touchend', onLeave);
+
+                    // reading (didactic text)
+                    var r = '📖 ' + T.readAvg + ' <b>' + pct(P(0, p.a, p.b, p.c)) + '</b> ' + T.readAvg2 +
+                        ' <span class="text-muted">' + T.readTangent + '</span>';
+                    if (p.a <= 0) r += '<br><span class="text-danger">⚠️ ' + T.readWarnA + '</span>';
+                    $('#iccReading').html(r);
+                    $('#iccDesc').text($('<div>').html(r).text());
+
+                    // table view
+                    var head = '<tr><th>θ</th>', row = '<tr><th>P</th>';
+                    for (var k = -3; k <= 3; k++) {
+                        head += '<th>' + (k > 0 ? '+' : '') + k + '</th>';
+                        row += '<td>' + pct(P(k, p.a, p.b, p.c)) + '</td>';
+                    }
+                    $('#iccTable').html(head + '</tr>' + row + '</tr>');
+                }
+
+                $('#iccTableToggle').on('click', function () {
+                    var show = !$('#iccTable').is(':visible');
+                    $('#iccTable').toggle(show);
+                    $(this).html('<i class="fa fa-table"></i> ' + (show ? T.hideVals : T.showVals));
+                });
+
+                // ===== Summary =====
+                function refreshAll() {
+                    var w = lintDescription() + lintAnswers();
+                    updateAccuracy();
+                    drawICC();
+                    $('#chipLint').toggle(w > 0);
+                    $('#chipLintText').text(w + ' ' + T.warnings);
+                }
+
+                $desc.on('input', lintDescription);
+                $('#id_question_parametric').on('change', refreshAll);
+                $('#id_question_type').on('change', refreshAll);
+                $('#answersWrapper').on('input change', 'textarea, .answer-delete', function () {
+                    var w = lintDescription() + lintAnswers();
+                    $('#chipLint').toggle(w > 0);
+                    $('#chipLintText').text(w + ' ' + T.warnings);
+                });
+                $('#id_question_correction_count, #id_question_correct_count').on('input', updateAccuracy);
+                $('.irt-input').on('input', drawICC);
+                $desc.on('input', function () {
+                    var w = lintDescription() + lintAnswers();
+                    $('#chipLint').toggle(w > 0);
+                    $('#chipLintText').text(w + ' ' + T.warnings);
+                });
+                refreshAll();
+
+                // ===== Dirty state, single Save, Ctrl+S, leave warning =====
+                var initial = $form.serialize(), submitting = false;
+
+                function isDirty() { return $form.serialize() !== initial; }
+
+                function updateDirty() {
+                    var d = isDirty();
+                    $('#actionBar').toggleClass('dirty', d);
+                    $('#dirtyText').text(d ? T.unsaved : T.noChanges);
+                }
+
+                $form.on('input change', updateDirty);
+                $(document).on('click', '.editor-toolbar [data-wrap]', updateDirty);
+
+                $(document).on('keydown', function (e) {
+                    if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+                        e.preventDefault();
+                        $('#saveBtn').trigger('click');
+                    }
+                });
+
+                $form.on('submit', function () {
+                    submitting = true;
+                    $('#saveBtn').prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> ' + T.saving);
+                    $('#dirtyText').text(T.saving);
+                });
+
+                $(window).on('beforeunload', function (e) {
+                    if (!submitting && isDirty()) {
+                        e.preventDefault();
+                        return '';
+                    }
+                });
+
+                // Tools that read the SAVED question: warn if there are unsaved edits
+                $('form.needs-saved').on('submit', function (e) {
+                    if (isDirty() && !window.confirm(T.saveFirst)) return true;
+                    if (isDirty()) {
+                        e.preventDefault();
+                        $('#saveBtn').trigger('click');
+                    }
+                });
+            });
+        })(window.jQuery);
+    </script>
+
+{% endblock %}

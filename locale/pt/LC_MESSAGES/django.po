@@ -4685,3 +4685,499 @@ msgstr "QuestionCreate: o professor não está registrado na disciplina"
 
 #~ msgid "in construction"
 #~ msgstr "Em construção"
+
+#: topic/templates/question/question_update5.4.html
+msgid "The question was not saved. Please check the fields marked below."
+msgstr "A questão não foi salva. Confira os campos indicados abaixo."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Quick guide"
+msgstr "Guia rápido"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Write the statement"
+msgstr "Escreva o enunciado"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Use LaTeX for formulas ($x^2$). For values drawn at random, use a parametric question."
+msgstr "Use LaTeX nas fórmulas ($x^2$). Para valores sorteados, use uma questão paramétrica."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Fill in the answers"
+msgstr "Preencha as alternativas"
+
+#: topic/templates/question/question_update5.4.html
+msgid "The first answer is always the correct one; the others are distractors. MCTest shuffles them in each exam."
+msgstr "A primeira alternativa é sempre a correta; as demais são distratores. O MCTest embaralha as alternativas em cada prova."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Use the bar at the bottom of the page or Ctrl+S. A yellow dot means there are unsaved changes."
+msgstr "Use a barra no rodapé da página ou Ctrl+S. Um ponto amarelo indica alterações não salvas."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Check the PDF"
+msgstr "Confira o PDF"
+
+#: topic/templates/question/question_update5.4.html
+msgid "In Tools, Create-PDF shows the saved question exactly as it will be printed."
+msgstr "Em Ferramentas, Criar-PDF mostra a questão salva exatamente como será impressa."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Help"
+msgstr "Ajuda"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Questions are organized by topic. When you create an exam, you choose topics and MCTest draws the questions from them."
+msgstr "As questões são organizadas por tópico. Ao criar um exame, você escolhe tópicos e o MCTest sorteia as questões deles."
+
+#: topic/templates/question/question_update5.4.html
+msgid "multiple choice, corrected automatically from the scanned answer sheet."
+msgstr "múltipla escolha, corrigida automaticamente a partir do cartão-resposta digitalizado."
+
+#: topic/templates/question/question_update5.4.html
+msgid "text (open) question, answered in writing and corrected by the teacher; answers are not used."
+msgstr "questão dissertativa (aberta), respondida por escrito e corrigida pelo professor; as alternativas não são usadas."
+
+#: topic/templates/question/question_update5.4.html
+msgid "A short name to find this question in lists and searches (e.g. 'Quadratic equation - roots')."
+msgstr "Um nome curto para encontrar esta questão em listas e buscas (ex.: 'Equação do 2º grau - raízes')."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Give the same group to similar questions so that a student never receives two of them in the same exam."
+msgstr "Dê o mesmo grupo a questões parecidas para que um aluno nunca receba duas delas no mesmo exame."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Your estimate of the difficulty. After the question is applied, compare it with the real accuracy and with the IRT difficulty (b) in Statistics."
+msgstr "Sua estimativa da dificuldade. Depois de aplicar a questão, compare com a taxa de acerto real e com a dificuldade TRI (b) em Estatísticas."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Cognitive level required: remember → understand → apply → analyze → evaluate → create. While the question has no IRT calibration, adaptive exams use this level to estimate its difficulty."
+msgstr "Nível cognitivo exigido: lembrar → entender → aplicar → analisar → avaliar → criar. Enquanto a questão não tem calibração TRI, os exames adaptativos usam este nível para estimar sua dificuldade."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Yes: the statement has Python code between [[def: and ]] that draws values, shown with [[code:variable]]. Each student receives different values. See the Syntax help in Description."
+msgstr "Sim: o enunciado tem código Python entre [[def: e ]] que sorteia valores, exibidos com [[code:variavel]]. Cada aluno recebe valores diferentes. Veja a Ajuda de sintaxe em Descrição."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Inline formula"
+msgstr "Fórmula no texto"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Centered formula"
+msgstr "Fórmula centralizada"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Bold"
+msgstr "Negrito"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Italic"
+msgstr "Itálico"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Program code (verbatim)"
+msgstr "Código de programa (verbatim)"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Python block that draws the values (parametric)"
+msgstr "Bloco Python que sorteia os valores (paramétrica)"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Shows the value of a variable or expression"
+msgstr "Mostra o valor de uma variável ou expressão"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Syntax help"
+msgstr "Ajuda de sintaxe"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Parametric question: example"
+msgstr "Questão paramétrica: exemplo"
+
+#: topic/templates/question/question_update5.4.html
+msgid "The [[def:]] block runs before the PDF is generated; each [[code:...]] is replaced by the value of the Python expression. Answers can also use [[code:...]]."
+msgstr "O bloco [[def:]] é executado antes de gerar o PDF; cada [[code:...]] é substituído pelo valor da expressão Python. As alternativas também podem usar [[code:...]]."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Quick reference"
+msgstr "Referência rápida"
+
+#: topic/templates/question/question_update5.4.html
+msgid "inline formula"
+msgstr "fórmula no texto"
+
+#: topic/templates/question/question_update5.4.html
+msgid "centered formula"
+msgstr "fórmula centralizada"
+
+#: topic/templates/question/question_update5.4.html
+msgid "bold"
+msgstr "negrito"
+
+#: topic/templates/question/question_update5.4.html
+msgid "program code, printed as typed"
+msgstr "código de programa, impresso como digitado"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Python code that draws the values"
+msgstr "código Python que sorteia os valores"
+
+#: topic/templates/question/question_update5.4.html
+msgid "value of x in the text or in the answers"
+msgstr "valor de x no texto ou nas alternativas"
+
+#: topic/templates/question/question_update5.4.html
+msgid "percent sign (% alone starts a LaTeX comment)"
+msgstr "sinal de porcentagem (% sozinho inicia um comentário LaTeX)"
+
+#: topic/templates/question/question_update5.4.html
+msgid "The first answer is always the correct one; the others are distractors. Good distractors are plausible mistakes."
+msgstr "A primeira alternativa é sempre a correta; as demais são distratores. Bons distratores são erros plausíveis."
+
+#: topic/templates/question/question_update5.4.html
+msgid "answers are only used in multiple-choice questions (QM)."
+msgstr "as alternativas só são usadas em questões de múltipla escolha (QM)."
+
+#: topic/templates/question/question_update5.4.html
+msgid "optional"
+msgstr "opcional"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Mark to delete when saving"
+msgstr "Marque para excluir ao salvar"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Correct"
+msgstr "Correta"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Distractor"
+msgstr "Distrator"
+
+#: topic/templates/question/question_update5.4.html
+msgid "new"
+msgstr "nova"
+
+#: topic/templates/question/question_update5.4.html
+msgid "To add answers, fill in the empty line (new) and save; another empty line will appear."
+msgstr "Para adicionar alternativas, preencha a linha vazia (nova) e salve; outra linha vazia aparecerá."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Statistics"
+msgstr "Estatísticas"
+
+#: topic/templates/question/question_update5.4.html
+msgid "These values are updated automatically every time an exam with this question is corrected (Upload-PDF). Edit them only to fix a mistake."
+msgstr "Estes valores são atualizados automaticamente sempre que um exame com esta questão é corrigido (Upload-PDF). Edite-os apenas para corrigir um erro."
+
+#: topic/templates/question/question_update5.4.html
+msgid "How many times the question was corrected."
+msgstr "Quantas vezes a questão foi corrigida."
+
+#: topic/templates/question/question_update5.4.html
+msgid "How many of those were correct."
+msgstr "Quantas dessas foram acertos."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Accuracy"
+msgstr "Taxa de acerto"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Item Characteristic Curve (ICC)"
+msgstr "Curva Característica do Item (CCI)"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Item Response Theory (IRT) describes the probability of a student with ability θ answering the question correctly:"
+msgstr "A Teoria de Resposta ao Item (TRI) descreve a probabilidade de um aluno com habilidade θ acertar a questão:"
+
+#: topic/templates/question/question_update5.4.html
+msgid "θ is measured in standard deviations: 0 is an average student, +2 a very strong one. The parameters are estimated by MCTest from the corrections and can be adjusted below — the curve updates as you type."
+msgstr "θ é medida em desvios-padrão: 0 é um aluno médio, +2 um aluno muito forte. Os parâmetros são estimados pelo MCTest a partir das correções e podem ser ajustados ao lado — a curva se atualiza enquanto você digita."
+
+#: topic/templates/question/question_update5.4.html
+msgid "This question has not been calibrated by IRT yet."
+msgstr "Esta questão ainda não foi calibrada pela TRI."
+
+#: topic/templates/question/question_update5.4.html
+msgid "The curve appears after the question is corrected in exams (Upload-PDF). The value b = −5 means “not calibrated”."
+msgstr "A curva aparece depois que a questão é corrigida em exames (Upload-PDF). O valor b = −5 significa “não calibrada”."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Until then, adaptive exams estimate the difficulty from the Bloom Taxonomy level."
+msgstr "Até lá, os exames adaptativos estimam a dificuldade pelo nível da Taxonomia de Bloom."
+
+#: topic/templates/question/question_update5.4.html
+msgid "show values"
+msgstr "ver valores"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Slope of the curve: how well the question separates students who know from those who don't. Higher is better; ≤ 0 is a problem."
+msgstr "Inclinação da curva: o quanto a questão separa quem sabe de quem não sabe. Quanto maior, melhor; ≤ 0 indica problema."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Ability θ where the curve is halfway between c and 100%. Further to the right, harder question."
+msgstr "Habilidade θ em que a curva está no meio do caminho entre c e 100%. Quanto mais à direita, mais difícil a questão."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Chance of a correct answer even for students with very low ability (guessing)."
+msgstr "Chance de acerto mesmo para alunos com habilidade muito baixa (chute)."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Only the creator and the discipline coordinators can change or delete the question."
+msgstr "Somente quem criou e os coordenadores da disciplina podem alterar ou excluir a questão."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Tools"
+msgstr "Ferramentas"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Uses the saved version of the question."
+msgstr "Usa a versão salva da questão."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Copy description"
+msgstr "Copiar descrição"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Duplicate"
+msgstr "Duplicar"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Creates a copy that you can edit without changing this one."
+msgstr "Cria uma cópia que você pode editar sem alterar esta."
+
+#: topic/templates/question/question_update5.4.html
+msgid "No unsaved changes"
+msgstr "Nenhuma alteração pendente"
+
+#: topic/templates/question/question_update5.4.html
+msgid "lines"
+msgstr "linhas"
+
+#: topic/templates/question/question_update5.4.html
+msgid "characters"
+msgstr "caracteres"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Copied!"
+msgstr "Copiado!"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Unsaved changes"
+msgstr "Alterações não salvas"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Saving..."
+msgstr "Salvando..."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Not parametric"
+msgstr "Não paramétrica"
+
+#: topic/templates/question/question_update5.4.html
+msgid "answers"
+msgstr "alternativas"
+
+#: topic/templates/question/question_update5.4.html
+msgid "not applied yet"
+msgstr "ainda não aplicada"
+
+#: topic/templates/question/question_update5.4.html
+msgid "accuracy"
+msgstr "de acerto"
+
+#: topic/templates/question/question_update5.4.html
+msgid "IRT calibrated"
+msgstr "TRI calibrada"
+
+#: topic/templates/question/question_update5.4.html
+msgid "IRT not calibrated"
+msgstr "TRI não calibrada"
+
+#: topic/templates/question/question_update5.4.html
+msgid "warnings"
+msgstr "avisos"
+
+#: topic/templates/question/question_update5.4.html
+msgid "The question is marked as Parametric, but the text has no [[def: ... ]] block."
+msgstr "A questão está marcada como Paramétrica, mas o texto não tem bloco [[def: ... ]]."
+
+#: topic/templates/question/question_update5.4.html
+msgid "The text has a [[def: ... ]] block, but Parametric is set to No: the code will not be executed."
+msgstr "O texto tem um bloco [[def: ... ]], mas Paramétrica está como Não: o código não será executado."
+
+#: topic/templates/question/question_update5.4.html
+msgid "There is a [[def: or [[code: without the closing ]]."
+msgstr "Há um [[def: ou [[code: sem o ]] de fechamento."
+
+#: topic/templates/question/question_update5.4.html
+msgid "Odd number of $ outside the code: check if a LaTeX formula was left open."
+msgstr "Número ímpar de $ fora do código: verifique se alguma fórmula LaTeX ficou aberta."
+
+#: topic/templates/question/question_update5.4.html
+msgid "A multiple-choice question needs at least 2 answers (the first is the correct one)."
+msgstr "Uma questão de múltipla escolha precisa de pelo menos 2 alternativas (a primeira é a correta)."
+
+#: topic/templates/question/question_update5.4.html
+msgid "There are repeated answers:"
+msgstr "Há alternativas repetidas:"
+
+#: topic/templates/question/question_update5.4.html
+msgid "There are unsaved changes: this tool uses the saved version. Save first?"
+msgstr "Há alterações não salvas: esta ferramenta usa a versão salva. Salvar primeiro?"
+
+#: topic/templates/question/question_update5.4.html
+msgid "ability θ (standard deviations)"
+msgstr "habilidade θ (desvios-padrão)"
+
+#: topic/templates/question/question_update5.4.html
+msgid "P(correct)"
+msgstr "P(acerto)"
+
+#: topic/templates/question/question_update5.4.html
+msgid "student with θ ="
+msgstr "aluno com θ ="
+
+#: topic/templates/question/question_update5.4.html
+msgid "chance of getting it right"
+msgstr "de chance de acerto"
+
+#: topic/templates/question/question_update5.4.html
+msgid "average student"
+msgstr "aluno médio"
+
+#: topic/templates/question/question_update5.4.html
+msgid "none"
+msgstr "nenhuma"
+
+#: topic/templates/question/question_update5.4.html
+msgid "very low"
+msgstr "muito baixa"
+
+#: topic/templates/question/question_update5.4.html
+msgid "low"
+msgstr "baixa"
+
+#: topic/templates/question/question_update5.4.html
+msgid "moderate"
+msgstr "moderada"
+
+#: topic/templates/question/question_update5.4.html
+msgid "high"
+msgstr "alta"
+
+#: topic/templates/question/question_update5.4.html
+msgid "very high"
+msgstr "muito alta"
+
+#: topic/templates/question/question_update5.4.html
+msgid "negative: review!"
+msgstr "negativa: revisar!"
+
+#: topic/templates/question/question_update5.4.html
+msgid "very easy"
+msgstr "muito fácil"
+
+#: topic/templates/question/question_update5.4.html
+msgid "easy"
+msgstr "fácil"
+
+#: topic/templates/question/question_update5.4.html
+msgid "medium"
+msgstr "média"
+
+#: topic/templates/question/question_update5.4.html
+msgid "hard"
+msgstr "difícil"
+
+#: topic/templates/question/question_update5.4.html
+msgid "very hard"
+msgstr "muito difícil"
+
+#: topic/templates/question/question_update5.4.html
+msgid "expected"
+msgstr "esperado"
+
+#: topic/templates/question/question_update5.4.html
+msgid "With this number of answers, pure guessing gives about"
+msgstr "Com este número de alternativas, o chute puro dá cerca de"
+
+#: topic/templates/question/question_update5.4.html
+msgid "An average student (θ = 0) has"
+msgstr "Um aluno médio (θ = 0) tem"
+
+#: topic/templates/question/question_update5.4.html
+msgid "chance of getting this question right."
+msgstr "de chance de acertar esta questão."
+
+#: topic/templates/question/question_update5.4.html
+msgid "The chance reaches"
+msgstr "A chance chega a"
+
+#: topic/templates/question/question_update5.4.html
+msgid "at θ = b ="
+msgstr "em θ = b ="
+
+#: topic/templates/question/question_update5.4.html
+msgid "Even with very low ability, the chance does not go below"
+msgstr "Mesmo com habilidade muito baixa, a chance não fica abaixo de"
+
+#: topic/templates/question/question_update5.4.html
+msgid "Attention: with a ≤ 0, stronger students do NOT do better on this question — check the answer key and the statement."
+msgstr "Atenção: com a ≤ 0, alunos mais fortes NÃO se saem melhor nesta questão — confira o gabarito e o enunciado."
+
+#: topic/templates/question/question_update5.4.html
+msgid "hide values"
+msgstr "ocultar valores"
+
+#: topic/templates/question/question_update5.4.html
+msgid "does not discriminate abilities well"
+msgstr "não separa bem as habilidades"
+
+#: topic/templates/question/question_update5.4.html
+msgid "moderate discrimination"
+msgstr "separação moderada"
+
+#: topic/templates/question/question_update5.4.html
+msgid "discriminates abilities well"
+msgstr "separa bem as habilidades"
+
+#: topic/templates/question/question_update5.4.html
+msgid "does not discriminate well"
+msgstr "não separa bem"
+
+#: topic/templates/question/question_update5.4.html
+msgid "discriminates well"
+msgstr "separa bem"
+
+#: topic/templates/question/question_update5.4.html
+msgid "very easy item"
+msgstr "item muito fácil"
+
+#: topic/templates/question/question_update5.4.html
+msgid "easy item"
+msgstr "item fácil"
+
+#: topic/templates/question/question_update5.4.html
+msgid "moderate item"
+msgstr "item médio"
+
+#: topic/templates/question/question_update5.4.html
+msgid "difficult item"
+msgstr "item difícil"
+
+#: topic/templates/question/question_update5.4.html
+msgid "very difficult item"
+msgstr "item muito difícil"
+
+#: topic/templates/question/question_update5.4.html
+msgid "guessing"
+msgstr "chute"
+
+#: topic/templates/question/question_update5.4.html
+msgid "ability θ"
+msgstr "habilidade θ"
+
+#: topic/templates/question/question_update5.4.html
+msgid "The steeper the red line, the larger a and the better the question separates students who know from those who don't."
+msgstr "Quanto mais inclinada a reta vermelha, maior o a e melhor a questão separa quem sabe de quem não sabe."
