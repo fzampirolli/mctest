@@ -6549,3 +6549,11 @@ msgstr "Suas questões com avisos: abra a lista para revisá-las"
 #: topic
 msgid "The figure is drawn (not blank)."
 msgstr "A figura é desenhada (não está em branco)."
+
+#: topic
+msgid "Multiple choice with a figure"
+msgstr "Múltipla escolha com figura"
+
+#: topic
+msgid "sampled signal drawn by the code (Shannon-Nyquist); new figure name in every draw"
+msgstr "sinal amostrado desenhado pelo código (Shannon-Nyquist); figura com nome novo a cada sorteio"

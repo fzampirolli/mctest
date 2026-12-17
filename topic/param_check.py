@@ -677,8 +677,8 @@ def static_warnings(text, parametric_flag, qtype, n_answers):
         w.append(('warn', _('Markdown (**bold**) in the LaTeX: use \\textbf{...}.')))
     m = _re.search(r'\[\[def:([\s\S]*)\]\]', text)
     if m:
-        for f, vs in missing_globals(m.group(1)):
-            w.append(('warn', _('Function %(f)s() uses %(v)s from outside without "global".') % {'f': f, 'v': ', '.join(vs)}))
+        # função que só LÊ uma variável de fora sem "global" funciona no motor (exec num único namespace):
+        # não entra na lista "Para corrigir"; fica só como dica no editor e para a IA (padrão MCTest)
         w.extend(extra_warnings(m.group(1), qtype))
         if qtype == 'QT' and 'moodle_cases' in m.group(1) and 'begin{comment}' not in text:
             w.append(('warn', _('VPL: moodle_cases is built, but there is no \\begin{comment}[[code:moodle_cases]]\\end{comment}.')))
