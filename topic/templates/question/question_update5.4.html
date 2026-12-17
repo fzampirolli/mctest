@@ -1535,7 +1535,7 @@
                                    title="Voltar para Versão Antiga (5.3)">
                                     <i class="fa fa-history"></i> {% trans "version" %} 5.3
                                 </a>
-                                <button type="button" class="btn btn-outline-secondary" id="fixBtn" aria-haspopup="dialog" aria-expanded="false"
+                                <button type="button" class="btn btn-outline-secondary" id="fixBtn" aria-haspopup="dialog" aria-expanded="false" style="display:none;"
                                         title="{% trans "Questions to fix: your questions with code errors or warnings, one click away" %}">
                                     <i class="fa fa-stethoscope"></i> <span class="d-none d-md-inline">{% trans "To fix" %}</span>
                                     <span class="fix-count" id="fixCount" style="display:none;"></span>
@@ -4953,6 +4953,8 @@ plt.close(fig)
                         var n = nErr || fixItems.length;
                         if (window.mctestNavFix) window.mctestNavFix(nErr, fixItems.length);   // botão da barra do topo, igual a este
                         $('#fixCount').text(n).toggleClass('warn', !nErr).toggle(n > 0);
+                        $('#fixBtn').toggle(n > 0);   // só aparece se houver algo a corrigir (como o botão da barra do topo)
+                        if (!n) closeMenus();
                         $('#fixNext').toggle(!!nextFix());
                         var me = fixItems.find(function (x) { return x.id === PK; });
                         $('#fixHere').remove();
