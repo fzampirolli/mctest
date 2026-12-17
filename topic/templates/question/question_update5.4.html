@@ -3745,7 +3745,8 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     var html = convert((sample.statement || '').replace(/\\begin\{comment\}[\s\S]*?\\end\{comment\}/g, ''));
                     if ($('#id_question_type').val() !== 'QT') html += answersHtml(sample.answers || []);
                     pvImages = null;
-                    if (sample.figure_warning) html += '<div class="pv-error mt-2">🖼️ ' + esc(sample.figure_warning) + '</div>';
+                    if (sample.figure_warning) html += '<div class="pv-error mt-2">🖼️ ' + esc(sample.figure_warning) +
+                        '<span class="ai-fix-row"><button type="button" class="goto-line ai-fix-btn" title="' + esc(P.fixAITip) + '">🤖 ' + esc(P.fixAI) + '</button></span></div>';
                     if (sample.vpl_error) html += '<div class="pv-error mt-2">' + esc(sample.vpl_error) + '</div>';
                     if (sample.vpl) html += casesHtml(sample.vpl);
                     html += '<div class="pv-note">🎲 ' + esc(P.drawnNote) + (sample.ms != null ? ' (' + sample.ms + ' ms)' : '') + '</div>';

@@ -6545,3 +6545,7 @@ msgstr "{n} linhas iguais"
 #: main
 msgid "Your questions with warnings: open the list to review them"
 msgstr "Suas questões com avisos: abra a lista para revisá-las"
+
+#: topic
+msgid "The figure is drawn (not blank)."
+msgstr "A figura é desenhada (não está em branco)."

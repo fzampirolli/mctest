@@ -354,20 +354,47 @@ def _sample_impl(text, raw_answers, qtype):
     return out
 
 
+def code_issues(text, qtype):
+    """Avisos do MCTest sobre o código [[def:]] (sem rodar): global faltando, figura com nome fixo,
+    plt.gcf() antes de um plot() do sympy... Vão para a IA no "Corrigir código"."""
+    m = re.search(r'\[\[def:([\s\S]*)\]\]', text or '')
+    if not m:
+        return []
+    out = [str(_('Function %(f)s() uses %(v)s from outside without "global".') % {'f': f, 'v': ', '.join(vs)})
+           for f, vs in missing_globals(m.group(1))]
+    out += [str(msg) for _lv, msg in extra_warnings(m.group(1), qtype)]
+    return out
+
+
 def find_error(text, raw_answers, qtype, draws=10):
-    """Para a IA ("Corrigir código"): o primeiro erro do código em até 10 sorteios, com a linha."""
+    """Para a IA ("Corrigir código"): o primeiro erro do código em até 10 sorteios, com a linha;
+    sem erro, o aviso de figura em branco (ela só aparece ao rodar). Mais os avisos sobre o código."""
+    out = {'issues': code_issues(text, qtype)}
     r = test(0, text, raw_answers, qtype, draws=draws, batch=True)
     for it in r.get('items', []):
         if it.get('level') == 'error':
-            return {'error': it['msg'][:900], 'line': it.get('line')}
-    return {}
+            out.update(error=it['msg'][:900], line=it.get('line'))
+            return out
+    s = sample(text, raw_answers, qtype)
+    if s.get('figure_warning'):
+        out['error'] = str(s['figure_warning'])
+    return out
 
 
 def check_proposal(user_id, text, raw_answers, qtype, draws=10):
-    """Testa o código proposto pela IA antes de mostrar (mesmo teste do botão Testar código)."""
+    """Testa o código proposto pela IA antes de mostrar (mesmo teste do botão Testar código)
+    e confere se a figura gerada não sai em branco."""
     r = test(user_id, text, raw_answers, qtype, draws=draws, batch=True)
-    return {'errors': r.get('errors', 0), 'draws': r.get('draws', 0),
-            'items': [{'level': it['level'], 'msg': it['msg']} for it in r.get('items', [])][:6]}
+    items = [{'level': it['level'], 'msg': it['msg']} for it in r.get('items', [])][:6]
+    errors = r.get('errors', 0)
+    if not errors and '\\includegraphics' in (text or ''):
+        s = sample(text, raw_answers, qtype)
+        if s.get('figure_warning'):
+            errors += 1
+            items.insert(0, {'level': 'error', 'msg': str(s['figure_warning'])})
+        elif s.get('images'):
+            items.append({'level': 'ok', 'msg': str(_('The figure is drawn (not blank).'))})
+    return {'errors': errors, 'draws': r.get('draws', 0), 'items': items}
 
 
 def _item(level, msg):

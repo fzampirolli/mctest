@@ -1447,11 +1447,12 @@ def question_ai(request, pk):
             return JsonResponse({'ok': False, 'error': str(_('This question has no [[def:]] code to fix.'))})
         answers = [{'text': str((a or {}).get('text') or '')} for a in (data.get('answers') or [])]
         error = line = None
+        issues = []
         if action in ('prompt', 'start'):
             found = PCHK.find_error(statement, answers, qtype)
-            error, line = found.get('error'), found.get('line')
+            error, line, issues = found.get('error'), found.get('line'), found.get('issues') or []
         similar = _similar_working_question(question_inst, request.user) if action in ('prompt', 'start') else None
-        system, user_prompt = AIQ.build_fix_prompt(data, error, line, similar)
+        system, user_prompt = AIQ.build_fix_prompt(data, error, line, similar, issues)
         masker = AIQ.Masker()
         parser = lambda content: AIQ.parse_fix_response(content, statement)   # noqa: E731
         uid = request.user.pk

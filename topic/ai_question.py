@@ -272,7 +272,10 @@ Por isso o enunciado em LaTeX e o código Python precisam CONVERSAR:
 - figura: o enunciado usa \\includegraphics{[[code:nome_fig]]} e o código grava
   em './tmp/' + nome_fig + '.png' um arquivo com nome ÚNICO por sorteio
   (ex.: nome_fig = 'fig_%d' % random.randrange(10**9)); com plot() do sympy use
-  g = plot(..., show=False) e g.save(...), nunca plt.gcf() antes dele;
+  g = plot(..., show=False) e g.save(...), nunca plt.gcf() antes dele. Se o
+  enunciado usa um nome FIXO (ex.: \\includegraphics{val_fig03}), use no código
+  EXATAMENTE a variável nome_fig: o MCTest troca sozinho, no enunciado,
+  {val_fig03} por {[[code:nome_fig]]};
 - toda função (def) que usa uma variável definida fora dela declara, na
   primeira linha do corpo, "global variavel" para CADA uma dessas variáveis;
   o valor da correta vai em "global correctAnswer" + "correctAnswer = ...";
@@ -283,7 +286,9 @@ Por isso o enunciado em LaTeX e o código Python precisam CONVERSAR:
 Sua tarefa: corrigir o código para que rode sem erro em TODOS os sorteios e
 continue gerando exatamente a questão que o enunciado descreve. Mude o
 MÍNIMO necessário, mantenha os nomes das variáveis, os comentários do
-professor e o sorteio dos valores. NÃO altere o enunciado nem as
+professor e o sorteio dos valores. NÃO mude a conta da resposta correta nem a
+dos distratores, a menos que o erro informado esteja nela: se achar que a conta
+está errada, NÃO a altere; explique em OBSERVACOES, começando por "ATENÇÃO:". NÃO altere o enunciado nem as
 alternativas: se encontrar uma diferença entre o que o enunciado pede e o que
 o código calcula (ou uma alternativa errada), explique em OBSERVACOES,
 começando por "ATENÇÃO:", e diga o que o professor deve mudar no texto.
@@ -317,7 +322,7 @@ def def_block(text):
     return i, j + 2, text[i + len('[[def:'):j]
 
 
-def build_fix_prompt(data, error=None, error_line=None, similar=None):
+def build_fix_prompt(data, error=None, error_line=None, similar=None, issues=None):
     """Prompt do modo 'fixcode': o código vai INTEIRO (numerado), com o enunciado e as alternativas
     em que aparecem os [[code:]], e o erro encontrado ao rodar."""
     statement = str(data.get('statement') or '')[:STATEMENT_MAX].replace('\r', '')
@@ -345,8 +350,10 @@ def build_fix_prompt(data, error=None, error_line=None, similar=None):
     if similar:
         parts += ['Outra questão paramétrica do MESMO TÓPICO que funciona no MCTest (pode servir de modelo '
                   'para a forma de gerar valores, figuras e alternativas):', '<<<PARECIDA', similar[:3500], 'PARECIDA>>>', '']
+    if issues:
+        parts += ['Avisos do MCTest sobre este código (corrija também):'] + ['- ' + str(x)[:400] for x in issues[:8]] + ['']
     if error:
-        parts.append('Erro ao rodar o código no MCTest%s:\n%s' % (' (linha %s)' % error_line if error_line else '', error))
+        parts.append('Problema ao rodar o código no MCTest%s:\n%s' % (' (linha %s)' % error_line if error_line else '', error))
     else:
         parts.append('O código rodou sem erro nos sorteios testados: revise-o conforme as instruções do professor '
                      'e verifique se ele conversa com o enunciado.')
@@ -388,7 +395,18 @@ def parse_fix_response(content, statement):
         warnings.append('O código proposto tem "]]": o MCTest termina o [[def:]] no último "]]"; confira.')
     if re.search(r'\binput\s*\(|\bopen\s*\(|urllib|requests\.', code):
         warnings.append('O código proposto usa input(), open() ou rede: isso não funciona no MCTest.')
-    new = statement[:blk[0]] + '[[def:\n' + code.strip('\n') + '\n]]' + statement[blk[1]:]
+    before, after = statement[:blk[0]], statement[blk[1]:]
+    # figura com nome FIXO no enunciado (ex.: {val_fig03}) que o código antigo gravava em ./tmp/val_fig03.png:
+    # se o código novo define nome_fig, troca no enunciado por {[[code:nome_fig]]} (único ponto do texto que muda)
+    saves_var = re.search(r"\.(?:savefig|save)\(\s*['\"]\./tmp/['\"]\s*\+\s*nome_fig\b", code)
+    if re.search(r'^\s*nome_fig\s*=', code, re.MULTILINE) and saves_var:
+        for fixed in sorted(set(re.findall(r'\./tmp/([\w\-]+)\.png', blk[2]))):
+            pat = re.compile(r'(\\includegraphics(?:\[[^\]]*\])?\{)\s*%s\s*(\})' % re.escape(fixed))
+            if pat.search(before):
+                before = pat.sub(lambda m: m.group(1) + '[[code:nome_fig]]' + m.group(2), before)
+                warnings.append('O nome fixo da figura (%s) foi trocado no enunciado por [[code:nome_fig]], '
+                                'o nome que o código novo grava a cada sorteio.' % fixed)
+    new = before + '[[def:\n' + code.strip('\n') + '\n]]' + after
     return {'ok': True, 'statement': new[:STATEMENT_MAX + 4000], 'answers': [], 'observations': obs[:1500],
             'warnings': warnings, 'fixcode': True}
 
