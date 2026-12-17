@@ -30,6 +30,20 @@
     .mtt-box { position: relative; width: min(1440px, 100%); height: auto; max-height: 96vh; max-height: 96dvh; background: var(--bg);
                border-radius: 18px; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .55); display: flex; flex-direction: column; overflow: hidden; }
 
+    /* tamanho: arrastar o canto (resize) ou maximizar */
+    .mtt-box { resize: both; min-width: 560px; min-height: 420px; max-width: 100%; }
+    .mtt-box.sized { max-height: 100vh; }
+    .mtt-box.sized .mtt-shot img { max-height: 100%; }
+    .mtt-box.sized .mtt-graph svg { max-height: none; }
+    .mtt.max { padding: 0; }
+    .mtt.max .mtt-box { width: 100vw !important; height: 100vh !important; height: 100dvh !important; max-height: none;
+                        border-radius: 0; resize: none; }
+    .mtt.max .mtt-shot img { max-height: 100%; }
+    .mtt.max .mtt-graph svg { max-height: none; }
+    .mtt-grip { position: absolute; right: 3px; bottom: 3px; width: 14px; height: 14px; pointer-events: none; opacity: .5;
+                background: linear-gradient(135deg, transparent 50%, var(--ink2) 50%, var(--ink2) 58%, transparent 58%, transparent 70%, var(--ink2) 70%, var(--ink2) 78%, transparent 78%); }
+    .mtt.max .mtt-grip { display: none; }
+    .mtt-top { cursor: default; user-select: none; }
     .mtt-top { display: flex; align-items: center; gap: .8rem; padding: .8rem 1.1rem; border-bottom: 1px solid var(--line); }
     .mtt-brand { font-weight: 800; font-size: 1.05rem; color: var(--brand); white-space: nowrap; }
     .mtt-brand span { color: var(--ink2); font-weight: 500; }
@@ -123,7 +137,8 @@
 
     @media (max-width: 860px) {
         .mtt { padding: 0; }
-        .mtt-box { height: 100vh; height: 100dvh; max-height: none; border-radius: 0; }
+        .mtt-box { height: 100vh; height: 100dvh; max-height: none; border-radius: 0; resize: none; min-width: 0; min-height: 0; width: 100% !important; }
+        #mttMax, .mtt-grip { display: none; }
         .mtt-stage { grid-template-columns: 1fr; grid-template-rows: minmax(0, 46%) minmax(0, 1fr); }
         .mtt-shot img { max-height: 100%; }
         .mtt-stage.full { grid-template-rows: minmax(0, 1fr); }
@@ -162,6 +177,7 @@
                 <div class="mtt-seg" role="group" aria-label="Idioma / Language">
                     <button type="button" data-lang="pt">PT</button><button type="button" data-lang="en">EN</button>
                 </div>
+                <button type="button" class="mtt-icon" id="mttMax" aria-pressed="false"></button>
                 <button type="button" class="mtt-icon" id="mttTheme" aria-label="tema"></button>
                 <button type="button" class="mtt-icon" id="mttClose" aria-label="fechar">✕</button>
             </div>
@@ -180,6 +196,7 @@
             <span class="mtt-keys" id="mttKeys"></span>
             <button type="button" class="mtt-nav mtt-next" id="mttNext"></button>
         </div>
+        <span class="mtt-grip" aria-hidden="true"></span>
     </div>
 </div>
 
@@ -192,10 +209,12 @@
     var UI = {
         pt: { launch: 'Conheça o MCTest', sub: '· tour de 2 min', prev: '← Voltar', next: 'Próximo →', start: 'Começar →', end: 'Concluir ✓',
               keys: '<kbd>←</kbd> <kbd>→</kbd> navegar · <kbd>Esc</kbd> sair', zoom: '🔍 clique para ampliar', zoomOut: 'clique para reduzir',
-              dark: 'Fundo escuro', light: 'Fundo claro', close: 'Fechar', of: 'de', shotNote: '' },
+              dark: 'Fundo escuro', light: 'Fundo claro', close: 'Fechar', of: 'de', shotNote: '',
+              max: 'Maximizar (duplo clique na barra) · arraste o canto para redimensionar', restore: 'Restaurar o tamanho' },
         en: { launch: 'Discover MCTest', sub: '· 2-min tour', prev: '← Back', next: 'Next →', start: 'Start →', end: 'Finish ✓',
               keys: '<kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>Esc</kbd> close', zoom: '🔍 click to enlarge', zoomOut: 'click to shrink',
               dark: 'Dark background', light: 'Light background', close: 'Close', of: 'of',
+              max: 'Maximize (double-click the bar) · drag the corner to resize', restore: 'Restore size',
               shotNote: 'Screens shown in Portuguese, with fictitious data; the interface is also available in English.' }
     };
     var CH = {
@@ -464,7 +483,22 @@
         lang = l;
         [].forEach.call(root.querySelectorAll('[data-lang]'), function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === l); });
         $('mttClose').setAttribute('aria-label', UI[l].close);
-        chapters(); syncTheme(); render();
+        chapters(); syncTheme(); syncMax(); render();
+    }
+    var isMax = false;
+    try { isMax = localStorage.getItem('mctest.tour.max') === '1'; } catch (e) {}
+    function syncMax() {
+        root.classList.toggle('max', isMax);
+        var b = $('mttMax'), u = UI[lang];
+        b.textContent = isMax ? '⤡' : '⤢';
+        b.title = isMax ? u.restore : u.max;
+        b.setAttribute('aria-label', b.title);
+        b.setAttribute('aria-pressed', isMax);
+    }
+    function toggleMax() {
+        isMax = !isMax;
+        try { localStorage.setItem('mctest.tour.max', isMax ? '1' : '0'); } catch (e) {}
+        syncMax();
     }
     function syncTheme() {
         root.setAttribute('data-theme', theme);
@@ -491,6 +525,17 @@
         if (window.MCTestUI) window.MCTestUI.toggleTheme();
         else { theme = theme === 'dark' ? 'light' : 'dark'; syncTheme(); }
     });
+    $('mttMax').addEventListener('click', toggleMax);
+    root.querySelector('.mtt-top').addEventListener('dblclick', function (e) {
+        if (!e.target.closest('button')) toggleMax();
+    });
+    // depois que o usuário arrasta o canto, a imagem passa a acompanhar o tamanho da janela
+    if (window.ResizeObserver) {
+        new ResizeObserver(function () {
+            var bx = root.querySelector('.mtt-box');
+            bx.classList.toggle('sized', !!bx.style.height);
+        }).observe(root.querySelector('.mtt-box'));
+    }
     document.addEventListener('mctest:theme', function (e) { theme = e.detail; syncTheme(); });
     root.addEventListener('click', function (e) {
         var g = e.target.closest('[data-go]');
