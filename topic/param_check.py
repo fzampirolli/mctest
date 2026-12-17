@@ -196,13 +196,17 @@ def _collect_generated_figures(text, statement, made):
             made[path] = 1
 
 
-def _cleanup_generated_figures(made, since, n_ok):
+def _cleanup_generated_figures(made, since, n_ok, existed=None):
     """Apaga as figuras que o teste criou, SÓ se cada sorteio gerou um arquivo com nome próprio
     (nomes todos diferentes e pelo menos 5): aí nenhum exame usa esses arquivos. Evita encher ./tmp
     com centenas de PNGs num teste de 1000 sorteios."""
-    if n_ok < 5 or len(made) < n_ok:
+    if n_ok < 5 or len(made) < n_ok or existed is None:
         return
     for path in made:
+        # um arquivo que já existia pode ser de um exame (nome que depende dos valores sorteados,
+        # gerado no Criar-Variações e usado depois no Criar-PDF): só apaga o que o teste criou
+        if os.path.basename(path) in existed:
+            continue
         try:
             if os.path.getmtime(path) >= since - 1:
                 os.remove(path)
@@ -394,6 +398,10 @@ def _test(text, raw_answers, qtype, draws=TEST_DRAWS, budget=TEST_BUDGET):
     items, runs, errors = [], [], []
     made = {}   # figuras geradas pelo código neste teste: caminho -> 1
     t_start = time.time()
+    try:
+        existed = set(os.listdir(os.path.join(os.getcwd(), 'tmp')))   # arquivos de antes do teste: nunca apagar
+    except OSError:
+        existed = None
     for i in range(draws):
         if time.time() - t_start > budget:
             break
@@ -405,7 +413,7 @@ def _test(text, raw_answers, qtype, draws=TEST_DRAWS, budget=TEST_BUDGET):
                 break
         else:
             _collect_generated_figures(text, r['statement'], made)
-    _cleanup_generated_figures(made, t_start, len([r for r in runs if not r.get('error')]))
+    _cleanup_generated_figures(made, t_start, len([r for r in runs if not r.get('error')]), existed)
     n = len(runs)
     ok_runs = [r for r in runs if not r.get('error')]
     timed_out = any('Tempo limite' in e[1] for e in errors)
