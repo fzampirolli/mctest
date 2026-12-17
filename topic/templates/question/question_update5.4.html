@@ -1282,6 +1282,175 @@
                 border-bottom: 1px solid var(--q-line);
             }
         }
+
+        /* ===================== 5.4+ : code editor with colors ===================== */
+        .hl-wrap { display: grid; position: relative; background: #fff; border-radius: 0 0 4px 4px; }
+        .editor-split.split-on .hl-wrap { height: 100%; border-radius: 0 0 0 4px; }
+        .hl-wrap > textarea, .hl-wrap > .hl-back { grid-area: 1 / 1; min-width: 0; }
+        .hl-wrap > textarea#id_question_text {
+            background: transparent !important; color: transparent; caret-color: #1f2937;
+            position: relative; z-index: 1; padding-left: 52px; scrollbar-gutter: stable;
+            white-space: pre-wrap; overflow-wrap: break-word; word-break: normal;
+        }
+        .hl-wrap > textarea#id_question_text::selection { background: rgba(78, 91, 214, .28); color: transparent; }
+        .hl-back {
+            margin: 0; contain: size; overflow: hidden; scrollbar-gutter: stable; pointer-events: auto;
+            white-space: pre-wrap; overflow-wrap: break-word; word-break: normal;
+            color: #1f2937; background: transparent; border-color: transparent !important; border-style: solid;
+        }
+        .hl-l { position: relative; min-height: 1.5em; }
+        .hl-l::before {
+            content: attr(data-n); position: absolute; left: -48px; width: 38px; text-align: right;
+            color: #adb5bd; font-size: 11px; user-select: none;
+        }
+        .hl-back::before {   /* gutter background */
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 44px;
+            background: #f8f9fc; border-right: 1px solid #edf0f5;
+        }
+        .hl-l.hl-err { background: rgba(220, 53, 69, .12); box-shadow: inset 3px 0 #dc3545; }
+        .hl-l.hl-err::before { color: #dc3545; font-weight: 700; }
+        .hl-cmd { color: #2b59c3; }
+        .hl-brace { color: #8a94a6; }
+        .hl-math { color: #8b3fbf; background: rgba(139, 63, 191, .06); border-radius: 2px; }
+        .hl-cmt, .hl-pcmt { color: #8a94a6; font-style: italic; }
+        .hl-code { color: #b35c00; background: rgba(255, 166, 0, .16); border-radius: 3px; }
+        .hl-tag { color: #fff; background: #4e5bd6; border-radius: 3px; }
+        .hl-def { background: rgba(78, 91, 214, .035); }
+        .hl-kw { color: #c2185b; font-weight: 600; }
+        .hl-str { color: #1a7f37; }
+        .hl-num { color: #0b7285; }
+        .hl-fn { color: #5c3dc4; }
+        .hl-tip {
+            position: fixed; z-index: 1070; max-width: 420px; background: #1f2937; color: #f8f9fa;
+            font: 12px/1.45 SFMono-Regular, Menlo, Consolas, monospace; padding: 6px 9px; border-radius: 6px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, .25); pointer-events: none; white-space: pre-wrap; word-break: break-word;
+        }
+        .hl-tip b { color: #ffd166; font-weight: 600; }
+        .hl-tip small { display: block; color: #adb5bd; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; margin-top: 3px; }
+        .ac-menu {
+            position: fixed; z-index: 1070; background: #fff; border: 1px solid #d6dbe6; border-radius: 6px;
+            box-shadow: 0 8px 24px rgba(31, 41, 55, .18); min-width: 220px; max-height: 240px; overflow-y: auto; padding: 4px;
+            font: 12.5px SFMono-Regular, Menlo, Consolas, monospace;
+        }
+        .ac-menu .ac-h { font: 11px -apple-system, "Segoe UI", Roboto, sans-serif; color: #6c757d; padding: 2px 8px 4px; }
+        .ac-item { padding: 4px 8px; border-radius: 4px; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; }
+        .ac-item small { color: #8a94a6; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ac-item.on, .ac-item:hover { background: #eef0ff; }
+        .goto-line {
+            border: 1px solid #dc3545; background: #fff; color: #dc3545; border-radius: 12px; font-size: 11.5px;
+            padding: 0 8px; margin-left: 4px; cursor: pointer; font-family: inherit;
+        }
+        .goto-line:hover, .goto-line:focus { background: #dc3545; color: #fff; }
+
+        /* ---------- "to fix" panel ---------- */
+        .vpl-badge, .qw-vpl {
+            display: inline-block; background: #0b7285; color: #fff; border-radius: 10px; padding: 0 7px;
+            font-size: 11px; font-weight: 700; letter-spacing: .02em; line-height: 17px; vertical-align: 1px;
+        }
+        .fix-count { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #dc3545; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; }
+        .fix-count.warn { background: #f0ad4e; }
+        .fix-panel {
+            position: fixed; z-index: 1060; width: min(460px, calc(100vw - 24px)); max-height: min(70vh, 620px);
+            background: #fff; border: 1px solid #d6dbe6; border-radius: 10px; box-shadow: 0 14px 40px rgba(31, 41, 55, .22);
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+        .fix-panel header { padding: 12px 14px 8px; border-bottom: 1px solid #eef0f5; }
+        .fix-panel header h6 { margin: 0 0 6px; font-weight: 700; }
+        .fix-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+        .fix-tabs button { border: 1px solid #d6dbe6; background: #fff; border-radius: 14px; font-size: 12px; padding: 1px 10px; }
+        .fix-tabs button.on { background: #4e5bd6; border-color: #4e5bd6; color: #fff; }
+        .fix-list { overflow-y: auto; padding: 4px 6px 6px; margin: 0; list-style: none; }
+        .fix-list li a { display: block; padding: 7px 8px; border-radius: 6px; color: inherit; text-decoration: none; }
+        .fix-list li a:hover, .fix-list li a:focus { background: #f3f4ff; outline: none; }
+        .fix-list li.here a { background: #fff8e1; box-shadow: inset 3px 0 #f0ad4e; }
+        .fix-list .t { font-weight: 600; font-size: 13px; }
+        .fix-list .t small { color: #6c757d; font-weight: 400; }
+        .fix-list .m { font-size: 12px; color: #495057; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .fix-panel footer { padding: 8px 14px; border-top: 1px solid #eef0f5; font-size: 12px; color: #6c757d; background: #fafbfd; }
+        .fix-here {
+            display: flex; gap: 10px; align-items: flex-start; background: #fff8e1; border: 1px solid #f6d98b; border-radius: 8px;
+            padding: 8px 12px; margin: -6px 0 14px; font-size: 13px;
+        }
+        .fix-here .x { margin-left: auto; border: 0; background: none; color: #8a6d3b; }
+
+        /* ---------- models menu ---------- */
+        .tpl-menu {
+            position: fixed; z-index: 1060; width: 330px; background: #fff; border: 1px solid #d6dbe6; border-radius: 10px;
+            box-shadow: 0 14px 40px rgba(31, 41, 55, .2); padding: 6px; font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+        .tpl-menu button { display: flex; gap: 10px; width: 100%; text-align: left; border: 0; background: none; padding: 8px; border-radius: 6px; }
+        .tpl-menu button:hover, .tpl-menu button:focus { background: #f3f4ff; outline: none; }
+        .tpl-menu .ic { font-size: 20px; line-height: 1; }
+        .tpl-menu b { display: block; font-size: 13px; }
+        .tpl-menu small { color: #6c757d; font-size: 11.5px; }
+        .tpl-menu hr { margin: 4px 0; }
+
+        /* ---------- 3 versions ---------- */
+        .v3-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        .v3-grid .v3 { border: 1px solid #e3e6f0; border-radius: 8px; padding: 10px 12px; font-family: "Latin Modern Roman", "Computer Modern", Georgia, serif; font-size: 14px; overflow: auto; max-height: 62vh; }
+        .v3-grid .v3 h6 { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 12px; color: #6c757d; margin-bottom: 6px; }
+        .v3 .v3-diff { background: #fff3bf; border-radius: 2px; }
+        @media (max-width: 991px) { .v3-grid { grid-template-columns: 1fr; } }
+        /* resizable dialog (3 versions): drag the bottom-right corner, or ⤢ to fill the screen */
+        .chg-box.m-resizable { resize: both; overflow: hidden; min-width: 360px; min-height: 240px; max-width: 98vw; max-height: 94vh; }
+        .chg-box.m-resizable .m-body { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+        .chg-box.m-resizable .v3-grid { flex: 1 1 auto; min-height: 0; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+        .chg-box.m-resizable .v3-grid .v3 { max-height: none; }
+        .chg-box.m-max { width: 98vw !important; height: 94vh !important; max-width: 98vw !important; }
+        .chg-overlay.m-max-o { padding: 3vh 1vw; }
+        .m-tool { background: none; border: 0; color: #6c757d; font-size: 18px; line-height: 1; padding: 2px 8px; border-radius: 4px; }
+        .m-tool:hover, .m-tool:focus-visible { background: #f1f3f5; color: #212529; }
+        .m-grip-hint { font-size: 11px; color: #adb5bd; }
+
+        /* ---------- answers chosen by students ---------- */
+        .ans-stats { margin-top: 16px; border-top: 1px dashed #dee2e6; padding-top: 12px; }
+        .ans-stats h6 { font-weight: 700; }
+        .as-row { display: grid; grid-template-columns: 130px 1fr 92px; gap: 10px; align-items: center; margin: 5px 0; font-size: 13px; }
+        .as-row .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .as-bar { height: 14px; background: #f1f3f7; border-radius: 7px; overflow: hidden; }
+        .as-bar > span { display: block; height: 100%; border-radius: 7px; background: #8a94e6; min-width: 2px; }
+        .as-row.correct .as-bar > span { background: #2f9e44; }
+        .as-row.flag .lbl::after { content: ' ⚠️'; }
+        .as-row .val { text-align: right; font-variant-numeric: tabular-nums; color: #495057; }
+        .as-notes { font-size: 12.5px; margin-top: 8px; }
+        .as-notes li { margin: 2px 0; }
+        .as-exams { font-size: 12.5px; margin-top: 8px; }
+        .as-exams td, .as-exams th { padding: 2px 8px 2px 0; }
+
+        /* ---------- toast, shortcuts, tour ---------- */
+        .q-toast {
+            position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(20px); opacity: 0; z-index: 1080;
+            background: #1f2937; color: #fff; border-radius: 22px; padding: 8px 18px; font-size: 14px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .25); transition: all .2s ease; pointer-events: none;
+        }
+        .q-toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .q-toast.on a { pointer-events: auto; color: #8fd3ff; text-decoration: underline; }
+        .q-toast.err { background: #c92a2a; }
+        .kbd-table td { padding: 5px 10px 5px 0; vertical-align: top; }
+        .kbd-table kbd { background: #f1f3f5; color: #212529; border: 1px solid #ced4da; border-bottom-width: 2px; font-size: 12px; }
+        .tour-ring {
+            position: fixed; z-index: 1085; border-radius: 10px; pointer-events: none;
+            box-shadow: 0 0 0 4px #4e5bd6, 0 0 0 9999px rgba(17, 24, 39, .55); transition: all .25s ease;
+        }
+        .tour-card {
+            position: fixed; z-index: 1086; width: min(340px, calc(100vw - 24px)); background: #fff; border-radius: 10px;
+            padding: 14px 16px; box-shadow: 0 14px 40px rgba(0, 0, 0, .3); font-size: 14px;
+        }
+        .tour-card h6 { font-weight: 700; margin-bottom: 4px; }
+        .tour-card .tour-nav { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+        .tour-card .tour-nav .dots { margin-right: auto; color: #adb5bd; font-size: 12px; }
+
+        /* ---------- small screens & accessibility ---------- */
+        @media (max-width: 575px) {
+            .editor-toolbar { flex-wrap: wrap; row-gap: 4px; }
+            .action-bar { flex-wrap: wrap; gap: 6px; }
+            .action-bar #saveBtn { width: 100%; }
+            .as-row { grid-template-columns: 96px 1fr 70px; }
+        }
+        .btn:focus-visible, .chip:focus-visible, .workflow-header:focus-visible, .pv-mode:focus-visible, .goto-line:focus-visible {
+            outline: 3px solid #4e5bd6; outline-offset: 2px;
+        }
+        @media (prefers-reduced-motion: reduce) { .q-toast, .tour-ring { transition: none; } }
     </style>
 
     <div class="container mt-5">
@@ -1306,10 +1475,15 @@
                                    title="Voltar para Versão Antiga (5.3)">
                                     <i class="fa fa-history"></i> {% trans "version" %} 5.3
                                 </a>
-                                <a href="{% url 'topic:myquestions-warnings' %}" class="btn btn-outline-secondary"
-                                   title="{% trans "My questions with warnings: quick checks of all the questions you created" %}">
-                                    <i class="fa fa-stethoscope"></i>
-                                </a>
+                                <button type="button" class="btn btn-outline-secondary" id="fixBtn" aria-haspopup="dialog" aria-expanded="false"
+                                        title="{% trans "Questions to fix: your questions with code errors or warnings, one click away" %}">
+                                    <i class="fa fa-stethoscope"></i> <span class="d-none d-md-inline">{% trans "To fix" %}</span>
+                                    <span class="fix-count" id="fixCount" style="display:none;"></span>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" id="fixNext" style="display:none;"
+                                        title="{% trans "Open the next question to fix (Alt+→)" %}">
+                                    <i class="fa fa-step-forward"></i>
+                                </button>
                                 <a title="{% trans "Back to the list of my questions (unsaved changes are lost)" %}" href="{% url 'topic:myquestions-list' %}" class="btn btn-outline-secondary">
                                     <i class="fa fa-arrow-left"></i> {% trans "Back" %}
                                 </a>
@@ -1655,6 +1829,11 @@
                                                     style="font-family:inherit;">
                                                 <i class="fa fa-book"></i> {% trans "Syntax help" %}
                                             </button>
+                                            <button title="{% trans "Ready-made models in the MCTest standard: simple or parametric multiple choice, VPL, items with gerar_QM_itens, figure drawn by the code" %}"
+                                                    type="button" class="btn btn-link btn-sm" id="tplBtn" aria-haspopup="menu" aria-expanded="false"
+                                                    style="font-family:inherit;">
+                                                <i class="fa fa-magic"></i> {% trans "Models" %} <i class="fa fa-caret-down"></i>
+                                            </button>
                                             <button type="button" class="btn btn-sm btn-outline-success ml-auto mr-1" id="testCodeBtn"
                                                     style="font-family:inherit;display:none;"
                                                     title="{% trans "Run the [[def:]] code several times (with the text as it is now, even unsaved) and check errors, repeated answers and the VPL test cases; choose how many draws in the test panel" %}">
@@ -1683,6 +1862,8 @@
                                                                 title="{% trans "Show the [[code:]] markers, without running the code" %}">{% trans "markers" %}</button><button
                                                             type="button" class="pv-mode" data-mode="sample"
                                                             title="{% trans "Run the [[def:]] code and show one version as a student receives it" %}">🎲 {% trans "drawn values" %}</button>
+                                                        <button type="button" class="pv-redraw pv-three" id="pvThree" style="display:none;"
+                                                                title="{% trans "See 3 drawn versions side by side, to check that the values vary well" %}">3×</button>
                                                         <button type="button" class="pv-redraw" id="pvRedraw" style="display:none;"
                                                                 title="{% trans "Draw another version (another student)" %}"><i class="fa fa-refresh"></i></button>
                                                     </span>
@@ -1964,6 +2145,7 @@ x0 = random.choice([3, 4, 5, 6, 7])
                                                 </a>
                                             </div>
                                         </div>
+                                        <div class="ans-stats qm-only" id="ansStats" aria-live="polite"></div>
                                     </div>
                                 </div>
 
@@ -2044,14 +2226,11 @@ x0 = random.choice([3, 4, 5, 6, 7])
 
                                         <div class="workflow-step">
                                             <h6>📑 {% trans "Duplicate" %}</h6>
-                                            <form method="post" action="../copy/" target="_blank" class="needs-saved">
-                                                {% csrf_token %}
-                                                <button title="{% trans "Create a copy of this question (saved version) in a new tab" %}" type="submit" class="btn btn-outline-primary btn-workflow"
-                                                        name="copy_question" value="1">
-                                                    {% trans "Duplicate This Question" %}
-                                                </button>
-                                            </form>
-                                            <small>{% trans "Creates a copy that you can edit without changing this one." %}</small>
+                                            <button type="button" id="duplicateBtn" class="btn btn-outline-primary btn-workflow"
+                                                    title="{% trans "Create a copy with what is on the screen (even unsaved edits), in the same topic, and open it in a new tab" %}">
+                                                <i class="fa fa-clone"></i> {% trans "Duplicate This Question" %}
+                                            </button>
+                                            <small>{% trans "The copy takes what is on the screen, stays in the same topic and starts without statistics. This question does not change." %}</small>
                                         </div>
                                     </div>
                                 </div>
@@ -2130,6 +2309,10 @@ x0 = random.choice([3, 4, 5, 6, 7])
                                 </div>
                                 <div>
                                     <a title="{% trans "Terms of use of MCTest" %}" href="{% url 'main:According' %}" class="btn btn-sm btn-link text-muted">{% trans "According" %}</a>
+                                    <button type="button" class="btn btn-sm btn-link text-muted" id="tourBtn"
+                                            title="{% trans "A quick tour of this page (30 seconds)" %}"><i class="fa fa-map-signs"></i> {% trans "Tour" %}</button>
+                                    <button type="button" class="btn btn-sm btn-link text-muted" id="kbdBtn"
+                                            title="{% trans "Keyboard shortcuts (?)" %}"><i class="fa fa-keyboard-o"></i> ?</button>
                                     <span class="small text-muted d-none d-md-inline mr-2"><kbd class="k">Ctrl</kbd>+<kbd class="k">S</kbd></span>
                                     <button title="{% trans "Save the question and the answers in the database (Ctrl+S)" %}" type="submit" form="mainForm" class="btn btn-success font-weight-bold px-4"
                                             id="saveBtn">
@@ -2198,7 +2381,8 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     warnGlobal: "{% trans "In [[def:]], the function {f} uses {v} from outside without declaring it: add  global {v}  as the first line of the function (MCTest standard)." %}",
                     correct: "{% trans "Correct" %}",
                     distractor: "{% trans "Distractor" %}",
-                    showVals: "{% trans "show values" %}"
+                    showVals: "{% trans "show values" %}",
+                    vplTip: "{% trans "VPL: text question with test cases (comment block), graded automatically in Moodle" %}"
                 };
 
                 var storeKey = 'mctest.q54.sections';
@@ -2447,7 +2631,10 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     $('#answersMeta').text('(' + n + ')');
                     $('#chipAnswers').text(isQT ? 'QT' : n + ' ' + T.answers);
                     $('.qm-only').toggle(!isQT);   // accuracy, IRT and answers only make sense for multiple choice (QM)
-                    $('#chipType').html('<b>' + (isQT ? 'QT' : 'QM') + '</b> · ' +
+                    // VPL = QT with test cases in \begin{comment} (what Create-Variations and the Moodle export read); not every QT is VPL
+                    var isVPL = isQT && /\\begin\{comment\}/.test(desc.value || '');
+                    $('#chipType').html('<b>' + (isQT ? 'QT' : 'QM') + '</b>' +
+                        (isVPL ? ' <span class="vpl-badge" title="' + $('<span>').text(T.vplTip).html() + '">💻 VPL</span>' : '') + ' · ' +
                         $('<span>').text($('#id_question_type option:selected').text()).html());
                     return w.length;
                 }
@@ -2740,6 +2927,8 @@ x0 = random.choice([3, 4, 5, 6, 7])
                 var initial = $form.serialize(), submitting = false;
 
                 function isDirty() { return $form.serialize() !== initial; }
+                window.MCTestQ.resetDirty = function () { initial = $form.serialize(); updateDirty(); };
+                window.MCTestQ.isDirty = isDirty;
 
                 function updateDirty() {
                     var d = isDirty();
@@ -2753,7 +2942,7 @@ x0 = random.choice([3, 4, 5, 6, 7])
                 $(document).on('keydown', function (e) {
                     if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
                         e.preventDefault();
-                        $('#saveBtn').trigger('click');
+                        if (window.MCTestQ.quickSave) window.MCTestQ.quickSave(); else $('#saveBtn').trigger('click');
                     }
                 });
 
@@ -3141,7 +3330,8 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     testing: "{% trans "running the code {n} times..." %}",
                     draws: "{% trans "draws" %}",
                     msAvg: "{% trans "ms on average" %}",
-                    empty: "{% trans "(empty description)" %}"
+                    empty: "{% trans "(empty description)" %}",
+                    gotoLine: "{% trans "go to line {n}" %}"
                 };
                 var KATEX = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/';
                 var katexState = 0, timer = null, open = false;
@@ -3280,6 +3470,9 @@ x0 = random.choice([3, 4, 5, 6, 7])
                 window.MCTestQ = window.MCTestQ || {};
                 window.MCTestQ.formPayload = formPayload;
                 window.MCTestQ.csrf = csrfTok;
+                window.MCTestQ.typeset = typeset;
+                window.MCTestQ.loadKatex = loadKatex;
+                window.MCTestQ.sampleHtml = function (smp) { var old = sample; sample = smp; try { return renderSample(); } finally { sample = old; } };
 
                 function isParamText() { return /\[\[def:/i.test($('#id_question_text').val() || ''); }
 
@@ -3295,6 +3488,7 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     $.ajax({url: '../param/', method: 'POST', contentType: 'application/json', headers: {'X-CSRFToken': csrfTok},
                         data: payload, timeout: 45000}).done(function (r) {
                         sample = r; sampleFor = payload;
+                        $(document).trigger('mctest:sample', [r, payload]);
                     }).fail(function () {
                         sample = {error: P.netError}; sampleFor = payload;
                     }).always(function () {
@@ -3308,7 +3502,7 @@ x0 = random.choice([3, 4, 5, 6, 7])
                 function setMode(m) {
                     mode = m;
                     $('.pv-mode').each(function () { $(this).toggleClass('active', $(this).data('mode') === m); });
-                    $('#pvRedraw').toggle(m === 'sample');
+                    $('#pvRedraw, #pvThree').toggle(m === 'sample');
                     try { localStorage.setItem('mctest.q54.pvmode', m); } catch (e) {}
                     if (m === 'sample') { sample = null; fetchSample(); }
                     render();
@@ -3337,7 +3531,8 @@ x0 = random.choice([3, 4, 5, 6, 7])
 
                 function renderSample() {
                     if (!sample) return '<p class="text-muted"><i class="fa fa-circle-o-notch fa-spin"></i> <span id="pvDrawing">' + esc(P.drawing) + '</span></p>';
-                    if (sample.error) return '<div class="pv-error"><b>' + esc(P.codeError) + '</b>\n' + esc(sample.error) + '</div>';
+                    if (sample.error) return '<div class="pv-error"><b>' + esc(P.codeError) + '</b>\n' + esc(sample.error) +
+                        (sample.error_line ? '\n<button type="button" class="goto-line" data-line="' + sample.error_line + '">↪ ' + esc(P.gotoLine.replace('{n}', sample.error_line)) + '</button>' : '') + '</div>';
                     // the VPL cases are shown as a table below, so drop the hidden comment block here
                     pvImages = sample.images || null;
                     var html = convert((sample.statement || '').replace(/\\begin\{comment\}[\s\S]*?\\end\{comment\}/g, ''));
@@ -3493,8 +3688,10 @@ x0 = random.choice([3, 4, 5, 6, 7])
                         var icon = {ok: '✅', warn: '⚠️', error: '❌', info: 'ℹ️'};
                         $('#testSummary').text(r.draws ? r.draws + ' ' + P.draws + ' · ' + r.ms_avg + ' ' + P.msAvg : '');
                         $('#testItems').html((r.items || []).map(function (it) {
-                            return '<li class="' + esc(it.level) + '"><span class="ti-icon">' + (icon[it.level] || '•') + '</span><span>' + esc(it.msg) + '</span></li>';
+                            return '<li class="' + esc(it.level) + '"><span class="ti-icon">' + (icon[it.level] || '•') + '</span><span>' + esc(it.msg) +
+                                (it.line ? ' <button type="button" class="goto-line" data-line="' + it.line + '">↪ ' + esc(P.gotoLine.replace('{n}', it.line)) + '</button>' : '') + '</span></li>';
                         }).join(''));
+                        $(document).trigger('mctest:tested', [r]);
                     }).fail(function () {
                         $('#testSummary').text('');
                         $('#testItems').html('<li class="error"><span class="ti-icon">❌</span><span>' + esc(P.netError) + '</span></li>');
@@ -3511,7 +3708,7 @@ x0 = random.choice([3, 4, 5, 6, 7])
                 try { pref = localStorage.getItem('mctest.q54.preview'); } catch (e) {}
                 try { if (localStorage.getItem('mctest.q54.pvmode') === 'sample') { mode = 'sample'; } } catch (e) {}
                 $('.pv-mode').each(function () { $(this).toggleClass('active', $(this).data('mode') === mode); });
-                $('#pvRedraw').toggle(mode === 'sample');
+                $('#pvRedraw, #pvThree').toggle(mode === 'sample');
                 if (pref === '1') setOpen(true);
             });
         })(window.jQuery);
@@ -3557,6 +3754,12 @@ x0 = random.choice([3, 4, 5, 6, 7])
                 }
 
                 var saved = snapshot();
+                window.MCTestQ = window.MCTestQ || {};
+                window.MCTestQ.markSaved = function () {
+                    saved = snapshot();
+                    try { localStorage.removeItem(KEY); } catch (e) {}
+                    $('#draftSaved').hide();
+                };
 
                 function labelFor(name) {
                     var $el = $form.find('[name="' + name + '"]');
@@ -3672,6 +3875,918 @@ x0 = random.choice([3, 4, 5, 6, 7])
                         $('#chgOverlay').show();
                     });
                 }
+            });
+        })(window.jQuery);
+    </script>
+
+
+    <script>
+        /* ===== 5.4+: editor with colors, values on hover, [[code: autocomplete, go to the error line, ready-made models,
+           3 versions side by side, answers chosen by the students, save without reloading, questions to fix, shortcuts, tour ===== */
+        (function ($) {
+            $(function () {
+                var ta = document.getElementById('id_question_text');
+                if (!ta || !document.getElementById('editorSplit')) return;
+                var Q = window.MCTestQ = window.MCTestQ || {};
+                var PK = {{ questioninst.pk }};
+                var FIX_URL = "{% url 'topic:myquestions-warnings' %}";
+                var UPD_TPL = "{% url 'topic:question-update' 0 %}";
+                var S = {
+                    lastDraw: "{% trans "value in the last draw 🎲" %}",
+                    textChanged: "{% trans "(the text changed after this draw)" %}",
+                    drawing: "{% trans "drawing values..." %}",
+                    noValue: "{% trans "not created by the [[def:]] code (or not drawn yet)" %}",
+                    varsTitle: "{% trans "variables of the [[def:]]" %}",
+                    gotoHint: "{% trans "line with the error" %}",
+                    tplSimple: "{% trans "Simple multiple choice (not parametric)" %}",
+                    tplSimpled: "{% trans "fixed statement and answers; each distractor with a feedback that explains the mistake" %}",
+                    tplQM: "{% trans "Parametric multiple choice" %}",
+                    tplQMd: "{% trans "values drawn by the code; correct answer and distractors computed (plausible mistakes)" %}",
+                    tplVPL: "{% trans "Programming (VPL)" %}",
+                    tplVPLd: "{% trans "test cases generated by the code, example in the statement, JSON for Moodle" %}",
+                    tplItems: "{% trans "Items I, II, III... (gerar_QM_itens)" %}",
+                    tplItemsd: "{% trans "which items are true; alternatives combine the items" %}",
+                    tplFig: "{% trans "Figure drawn by the code" %}",
+                    tplFigd: "{% trans "inserts here a graph made with matplotlib, one file per draw (no mixed-up figures)" %}",
+                    tplReplace: "{% trans "Replace the current text (and the answers) with this model? You can undo with Ctrl+Z in the editor." %}",
+                    tplDone: "{% trans "Model inserted: adapt it and press ▶ Test code. (Ctrl+Z undoes it in the editor)" %}",
+                    v3Title: "{% trans "3 drawn versions (3 students)" %}",
+                    resizeHint: "{% trans "drag the corner to resize" %}",
+                    maximize: "{% trans "Fill the screen / restore" %}",
+                    v3Same: "{% trans "The 3 statements came out the same: are the values really drawn?" %}",
+                    v3Diff: "{% trans "The 3 versions are different." %}",
+                    v3Correct: "{% trans "Correct answers drawn:" %}",
+                    asTitle: "{% trans "How the students answered" %}",
+                    asNone: "{% trans "No corrected answers for this question yet. After an exam with it is corrected (Upload-PDF), you will see here how many students chose each alternative." %}",
+                    asSummary: "{% trans "{n} answers in {e} exams" %}",
+                    asCorrect: "{% trans "Correct" %}",
+                    asDistr: "{% trans "Distractor" %}",
+                    asNobody: "{% trans "{d}: nobody chose it. A distractor nobody picks does not help: use a mistake students really make." %}",
+                    asMore: "{% trans "{d} was chosen more than the correct answer: check the answer key and the statement (or it is a very good distractor)." %}",
+                    asBlank: "{% trans "{n} blank or invalid answers." %}",
+                    asMoodle: "{% trans "{n} answers from Moodle (only right/wrong, without the alternative)." %}",
+                    asOrder: "{% trans "Counted by the order of the alternatives at exam time: if you reordered or replaced alternatives later, compare with care." %}",
+                    asExam: "{% trans "Exam" %}",
+                    asTerm: "{% trans "term" %}",
+                    asStudents: "{% trans "students" %}",
+                    asRight: "{% trans "right" %}",
+                    saving: "{% trans "Saving..." %}",
+                    dupDone: "{% trans "Copy #{id} created and opened in a new tab." %}",
+                    dupDirty: "{% trans "The copy has your unsaved edits; this question still has them unsaved too." %}",
+                    dupPopup: "{% trans "Copy #{id} created. The browser blocked the new tab:" %}",
+                    dupOpen: "{% trans "open the copy" %}",
+                    saved: "{% trans "Saved" %}",
+                    nothingToSave: "{% trans "No changes to save." %}",
+                    saveFail: "{% trans "Could not save: check the connection." %}",
+                    fixTitle: "{% trans "Questions to fix" %}",
+                    fixErrors: "{% trans "with errors" %}",
+                    fixAll: "{% trans "all" %}",
+                    fixSearch: "{% trans "filter by id, description or topic" %}",
+                    fixNone: "{% trans "Nothing to fix. 🎉" %}",
+                    fixHere: "{% trans "you are here" %}",
+                    fixFoot: "{% trans "❌ code errors come from the last test (Test code or Test all); ⚠️ warnings are quick checks of the saved text." %}",
+                    fixFull: "{% trans "Full page (test all)" %}",
+                    fixThis: "{% trans "This question is in your list to fix:" %}",
+                    fixLoading: "{% trans "loading..." %}",
+                    kbdTitle: "{% trans "Keyboard shortcuts" %}",
+                    kSave: "{% trans "save (without reloading the page)" %}",
+                    kUndo: "{% trans "undo in the editor" %}",
+                    kTab: "{% trans "indent with 4 spaces (in the editor)" %}",
+                    kAc: "{% trans "after [[code: — suggests the variables of the [[def:]] (↑ ↓ Enter)" %}",
+                    kPrev: "{% trans "open or close the preview" %}",
+                    kTest: "{% trans "test the code" %}",
+                    kNext: "{% trans "next question to fix" %}",
+                    kEsc: "{% trans "close menus and windows" %}",
+                    kHelp: "{% trans "this help" %}",
+                    kHover: "{% trans "mouse over [[code:x]] or a variable — shows its drawn value" %}",
+                    close: "{% trans "Close" %}",
+                    next: "{% trans "Next" %}",
+                    back: "{% trans "Back" %}",
+                    done: "{% trans "Done" %}",
+                    t1: "{% trans "The statement in LaTeX" %}",
+                    t1d: "{% trans "Colors help to read: commands in blue, formulas in purple, [[code:]] in orange and the Python code of the [[def:]] with its own colors. Mouse over a [[code:x]] shows the drawn value." %}",
+                    t2: "{% trans "Ready-made models" %}",
+                    t2d: "{% trans "Start from a model in the MCTest standard: simple or parametric multiple choice, VPL, items or a figure." %}",
+                    t3: "{% trans "Preview" %}",
+                    t3d: "{% trans "See the question as the student does. With 🎲 drawn values, the code runs and the real values appear (also figures and VPL cases)." %}",
+                    t4: "{% trans "Test code" %}",
+                    t4d: "{% trans "Runs the code many times and finds errors, repeated answers and broken test cases. An error has a button that goes to its line." %}",
+                    t5: "{% trans "Questions to fix" %}",
+                    t5d: "{% trans "Your questions with errors or warnings, one click away; ▶| opens the next one." %}",
+                    t6: "{% trans "Save" %}",
+                    t6d: "{% trans "Ctrl+S saves without leaving the page. Your edits are also kept as a draft in this browser." %}",
+                    tAI: "{% trans "🤖 Improve the question with AI" %}",
+                    tAId: "{% trans "Open this section to ask the AI to improve the statement and the feedback, to create new plausible distractors (wrong answers based on common mistakes) or to create a question from scratch. Write the level of the class and the mistakes you see in class. The proposal shows up for you to review before using it; nothing is saved on its own. Without the AI server, copy the prompt to any chat and paste the answer back." %}"
+                };
+
+                function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+                function csrf() { return Q.csrf || $('input[name=csrfmiddlewaretoken]').first().val(); }
+                function isTyping(el) { return el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable); }
+
+                var toastEl = $('<div class="q-toast" role="status" aria-live="polite"></div>').appendTo('body')[0], toastT;
+                function toast(msg, err, html) {   // html: msg already escaped, may hold a link
+                    if (html) toastEl.innerHTML = msg; else toastEl.textContent = msg;
+                    toastEl.className = 'q-toast on' + (err ? ' err' : '');
+                    clearTimeout(toastT);
+                    toastT = setTimeout(function () { toastEl.className = 'q-toast' + (err ? ' err' : ''); }, html ? 12000 : (err ? 5000 : 3500));
+                }
+                Q.toast = toast;
+
+                // resizeKey: the dialog can be resized (corner) and maximized (⤢); its size is remembered per browser
+                function modal(title, html, wide, resizeKey) {
+                    var saved = null;
+                    if (resizeKey) { try { saved = JSON.parse(localStorage.getItem('mctest.q54.size.' + resizeKey) || 'null'); } catch (e) { saved = null; } }
+                    var style = 'padding:16px 20px;' + (resizeKey
+                        ? (saved && saved.w ? 'width:' + Math.min(saved.w, window.innerWidth * 0.98) + 'px;height:' + Math.min(saved.h, window.innerHeight * 0.94) + 'px;'
+                                            : 'width:min(1100px, 98vw);height:min(720px, 86vh);')
+                        : (wide ? 'max-width:1100px;width:100%;' : 'max-width:560px;width:100%;'));
+                    var tools = resizeKey ? '<span class="m-grip-hint ml-auto mr-2 d-none d-md-inline">' + esc(S.resizeHint) + '</span>' +
+                        '<button type="button" class="m-tool m-maxbtn" title="' + esc(S.maximize) + '" aria-label="' + esc(S.maximize) + '" aria-pressed="false">⤢</button>' : '';
+                    var $o = $('<div class="chg-overlay" role="presentation"><div class="chg-box' + (resizeKey ? ' m-resizable' : '') +
+                        '" role="dialog" aria-modal="true" tabindex="-1" style="' + style + '">' +
+                        '<div class="d-flex align-items-center mb-2"><h5 class="mb-0">' + title + '</h5>' + tools +
+                        '<button type="button" class="close' + (resizeKey ? '' : ' ml-auto') + '" aria-label="' + esc(S.close) + '">&times;</button></div>' +
+                        '<div class="m-body"></div></div></div>').appendTo('body');
+                    $o.find('.m-body').html(html);
+                    var box = $o.find('.chg-box')[0];
+                    if (saved && saved.max) { $(box).addClass('m-max'); $o.addClass('m-max-o'); $o.find('.m-maxbtn').attr('aria-pressed', 'true').text('⤡'); }
+                    function remember() {
+                        if (!resizeKey) return;
+                        var max = $(box).hasClass('m-max'), old = saved || {};
+                        var v = max ? {w: old.w, h: old.h, max: true} : {w: box.offsetWidth, h: box.offsetHeight, max: false};
+                        try { localStorage.setItem('mctest.q54.size.' + resizeKey, JSON.stringify(v)); } catch (e) {}
+                    }
+                    $o.find('.m-maxbtn').on('click', function () {
+                        var on = !$(box).hasClass('m-max');
+                        $(box).toggleClass('m-max', on); $o.toggleClass('m-max-o', on);
+                        $(this).attr('aria-pressed', on ? 'true' : 'false').text(on ? '⤡' : '⤢');
+                        remember();
+                    });
+                    function close() { remember(); $o.remove(); $(document).off('keydown.modal'); }
+                    // close on a click on the dark background, but not when a resize drag ends outside the box
+                    var downOnBg = false;
+                    $o.on('mousedown', function (e) { downOnBg = e.target === this; });
+                    $o.on('click', function (e) { if (e.target === this && downOnBg) close(); });
+                    $o.find('.close').on('click', close);
+                    $(document).on('keydown.modal', function (e) { if (e.key === 'Escape') close(); });
+                    $o.find('.chg-box').focus();
+                    return {$el: $o, close: close};
+                }
+
+                // =====================================================================
+                // 1. Editor with colors and line numbers (a <pre> behind a transparent textarea:
+                //    the textarea stays the real field, so everything else keeps working)
+                // =====================================================================
+                var wrap = document.createElement('div');
+                wrap.className = 'hl-wrap';
+                var back = document.createElement('pre');
+                back.className = 'hl-back';
+                back.setAttribute('aria-hidden', 'true');
+                ta.parentNode.insertBefore(wrap, ta);
+                wrap.appendChild(back);
+                wrap.appendChild(ta);
+
+                function syncStyle() {
+                    var cs = getComputedStyle(ta);
+                    ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'wordSpacing', 'tabSize',
+                        'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
+                        'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth', 'borderRadius', 'boxSizing'
+                    ].forEach(function (k) { back.style[k] = cs[k]; });
+                }
+                syncStyle();
+
+                var PY_KW = /^(False|None|True|and|as|assert|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield)$/;
+
+                function tokPython(code, out) {
+                    var re = /(#[^\n]*)|((?:[rRbBfFuU]{1,2})?(?:'''[\s\S]*?(?:'''|$)|"""[\s\S]*?(?:"""|$)|'(?:\\.|[^'\\\n])*'?|"(?:\\.|[^"\\\n])*"?))|(\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|([A-Za-z_]\w*)|([^#'"A-Za-z_0-9]+|[\s\S])/g, m;
+                    while ((m = re.exec(code)) !== null) {
+                        if (m[1]) out.push({t: m[1], c: 'hl-pcmt hl-def'});
+                        else if (m[2]) out.push({t: m[2], c: 'hl-str hl-def'});
+                        else if (m[3]) out.push({t: m[3], c: 'hl-num hl-def'});
+                        else if (m[4]) {
+                            if (PY_KW.test(m[4])) out.push({t: m[4], c: 'hl-kw hl-def'});
+                            else out.push({t: m[4], c: (code.charAt(re.lastIndex) === '(' ? 'hl-fn' : 'hl-id') + ' hl-def', v: m[4]});
+                        } else out.push({t: m[5], c: 'hl-def'});
+                    }
+                }
+
+                function tokLatex(src, base, out) {
+                    var re = /(%[^\n]*)|(\[\[code:[\s\S]*?\]\]+)|(\$\$[\s\S]*?\$\$|\$(?:\\.|[^$\\])+\$)|(\\(?:[A-Za-z@]+\*?|[\s\S]))|([{}])|([^%\[$\\{}]+|[\s\S])/g, m;
+                    while ((m = re.exec(src)) !== null) {
+                        if (m[1]) out.push({t: m[1], c: 'hl-cmt'});
+                        else if (m[2]) out.push({t: m[2], c: 'hl-code', v: m[2].replace(/^\[\[code:/, '').replace(/\]\]$/, '')});
+                        else if (m[3]) {
+                            var d = m[3].indexOf('$$') === 0 ? 2 : 1;
+                            out.push({t: m[3].slice(0, d), c: 'hl-math'});
+                            tokLatex(m[3].slice(d, m[3].length - d), 'hl-math', out);
+                            out.push({t: m[3].slice(m[3].length - d), c: 'hl-math'});
+                        } else if (m[4]) out.push({t: m[4], c: base ? base : 'hl-cmd'});
+                        else if (m[5]) out.push({t: m[5], c: base || 'hl-brace'});
+                        else out.push({t: m[6], c: base});
+                    }
+                }
+
+                function tokens(text) {
+                    var out = [], m = /\[\[def:/i.exec(text);
+                    if (!m) { tokLatex(text, '', out); return out; }
+                    tokLatex(text.slice(0, m.index), '', out);
+                    out.push({t: text.substr(m.index, 6), c: 'hl-tag'});
+                    var rest = text.slice(m.index + 6), end = rest.lastIndexOf(']]');   // like the engine: up to the last ]]
+                    if (end < 0) { tokPython(rest, out); return out; }
+                    tokPython(rest.slice(0, end), out);
+                    out.push({t: ']]', c: 'hl-tag'});
+                    tokLatex(rest.slice(end + 2), '', out);
+                    return out;
+                }
+
+                var errLine = 0, rendered = null, rafId = 0;
+                function render() {
+                    rafId = 0;
+                    var text = ta.value;
+                    rendered = text;
+                    var html = '', ln = 1, line = '';
+                    function flush() {
+                        html += '<div class="hl-l' + (ln === errLine ? ' hl-err' : '') + '" data-n="' + ln + '">' + line + '</div>';
+                        ln++; line = '';
+                    }
+                    tokens(text.replace(/\r/g, '')).forEach(function (tok) {
+                        tok.t.split('\n').forEach(function (p, i) {
+                            if (i > 0) flush();
+                            if (!p) return;
+                            line += tok.c ? '<span class="' + tok.c + '"' + (tok.v ? ' data-v="' + esc(tok.v) + '"' : '') + '>' + esc(p) + '</span>' : esc(p);
+                        });
+                    });
+                    flush();
+                    back.innerHTML = html;
+                    back.scrollTop = ta.scrollTop;
+                    back.scrollLeft = ta.scrollLeft;
+                }
+                function schedule() { if (!rafId) rafId = requestAnimationFrame(render); }
+                render();
+                $(ta).on('input change', function () { if (errLine) errLine = 0; schedule(); });
+                ta.addEventListener('scroll', function () { back.scrollTop = ta.scrollTop; back.scrollLeft = ta.scrollLeft; hideTip(); });
+                setInterval(function () { if (ta.value !== rendered) schedule(); }, 1000);   // values set by code without events
+                if (window.ResizeObserver) new ResizeObserver(function () { back.scrollTop = ta.scrollTop; }).observe(ta);
+
+                // ----- go to the line of an error (buttons ↪ in the test panel and in the preview)
+                Q.gotoLine = function (n) {
+                    n = parseInt(n, 10);
+                    if (!n) return;
+                    if (!$('#bodyDescription').is(':visible')) $('#secDescription .workflow-header').trigger('click');
+                    var lines = ta.value.split('\n'), start = 0;
+                    for (var i = 0; i < Math.min(n - 1, lines.length); i++) start += lines[i].length + 1;
+                    errLine = n;
+                    render();
+                    ta.focus({preventScroll: true});
+                    ta.setSelectionRange(start, start + (lines[n - 1] || '').length);
+                    var el = back.querySelector('.hl-l[data-n="' + n + '"]');
+                    if (el) ta.scrollTop = Math.max(0, el.offsetTop - ta.clientHeight / 3);
+                    back.scrollTop = ta.scrollTop;
+                    var r = ta.getBoundingClientRect();
+                    if (r.top < 0 || r.bottom > window.innerHeight) ta.scrollIntoView({block: 'center', behavior: 'smooth'});
+                };
+                $(document).on('click', '.goto-line', function () { Q.gotoLine($(this).data('line')); });
+
+                // =====================================================================
+                // 2. Drawn values on hover + autocomplete after [[code:
+                // =====================================================================
+                var vars = null, varsFor = null, varsBusy = false, hoverName = null, lastXY = null;
+                var tip = $('<div class="hl-tip" role="tooltip" style="display:none;"></div>').appendTo('body')[0];
+                $(document).on('mctest:sample', function (e, r) {
+                    if (r && r.vars) { vars = r.vars; varsFor = ta.value; if (hoverName && lastXY) showTip(hoverName.name, hoverName.expr, lastXY); }
+                });
+                function isParam() { return /\[\[def:/i.test(ta.value); }
+                function fetchVars() {
+                    if (varsBusy || !isParam() || !Q.formPayload) return;
+                    varsBusy = true;
+                    $.ajax({url: '../param/', method: 'POST', contentType: 'application/json', headers: {'X-CSRFToken': csrf()},
+                        data: Q.formPayload('sample'), timeout: 45000})
+                        .done(function (r) { $(document).trigger('mctest:sample', [r]); })
+                        .always(function () { varsBusy = false; });
+                }
+                function hideTip() { tip.style.display = 'none'; hoverName = null; }
+                function showTip(name, expr, xy) {
+                    var html;
+                    if (vars && Object.prototype.hasOwnProperty.call(vars, name)) {
+                        html = '<b>' + esc(name) + '</b> = ' + esc(vars[name]) +
+                            (expr && expr !== name ? '<small>[[code:' + esc(expr) + ']] · ' + esc(S.lastDraw) + '</small>' : '<small>' + esc(S.lastDraw) + '</small>') +
+                            (varsFor !== ta.value ? '<small>' + esc(S.textChanged) + '</small>' : '');
+                    } else if (!vars) {
+                        html = '<b>' + esc(name) + '</b><small><i class="fa fa-circle-o-notch fa-spin"></i> ' + esc(S.drawing) + '</small>';
+                        fetchVars();
+                    } else {
+                        html = '<b>' + esc(name) + '</b><small>' + esc(S.noValue) + '</small>';
+                    }
+                    tip.innerHTML = html;
+                    tip.style.display = 'block';
+                    var w = tip.offsetWidth, h = tip.offsetHeight;
+                    tip.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, xy[0] + 12)) + 'px';
+                    tip.style.top = (xy[1] + 18 + h > window.innerHeight ? xy[1] - h - 10 : xy[1] + 18) + 'px';
+                }
+                var hoverRaf = 0;
+                ta.addEventListener('mousemove', function (e) {
+                    lastXY = [e.clientX, e.clientY];
+                    if (hoverRaf) return;
+                    hoverRaf = requestAnimationFrame(function () {
+                        hoverRaf = 0;
+                        if (!isParam() || acOpen) { hideTip(); return; }
+                        var els = document.elementsFromPoint(lastXY[0], lastXY[1]), hit = null;
+                        for (var i = 0; i < els.length; i++) {
+                            if (els[i].parentNode && els[i].parentNode.parentNode === back && els[i].dataset && els[i].dataset.v) { hit = els[i]; break; }
+                        }
+                        if (!hit) { hideTip(); return; }
+                        var expr = hit.dataset.v, name = (/^\s*([A-Za-z_]\w*)/.exec(expr) || [])[1];
+                        var isCode = hit.classList.contains('hl-code');
+                        // Python names: only the variables of the draw (not range, np, random...)
+                        if (!name || (!isCode && vars && !Object.prototype.hasOwnProperty.call(vars, name)) ||
+                            (hit.classList.contains('hl-fn') && !vars)) { hideTip(); return; }
+                        if (hoverName && hoverName.expr === expr && tip.style.display === 'block') {
+                            tip.style.left = Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 8, lastXY[0] + 12)) + 'px';
+                            return;
+                        }
+                        hoverName = {name: name, expr: expr};
+                        showTip(name, expr, lastXY);
+                    });
+                });
+                ta.addEventListener('mouseleave', hideTip);
+                ta.addEventListener('keydown', hideTip);
+
+                // ----- autocomplete after [[code:
+                var acMenu = $('<div class="ac-menu" role="listbox" style="display:none;"></div>').appendTo('body')[0];
+                var acOpen = false, acItems = [], acSel = 0, acPrefix = '';
+                function defNames() {
+                    var m = /\[\[def:([\s\S]*)\]\]/i.exec(ta.value), names = {};
+                    if (!m) return [];
+                    var code = m[1], re = /^[ \t]*([A-Za-z_]\w*(?:[ \t]*,[ \t]*[A-Za-z_]\w*)*)[ \t]*=(?!=)/gm, r;
+                    while ((r = re.exec(code)) !== null) r[1].split(',').forEach(function (n) { names[n.trim()] = 1; });
+                    re = /\bfor[ \t]+([A-Za-z_]\w*(?:[ \t]*,[ \t]*[A-Za-z_]\w*)*)[ \t]+in\b/g;
+                    while ((r = re.exec(code)) !== null) r[1].split(',').forEach(function (n) { names[n.trim()] = 1; });
+                    return Object.keys(names).filter(function (n) { return n.charAt(0) !== '_'; });
+                }
+                function caretXY(pos) {
+                    var cs = getComputedStyle(ta), d = document.createElement('div');
+                    ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'wordSpacing', 'tabSize', 'paddingTop', 'paddingRight',
+                        'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth', 'boxSizing'
+                    ].forEach(function (k) { d.style[k] = cs[k]; });
+                    d.style.cssText += ';position:absolute;visibility:hidden;top:0;left:-9999px;white-space:pre-wrap;overflow-wrap:break-word;' +
+                        'overflow-y:scroll;border-style:solid;width:' + ta.getBoundingClientRect().width + 'px;';
+                    d.textContent = ta.value.slice(0, pos);
+                    var sp = document.createElement('span');
+                    sp.textContent = '\u200b';
+                    d.appendChild(sp);
+                    document.body.appendChild(d);
+                    var r = ta.getBoundingClientRect();
+                    var xy = [r.left + sp.offsetLeft - ta.scrollLeft, r.top + sp.offsetTop - ta.scrollTop + parseFloat(cs.lineHeight)];
+                    d.remove();
+                    return xy;
+                }
+                function acClose() { acOpen = false; acMenu.style.display = 'none'; }
+                function acRender() {
+                    acMenu.innerHTML = '<div class="ac-h">' + esc(S.varsTitle) + '</div>' + acItems.map(function (n, i) {
+                        var v = vars && vars[n] != null ? String(vars[n]) : '';
+                        return '<div class="ac-item' + (i === acSel ? ' on' : '') + '" role="option" data-i="' + i + '"><span>' + esc(n) + '</span><small>' + esc(v) + '</small></div>';
+                    }).join('');
+                    var on = acMenu.querySelector('.on');
+                    if (on) on.scrollIntoView({block: 'nearest'});
+                }
+                function acCheck() {
+                    var pos = ta.selectionStart;
+                    if (pos !== ta.selectionEnd) return acClose();
+                    var m = /\[\[code:([A-Za-z_]\w*)?$/.exec(ta.value.slice(Math.max(0, pos - 80), pos));
+                    if (!m) return acClose();
+                    acPrefix = m[1] || '';
+                    var all = defNames();
+                    if (vars) Object.keys(vars).forEach(function (n) { if (all.indexOf(n) < 0) all.push(n); });
+                    var p = acPrefix.toLowerCase();
+                    acItems = all.filter(function (n) { return n.toLowerCase().indexOf(p) > -1 && n !== acPrefix; })
+                        .sort(function (a, b) { return (b.toLowerCase().indexOf(p) === 0) - (a.toLowerCase().indexOf(p) === 0) || a.localeCompare(b); })
+                        .slice(0, 40);
+                    if (!acItems.length) return acClose();
+                    acSel = 0;
+                    acRender();
+                    var xy = caretXY(pos);
+                    acMenu.style.display = 'block';
+                    acOpen = true;
+                    acMenu.style.left = Math.min(window.innerWidth - acMenu.offsetWidth - 8, xy[0]) + 'px';
+                    acMenu.style.top = (xy[1] + acMenu.offsetHeight + 4 > window.innerHeight ? xy[1] - acMenu.offsetHeight - 24 : xy[1] + 4) + 'px';
+                    if (!vars) fetchVars();
+                }
+                function acAccept(i) {
+                    var name = acItems[i];
+                    if (!name) return acClose();
+                    var pos = ta.selectionStart, start = pos - acPrefix.length;
+                    var ins = name + (ta.value.substr(pos, 2) === ']]' ? '' : ']]');
+                    ta.focus();
+                    ta.setSelectionRange(start, pos);
+                    if (!document.execCommand || !document.execCommand('insertText', false, ins)) {
+                        ta.value = ta.value.slice(0, start) + ins + ta.value.slice(pos);
+                        ta.setSelectionRange(start + ins.length, start + ins.length);
+                        $(ta).trigger('input');
+                    }
+                    acClose();
+                }
+                ta.addEventListener('input', acCheck);
+                ta.addEventListener('click', acClose);
+                ta.addEventListener('blur', function () { setTimeout(acClose, 150); });
+                wrap.addEventListener('keydown', function (e) {   // capture: runs before the Tab = 4 spaces handler
+                    if (!acOpen) return;
+                    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                        acSel = (acSel + (e.key === 'ArrowDown' ? 1 : acItems.length - 1)) % acItems.length;
+                        acRender();
+                    } else if (e.key === 'Enter' || e.key === 'Tab') {
+                        acAccept(acSel);
+                    } else if (e.key === 'Escape') {
+                        acClose();
+                    } else return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                }, true);
+                $(acMenu).on('mousedown', '.ac-item', function (e) { e.preventDefault(); acAccept(+$(this).data('i')); });
+
+                // =====================================================================
+                // 3. Ready-made models (MCTest standard)
+                // =====================================================================
+                var MODELS = {
+                    simple: {type: 'QM', parametric: 'no',
+                        answers: [
+                            {a: String.raw`$2x\sin x + x^2\cos x$`, f: String.raw`Correto: regra do produto, $(uv)' = u'v + uv'$.`},
+                            {a: String.raw`$2x\cos x$`, f: String.raw`Derivou cada fator e multiplicou: $(uv)' 
+eq u'v'$.`},
+                            {a: String.raw`$2x\sin x$`, f: String.raw`Faltou o termo $u\,v'$ da regra do produto.`},
+                            {a: String.raw`$x^2\cos x$`, f: String.raw`Faltou o termo $u'\,v$ da regra do produto.`},
+                            {a: String.raw`$2x\sin x - x^2\cos x$`, f: String.raw`Sinal trocado: a regra do produto soma os dois termos.`}
+                        ],
+                        text: String.raw`Seja $f(x) = x^2 \sin x$. Qual é a derivada $f'(x)$?
+`},
+                    qm: {type: 'QM', answers: ['[[code:resp[0]]]', '[[code:resp[1]]]', '[[code:resp[2]]]', '[[code:resp[3]]]', '[[code:resp[4]]]'],
+                        text: String.raw`Um produto custa R\$ [[code:preco]] e está com [[code:desc]]\% de desconto. Qual é o preço final?
+
+[[def:
+import random
+
+preco = random.randint(40, 200)
+desc = random.choice([10, 15, 20, 25, 30])
+
+correta = round(preco * (1 - desc / 100), 2)
+# distratores: erros que um estudante comete de verdade
+erros = [round(preco * desc / 100, 2),        # calculou só o desconto
+         round(preco - desc, 2),              # subtraiu a porcentagem como reais
+         round(preco * (1 + desc / 100), 2),  # somou em vez de subtrair
+         preco]                               # esqueceu o desconto
+
+# alternativas sem repetição; a primeira é sempre a correta
+resp = [correta]
+for e in erros:
+    if e not in resp:
+        resp.append(e)
+while len(resp) < 5:
+    resp.append(round(correta + 7 * len(resp), 2))
+resp = ['R\\$ %.2f' % r for r in resp]
+]]
+`},
+                    vpl: {type: 'QT', answers: [],
+                        text: String.raw`Escreva um programa que leia um número inteiro $n$ e, em seguida, $n$ números inteiros (um por linha).
+O programa deve imprimir a soma dos números que são múltiplos de [[code:k]].
+
+\noindent \textbf{Exemplo de Entrada:}
+\begin{verbatim}
+[[code:caso0_inp]]
+\end{verbatim}
+
+\noindent \textbf{Exemplo de Saída:}
+\begin{verbatim}
+[[code:caso0_out]]
+\end{verbatim}
+
+\begin{comment}
+[[code:moodle_cases]]
+\end{comment}
+
+[[def:
+import json
+import random
+
+k = random.choice([3, 4, 5, 7])
+
+inp_list, out_list = [], []
+for _ in range(10):                       # 10 casos de teste
+    n = random.randint(3, 8)
+    nums = [random.randint(-20, 60) for _ in range(n)]
+    inp_list.append('\n'.join(str(x) for x in [n] + nums) + '\n')
+    out_list.append(str(sum(x for x in nums if x % k == 0)) + '\n')
+
+cases = {}
+cases['input'] = inp_list
+cases['output'] = out_list
+moodle_cases = json.dumps(cases)          # lido pelo Criar-Variações e pela exportação ao Moodle
+
+# exemplo mostrado no enunciado = primeiro caso de teste
+caso0_inp = cases['input'][0]
+caso0_out = cases['output'][0]
+]]
+`},
+                    items: {type: 'QM', answers: ['[[code:descricoes[0]]]', '[[code:descricoes[1]]]', '[[code:descricoes[2]]]', '[[code:descricoes[3]]]', '[[code:descricoes[4]]]'],
+                        text: String.raw`Qual(is) do(s) seguinte(s) item(ns) contém(êm) apenas números ímpares?
+
+\begin{enumerate}[label=(\Roman*)]\itemsep0pt\parskip0pt\parsep0pt
+[[code:itens_format]]
+\end{enumerate}
+
+[[def:
+setTrue = ['1', '3', '5', '7']             # afirmações verdadeiras
+setFalse = ['2', '4', '6', '8']            # afirmações falsas
+num_itens = 5                              # itens I, II, III... (máximo: 10)
+num_alternativas = 5                       # igual ao número de alternativas do exame
+num_itens_corretos = 2                     # itens corretos (máximo: num_itens)
+num_afirmacoes_por_item = 2                # afirmações em cada item
+
+itens_format, descricoes = gerar_QM_itens(setTrue, setFalse, num_itens, num_alternativas,
+                                          num_itens_corretos, num_afirmacoes_por_item)
+]]
+`}
+                };
+                var FIG_TEX = String.raw`
+\begin{center}
+\includegraphics[scale=0.5]{[[code:nome_fig]]}
+\end{center}
+`;
+                var FIG_PY = String.raw`
+# ----- figura: um arquivo por sorteio (nome fixo misturaria os gráficos no Criar-Variações)
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import numpy as np
+import random
+nome_fig = 'fig_%d' % random.randrange(10**9)
+amp = random.randint(1, 5)
+x = np.linspace(0, 10, 300)
+fig, ax = plt.subplots(figsize=(5, 3))
+ax.plot(x, amp * np.sin(x))
+ax.grid(True)
+ax.set_xlabel('$x$')
+fig.savefig('./tmp/' + nome_fig + '.png', dpi=150, bbox_inches='tight')
+plt.close(fig)
+`;
+                function replaceAll(text) {
+                    ta.focus();
+                    ta.setSelectionRange(0, ta.value.length);
+                    if (!document.execCommand || !document.execCommand('insertText', false, text)) {
+                        ta.value = text;
+                        $(ta).trigger('input');
+                    }
+                    $(ta).trigger('change');
+                }
+                function setAnswers(list) {   // items: 'text' or {a: text, f: feedback}
+                    var $rows = $('#answersWrapper .answer-row');
+                    while ($rows.length < list.length && Q.addAnswerRow) { Q.addAnswerRow(); $rows = $('#answersWrapper .answer-row'); }
+                    $rows.each(function (i) {
+                        var $t = $(this).find('textarea').first();
+                        if (i < list.length) {
+                            var it = typeof list[i] === 'string' ? {a: list[i], f: ''} : list[i];
+                            $t.val(it.a);
+                            $(this).find('textarea').eq(1).val(it.f || '').trigger('input');
+                            $(this).find('.answer-delete').prop('checked', false);
+                        } else if ($(this).find('input[name$="-id"]').val()) {
+                            $(this).find('.answer-delete').prop('checked', true);   // extra saved alternative: will be deleted on save
+                        } else $t.val('');
+                        $t.trigger('input');
+                    });
+                    if (Q.relabelAnswers) Q.relabelAnswers();
+                }
+                function applyModel(key) {
+                    closeMenus();
+                    if (key === 'fig') {
+                        var pos = ta.selectionStart;
+                        ta.focus();
+                        document.execCommand('insertText', false, FIG_TEX) || (ta.value = ta.value.slice(0, pos) + FIG_TEX + ta.value.slice(pos));
+                        var v = ta.value, end = v.lastIndexOf(']]'), m = /\[\[def:/i.exec(v);
+                        if (m && end > m.index) {
+                            ta.setSelectionRange(end, end);
+                            document.execCommand('insertText', false, FIG_PY) || (ta.value = v.slice(0, end) + FIG_PY + v.slice(end));
+                        } else {
+                            ta.setSelectionRange(v.length, v.length);
+                            document.execCommand('insertText', false, '\n[[def:' + FIG_PY + ']]\n') || (ta.value = v + '\n[[def:' + FIG_PY + ']]\n');
+                        }
+                        $('#id_question_parametric').val('yes').trigger('change');
+                        $(ta).trigger('input').trigger('change');
+                        toast(S.tplDone);
+                        return;
+                    }
+                    var M = MODELS[key];
+                    if (ta.value.trim() && !window.confirm(S.tplReplace)) return;
+                    replaceAll(M.text);
+                    $('#id_question_type').val(M.type).trigger('change');
+                    $('#id_question_parametric').val(M.parametric || 'yes').trigger('change');
+                    if (M.type === 'QM') setAnswers(M.answers);
+                    $('#mainForm').trigger('change');
+                    toast(S.tplDone);
+                }
+                var $tplMenu = $('<div class="tpl-menu" role="menu" style="display:none;">' +
+                    '<button type="button" role="menuitem" data-m="simple"><span class="ic">📝</span><span><b>' + esc(S.tplSimple) + '</b><small>' + esc(S.tplSimpled) + '</small></span></button>' +
+                    '<button type="button" role="menuitem" data-m="qm"><span class="ic">🎯</span><span><b>' + esc(S.tplQM) + '</b><small>' + esc(S.tplQMd) + '</small></span></button>' +
+                    '<button type="button" role="menuitem" data-m="vpl"><span class="ic">💻</span><span><b>' + esc(S.tplVPL) + '</b><small>' + esc(S.tplVPLd) + '</small></span></button>' +
+                    '<button type="button" role="menuitem" data-m="items"><span class="ic">🔢</span><span><b>' + esc(S.tplItems) + '</b><small>' + esc(S.tplItemsd) + '</small></span></button>' +
+                    '<hr><button type="button" role="menuitem" data-m="fig"><span class="ic">📈</span><span><b>' + esc(S.tplFig) + '</b><small>' + esc(S.tplFigd) + '</small></span></button>' +
+                    '</div>').appendTo('body');
+                $tplMenu.on('click', 'button', function () { applyModel($(this).data('m')); });
+                function placeBelow($menu, btn, alignRight) {
+                    var r = btn.getBoundingClientRect();
+                    $menu.css('display', 'block');
+                    var w = $menu.outerWidth();
+                    var left = alignRight ? r.right - w : r.left;
+                    $menu.css({left: Math.max(8, Math.min(window.innerWidth - w - 8, left)) + 'px', top: (r.bottom + 6) + 'px'});
+                }
+                function closeMenus() {
+                    $tplMenu.hide(); $('#tplBtn').attr('aria-expanded', 'false');
+                    $('#fixPanel').hide(); $('#fixBtn').attr('aria-expanded', 'false');
+                }
+                $('#tplBtn').on('click', function (e) {
+                    e.stopPropagation();
+                    var open = $tplMenu.is(':visible');
+                    closeMenus();
+                    if (!open) { placeBelow($tplMenu, this, false); $(this).attr('aria-expanded', 'true'); $tplMenu.find('button').first().focus(); }
+                });
+                $(document).on('click', function (e) {
+                    if (!$(e.target).closest('.tpl-menu, #fixPanel, #fixBtn, #tplBtn').length) closeMenus();
+                });
+                $(window).on('scroll resize', function () { if ($tplMenu.is(':visible') || $('#fixPanel').is(':visible')) closeMenus(); });
+
+                // =====================================================================
+                // 4. 3 versions side by side
+                // =====================================================================
+                $('#pvThree').on('click', function () {
+                    if (!Q.formPayload || !Q.sampleHtml) return;
+                    var m = modal('🎲 ' + esc(S.v3Title), '<div class="v3-grid">' + [1, 2, 3].map(function (i) {
+                        return '<div class="v3" id="v3_' + i + '"><h6>#' + i + '</h6><p class="text-muted"><i class="fa fa-circle-o-notch fa-spin"></i> ' + esc(S.drawing) + '</p></div>';
+                    }).join('') + '</div><div class="small mt-2" id="v3Sum"></div>', true, 'v3');
+                    var payload = Q.formPayload('sample'), got = [];
+                    [1, 2, 3].forEach(function (i) {
+                        $.ajax({url: '../param/', method: 'POST', contentType: 'application/json', headers: {'X-CSRFToken': csrf()},
+                            data: payload, timeout: 60000}).done(function (r) {
+                            got[i - 1] = r;
+                            var el = m.$el.find('#v3_' + i)[0];
+                            if (!el) return;
+                            el.innerHTML = '<h6>#' + i + (r.ms != null ? ' · ' + r.ms + ' ms' : '') + '</h6>' + Q.sampleHtml(r);
+                            if (Q.loadKatex && Q.typeset) Q.loadKatex(function () { Q.typeset(el); });
+                            if (i === 1) $(document).trigger('mctest:sample', [r]);
+                        }).fail(function () { got[i - 1] = {error: 'net'}; }).always(function () {
+                            if (got.filter(Boolean).length < 3) return;
+                            var ok = got.filter(function (r) { return r && !r.error; });
+                            if (ok.length < 2) return;
+                            var same = ok.every(function (r) { return r.statement === ok[0].statement; });
+                            var corr = ok.map(function (r) { return (r.answers || [])[0]; }).filter(Boolean);
+                            m.$el.find('#v3Sum').html((same ? '⚠️ ' + esc(S.v3Same) : '✅ ' + esc(S.v3Diff)) +
+                                (corr.length ? ' &nbsp;·&nbsp; ' + esc(S.v3Correct) + ' <code>' + corr.map(esc).join('</code> · <code>') + '</code>' : ''));
+                        });
+                    });
+                });
+
+                // =====================================================================
+                // 5. How the students answered (QM)
+                // =====================================================================
+                function loadStats() {
+                    if ($('#id_question_type').val() === 'QT') return;
+                    $.ajax({url: '../param/', method: 'POST', contentType: 'application/json', headers: {'X-CSRFToken': csrf()},
+                        data: JSON.stringify({action: 'stats'}), timeout: 20000}).done(renderStats);
+                }
+                function renderStats(r) {
+                    var $b = $('#ansStats');
+                    if (!r || !r.ok) return;
+                    var html = '<h6>👥 ' + esc(S.asTitle) + '</h6>';
+                    var sum = (r.counts || []).reduce(function (a, b) { return a + b; }, 0);
+                    if (!r.total || !sum) {
+                        $b.html(html + '<p class="small text-muted mb-0">' + esc(S.asNone) + '</p>' +
+                            (r.other ? '<p class="small text-muted mb-0">' + esc(S.asMoodle.replace('{n}', r.other)) + '</p>' : ''));
+                        return;
+                    }
+                    html += '<p class="small text-muted mb-2">' + esc(S.asSummary.replace('{n}', r.total).replace('{e}', r.n_exams)) + '</p>';
+                    var max = Math.max.apply(null, r.counts), notes = [];
+                    var texts = $('#answersWrapper .answer-row').map(function () { return $(this).find('textarea').first().val() || ''; }).get();
+                    r.counts.forEach(function (c, i) {
+                        var name = i === 0 ? '✔ ' + S.asCorrect : S.asDistr + ' ' + i, flag = false;
+                        if (i > 0 && c === 0) { notes.push(S.asNobody.replace('{d}', name)); flag = true; }
+                        if (i > 0 && c > r.counts[0]) { notes.push(S.asMore.replace('{d}', name)); flag = true; }
+                        var pctv = Math.round(100 * c / sum);
+                        html += '<div class="as-row' + (i === 0 ? ' correct' : '') + (flag ? ' flag' : '') + '" title="' + esc(texts[i] || '') + '">' +
+                            '<span class="lbl">' + esc(name) + '</span><span class="as-bar" role="img" aria-label="' + esc(name + ': ' + c + ' (' + pctv + '%)') + '">' +
+                            '<span style="width:' + (max ? 100 * c / max : 0) + '%"></span></span><span class="val">' + c + ' (' + pctv + '%)</span></div>';
+                    });
+                    if (r.blank) notes.push(S.asBlank.replace('{n}', r.blank));
+                    if (r.other) notes.push(S.asMoodle.replace('{n}', r.other));
+                    html += '<ul class="as-notes pl-3 mb-1">' + notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') +
+                        '<li class="text-muted">' + esc(S.asOrder) + '</li></ul>';
+                    if (r.exams && r.exams.length) {
+                        html += '<table class="as-exams"><thead><tr><th>' + esc(S.asExam) + '</th><th>' + esc(S.asTerm) + '</th><th>' + esc(S.asStudents) +
+                            '</th><th>' + esc(S.asRight) + '</th></tr></thead><tbody>' + r.exams.map(function (e) {
+                                return '<tr><td>' + esc(e.name) + '</td><td>' + esc(e.term) + '</td><td>' + e.n + '</td><td>' + (e.n ? Math.round(100 * e.right / e.n) : 0) + '%</td></tr>';
+                            }).join('') + '</tbody></table>';
+                    }
+                    $b.html(html);
+                }
+                setTimeout(loadStats, 900);
+                $('#id_question_type').on('change', function () { if (!$('#ansStats').children().length) loadStats(); });
+
+                // =====================================================================
+                // 6. Save without reloading (Ctrl+S and the Save button)
+                // =====================================================================
+                var $form = $('#mainForm'), $save = $('#saveBtn'), saveHtml = $save.html();
+                function realSave() { $save.data('real', 1).prop('disabled', false)[0].click(); }
+                Q.quickSave = function () {
+                    if (Q.isDirty && !Q.isDirty()) { toast(S.nothingToSave); return; }
+                    // new or deleted alternatives change the answer forms: save the classic way (the page reloads)
+                    var structural = $('#answersWrapper .answer-delete:checked').length > 0 ||
+                        $('#answersWrapper .answer-row').filter(function () {
+                            return !$(this).find('input[name$="-id"]').val() && ($(this).find('textarea').first().val() || '').trim();
+                        }).length > 0;
+                    if (structural) return realSave();
+                    $save.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> ' + esc(S.saving));
+                    fetch($form.attr('action') || window.location.href, {method: 'POST', body: new FormData($form[0]), credentials: 'same-origin'})
+                        .then(function (res) {
+                            if (res.redirected && /\/update\//.test(res.url)) {
+                                if (Q.resetDirty) Q.resetDirty();
+                                if (Q.markSaved) Q.markSaved();
+                                toast('✓ ' + S.saved + ' · ' + new Date().toLocaleTimeString().slice(0, 5));
+                                setTimeout(function () { loadFix(true); }, 300);
+                            } else realSave();   // form errors: show them the classic way
+                        })
+                        .catch(function () { toast(S.saveFail, true); })
+                        .then(function () { if (!$save.data('real')) $save.prop('disabled', false).html(saveHtml); });
+                };
+                // Duplicate: a copy of what is on the screen (same topic, no statistics) opened in a new tab
+                $('#duplicateBtn').on('click', function () {
+                    var $b = $(this).prop('disabled', true), old = $b.html(), dirty = Q.isDirty ? Q.isDirty() : false;
+                    var win = window.open('', '_blank');   // opened now, inside the click, so the browser does not block it
+                    $b.html('<i class="fa fa-spinner fa-spin"></i> ' + esc(S.saving));
+                    fetch('../save-as-new/', {method: 'POST', body: new FormData($form[0]), credentials: 'same-origin',
+                        headers: {'X-CSRFToken': csrf()}})
+                        .then(function (res) { return res.json(); })
+                        .then(function (r) {
+                            if (!r.ok) { if (win) win.close(); toast(r.error || S.saveFail, true); return; }
+                            if (win && !win.closed) {
+                                win.location.href = r.url;
+                                toast('✓ ' + S.dupDone.replace('{id}', r.id) + (dirty ? ' ' + S.dupDirty : ''));
+                            } else {
+                                toast(S.dupPopup.replace('{id}', r.id) + ' <a href="' + r.url + '" target="_blank">' + esc(S.dupOpen) + '</a>', false, true);
+                            }
+                        })
+                        .catch(function () { if (win) win.close(); toast(S.saveFail, true); })
+                        .then(function () { $b.prop('disabled', false).html(old); });
+                });
+                $save.on('click', function (e) {
+                    if ($save.data('real')) return;   // classic submit
+                    e.preventDefault();
+                    Q.quickSave();
+                });
+
+                // =====================================================================
+                // 7. Questions to fix (header button, panel and "next")
+                // =====================================================================
+                var fixItems = null, fixTab = 'errors';
+                var $fixPanel = $('<div class="fix-panel" id="fixPanel" role="dialog" aria-label="' + esc(S.fixTitle) + '" style="display:none;">' +
+                    '<header><h6>🩺 ' + esc(S.fixTitle) + '</h6><div class="fix-tabs" role="tablist"></div>' +
+                    '<input type="search" class="form-control form-control-sm" id="fixSearch" placeholder="' + esc(S.fixSearch) + '"></header>' +
+                    '<ul class="fix-list" id="fixList"></ul>' +
+                    '<footer>' + esc(S.fixFoot) + ' <a href="' + FIX_URL + '">' + esc(S.fixFull) + ' →</a></footer></div>').appendTo('body');
+                function urlFor(id) { return UPD_TPL.replace('/0/', '/' + id + '/') + '?version=5.4'; }
+                function fixList() {
+                    if (!fixItems) return [];
+                    return fixTab === 'errors' ? fixItems.filter(function (x) { return x.errors > 0; }) : fixItems;
+                }
+                function renderFix() {
+                    if (!fixItems) { $('#fixList').html('<li class="p-3 text-muted">' + esc(S.fixLoading) + '</li>'); return; }
+                    var nErr = fixItems.filter(function (x) { return x.errors > 0; }).length;
+                    $fixPanel.find('.fix-tabs').html(
+                        '<button type="button" role="tab" data-t="errors" class="' + (fixTab === 'errors' ? 'on' : '') + '">❌ ' + esc(S.fixErrors) + ' (' + nErr + ')</button>' +
+                        '<button type="button" role="tab" data-t="all" class="' + (fixTab === 'all' ? 'on' : '') + '">' + esc(S.fixAll) + ' (' + fixItems.length + ')</button>');
+                    var q = ($('#fixSearch').val() || '').toLowerCase();
+                    var list = fixList().filter(function (x) { return !q || (x.id + ' ' + x.short + ' ' + x.topic).toLowerCase().indexOf(q) > -1; });
+                    $('#fixList').html(list.length ? list.slice(0, 300).map(function (x) {
+                        var m = x.msgs[0] || {level: 'warn', msg: ''};
+                        return '<li class="' + (x.id === PK ? 'here' : '') + '"><a href="' + urlFor(x.id) + '"><div class="t">' + (x.errors ? '❌' : '⚠️') + ' #' + x.id +
+                            (x.vpl ? ' <span class="vpl-badge">VPL</span>' : '') + ' · ' +
+                            esc(x.short || '—') + ' <small>' + esc(x.topic) + (x.id === PK ? ' · ' + esc(S.fixHere) : '') + '</small></div>' +
+                            '<div class="m">' + esc(m.msg) + (m.when ? ' <small class="text-muted">(' + esc(m.when) + ')</small>' : '') +
+                            (x.msgs.length > 1 ? ' <small class="text-muted">+' + (x.msgs.length - 1) + '</small>' : '') + '</div></a></li>';
+                    }).join('') : '<li class="p-3 text-muted">' + esc(S.fixNone) + '</li>');
+                }
+                function nextFix() {
+                    var list = fixList().length ? fixList() : (fixItems || []);
+                    if (!list.length) return null;
+                    var i = list.findIndex(function (x) { return x.id === PK; });
+                    var n = list[(i + 1) % list.length];
+                    return n && n.id !== PK ? n : null;
+                }
+                function loadFix(fresh) {
+                    $.getJSON(FIX_URL + '?format=json' + (fresh ? '&fresh=1' : '')).done(function (r) {
+                        if (!r || !r.ok) return;
+                        fixItems = r.items || [];
+                        var nErr = fixItems.filter(function (x) { return x.errors > 0; }).length;
+                        if (!nErr) fixTab = 'all';
+                        var n = nErr || fixItems.length;
+                        $('#fixCount').text(n).toggleClass('warn', !nErr).toggle(n > 0);
+                        $('#fixNext').toggle(!!nextFix());
+                        var me = fixItems.find(function (x) { return x.id === PK; });
+                        $('#fixHere').remove();
+                        if (me) {
+                            $('<div class="fix-here" id="fixHere" role="status"><span>🩺</span><div><b>' + esc(S.fixThis) + '</b><br>' +
+                                me.msgs.map(function (m) { return (m.level === 'error' ? '❌ ' : '⚠️ ') + esc(m.msg); }).join('<br>') +
+                                '</div><button type="button" class="x" aria-label="' + esc(S.close) + '">&times;</button></div>')
+                                .insertAfter($('.card-body > .border-bottom').first())
+                                .on('click', '.x', function () { $('#fixHere').slideUp(150); });
+                        }
+                        if ($fixPanel.is(':visible')) renderFix();
+                    });
+                }
+                setTimeout(function () { loadFix(false); }, 600);
+                $(document).on('mctest:tested', function () { setTimeout(function () { loadFix(true); }, 300); });
+                $('#fixBtn').on('click', function (e) {
+                    e.stopPropagation();
+                    var open = $fixPanel.is(':visible');
+                    closeMenus();
+                    if (open) return;
+                    renderFix();
+                    placeBelow($fixPanel, this, true);
+                    $(this).attr('aria-expanded', 'true');
+                    $('#fixSearch').focus();
+                });
+                $fixPanel.on('click', '.fix-tabs button', function () { fixTab = $(this).data('t'); renderFix(); })
+                    .on('input', '#fixSearch', renderFix)
+                    .on('keydown', function (e) {
+                        if (e.key === 'Escape') { closeMenus(); $('#fixBtn').focus(); }
+                        if (e.key === 'ArrowDown') { e.preventDefault(); var $a = $('#fixList a'), i = $a.index(document.activeElement); $a.eq(Math.min($a.length - 1, i + 1)).focus(); }
+                        if (e.key === 'ArrowUp') { e.preventDefault(); var $b = $('#fixList a'), j = $b.index(document.activeElement); if (j <= 0) $('#fixSearch').focus(); else $b.eq(j - 1).focus(); }
+                    });
+                function goNext() { var n = nextFix(); if (n) window.location.href = urlFor(n.id); }
+                $('#fixNext').on('click', goNext);
+
+                // =====================================================================
+                // 8. Keyboard shortcuts (?) and tour
+                // =====================================================================
+                function showKeys() {
+                    var rows = [['Ctrl', 'S', S.kSave], ['Ctrl', 'Z', S.kUndo], ['Tab', '', S.kTab], ['[[code:', '', S.kAc],
+                        ['🖱️', '', S.kHover], ['Alt', 'P', S.kPrev], ['Alt', 'T', S.kTest], ['Alt', '→', S.kNext], ['Esc', '', S.kEsc], ['?', '', S.kHelp]];
+                    modal('⌨️ ' + esc(S.kbdTitle), '<table class="kbd-table">' + rows.map(function (r) {
+                        return '<tr><td style="white-space:nowrap;"><kbd>' + esc(r[0]) + '</kbd>' + (r[1] ? ' + <kbd>' + esc(r[1]) + '</kbd>' : '') + '</td><td>' + esc(r[2]) + '</td></tr>';
+                    }).join('') + '</table>');
+                }
+                $('#kbdBtn').on('click', showKeys);
+                $(document).on('keydown', function (e) {
+                    if (e.key === 'Escape') { closeMenus(); acClose(); hideTip(); }
+                    if (e.altKey && !e.ctrlKey && !e.metaKey) {
+                        var k = (e.key || '').toLowerCase();
+                        if (k === 'p') { e.preventDefault(); $('#previewToggle').trigger('click'); }
+                        else if (k === 't') { e.preventDefault(); if ($('#testCodeBtn').is(':visible')) $('#testCodeBtn').trigger('click'); }
+                        else if (e.key === 'ArrowRight' && !isTyping(e.target)) { e.preventDefault(); goNext(); }
+                        return;
+                    }
+                    var isHelp = e.key === '?' || (e.shiftKey && (e.key === '/' || e.code === 'Slash' || e.code === 'IntlRo'));
+                    if (isHelp && !isTyping(e.target) && !$('.chg-overlay:visible').length) { e.preventDefault(); showKeys(); }
+                });
+
+                var STEPS = [
+                    {sel: '.hl-wrap', t: S.t1, d: S.t1d},
+                    {sel: '#secAI .workflow-header', t: S.tAI, d: S.tAId},
+                    {sel: '#tplBtn', t: S.t2, d: S.t2d},
+                    {sel: '#previewToggle', t: S.t3, d: S.t3d},
+                    {sel: '#testCodeBtn', t: S.t4, d: S.t4d},
+                    {sel: '#fixBtn', t: S.t5, d: S.t5d},
+                    {sel: '#saveBtn', t: S.t6, d: S.t6d}
+                ];
+                function tour() {
+                    closeMenus();
+                    var steps = STEPS.filter(function (s) { return $(s.sel).is(':visible'); }), i = 0;
+                    if (!$('#bodyDescription').is(':visible')) $('#secDescription .workflow-header').trigger('click');
+                    var $ring = $('<div class="tour-ring"></div>').appendTo('body');
+                    var $card = $('<div class="tour-card" role="dialog" aria-live="polite"></div>').appendTo('body');
+                    function end() { $ring.remove(); $card.remove(); $(document).off('keydown.tour'); $(window).off('resize.tour'); try { localStorage.setItem('mctest.q54.tour', '1'); } catch (e) {} }
+                    function show() {
+                        var s = steps[i], el = $(s.sel)[0];
+                        el.scrollIntoView({block: 'center'});
+                        setTimeout(function () {
+                            var r = el.getBoundingClientRect(), pad = 6;
+                            $ring.css({left: r.left - pad, top: r.top - pad, width: r.width + 2 * pad, height: r.height + 2 * pad});
+                            $card.html('<h6>' + esc(s.t) + '</h6><div>' + esc(s.d) + '</div><div class="tour-nav"><span class="dots">' + (i + 1) + ' / ' + steps.length + '</span>' +
+                                (i ? '<button type="button" class="btn btn-sm btn-light t-back">' + esc(S.back) + '</button>' : '<button type="button" class="btn btn-sm btn-light t-end">' + esc(S.close) + '</button>') +
+                                '<button type="button" class="btn btn-sm btn-primary t-next">' + esc(i === steps.length - 1 ? S.done : S.next) + '</button></div>');
+                            var cw = $card.outerWidth(), ch = $card.outerHeight();
+                            var top = r.bottom + 14 + ch < window.innerHeight ? r.bottom + 14 : Math.max(8, r.top - ch - 14);
+                            $card.css({left: Math.max(8, Math.min(window.innerWidth - cw - 8, r.left)), top: top});
+                            $card.find('.t-next').focus();
+                        }, 260);
+                    }
+                    $card.on('click', '.t-next', function () { if (++i >= steps.length) end(); else show(); })
+                        .on('click', '.t-back', function () { i = Math.max(0, i - 1); show(); })
+                        .on('click', '.t-end', end);
+                    $(document).on('keydown.tour', function (e) {
+                        if (e.key === 'Escape') end();
+                        if (e.key === 'ArrowRight') $card.find('.t-next').click();
+                        if (e.key === 'ArrowLeft') $card.find('.t-back').click();
+                    });
+                    $(window).on('resize.tour', show);
+                    show();
+                }
+                $('#tourBtn').on('click', tour);
+                try { if (!localStorage.getItem('mctest.q54.tour')) setTimeout(tour, 1400); } catch (e) {}
             });
         })(window.jQuery);
     </script>

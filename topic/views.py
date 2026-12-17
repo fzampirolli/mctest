@@ -1469,6 +1469,9 @@ def question_ai_job(request, pk, job):
 # do formulário (ainda não salvo) com o mesmo motor do Criar-Variações do exame; só para quem
 # pode editar a questão (os mesmos que podem salvar e gerar o PDF).
 from topic import param_check as PCHK
+from django.core.cache import cache
+from django.utils import translation
+from django.db import transaction
 
 
 @login_required
@@ -1488,13 +1491,68 @@ def question_param(request, pk):
     action = data.get('action')
     if action == 'test_saved':   # a versão salva (página "Questões com avisos")
         saved = [{'text': a.answer_text, 'feedback': a.answer_feedback} for a in question_inst.answers2.all()]
-        return JsonResponse(PCHK.test(request.user.pk, question_inst.question_text, saved, question_inst.question_type,
-                                      draws=data.get('draws') or PCHK.TEST_DRAWS, batch=bool(data.get('batch'))))
+        r = PCHK.test(request.user.pk, question_inst.question_text, saved, question_inst.question_type,
+                      draws=data.get('draws') or PCHK.TEST_DRAWS, batch=bool(data.get('batch')))
+        PCHK.status_record(request.user.pk, pk, r)
+        return JsonResponse(r)
     if action == 'sample':
         return JsonResponse(PCHK.sample(text, answers, qtype))
     if action == 'test':
-        return JsonResponse(PCHK.test(request.user.pk, text, answers, qtype, draws=data.get('draws') or PCHK.TEST_DRAWS))
+        r = PCHK.test(request.user.pk, text, answers, qtype, draws=data.get('draws') or PCHK.TEST_DRAWS)
+        if text.replace('\r', '') == (question_inst.question_text or '').replace('\r', ''):
+            PCHK.status_record(request.user.pk, pk, r)   # só vale para o texto salvo
+        return JsonResponse(r)
+    if action == 'stats':        # escolhas dos estudantes por alternativa e exames em que a questão foi corrigida
+        return JsonResponse(PCHK.answer_stats(question_inst))
     return JsonResponse({'ok': False, 'error': 'unknown action'}, status=400)
+
+
+@login_required
+@require_http_methods(['POST'])
+def question_save_as_new(request, pk):
+    """"Salvar como nova questão" (página 5.4): cria uma questão NOVA com o que está no
+    formulário (enunciado, campos e alternativas, mesmo sem salvar), no mesmo tópico.
+    A questão original não muda. Contadores e TRI começam zerados (questão nunca aplicada)."""
+    original = get_object_or_404(Question, pk=pk)
+    if not _ai_can_edit(request, original):
+        return JsonResponse({'ok': False, 'error': _('You cannot create questions in this topic.')}, status=403)
+    form = UpdateQuestionForm(request.POST)
+    if not form.is_valid():
+        errs = '; '.join('%s: %s' % (form.fields[f].label if f in form.fields else f, ' '.join(e))
+                         for f, e in form.errors.items())
+        return JsonResponse({'ok': False, 'error': errs})
+    cd = form.cleaned_data
+    short = (cd['question_short_description'] or '').strip()
+    if short == (original.question_short_description or '').strip():
+        short = (short[:47] + '-cp') if len(short) > 47 else short + '-cp'
+    prefix = 'answers2'
+    try:
+        total = min(int(request.POST.get(prefix + '-TOTAL_FORMS', 0)), 30)
+    except ValueError:
+        total = 0
+    answers = []
+    for i in range(total):
+        txt = (request.POST.get('%s-%d-answer_text' % (prefix, i)) or '').strip()
+        if not txt or request.POST.get('%s-%d-DELETE' % (prefix, i)):
+            continue
+        answers.append((txt, (request.POST.get('%s-%d-answer_feedback' % (prefix, i)) or '').strip()))
+    with transaction.atomic():
+        new = Question.objects.create(
+            topic=original.topic,                  # mesmo tópico da questão original
+            question_short_description=short[:50],
+            question_group=cd.get('question_group') or '',
+            question_text=cd['question_text'],
+            question_type=cd['question_type'],
+            question_difficulty=cd['question_difficulty'],
+            question_bloom_taxonomy=cd['question_bloom_taxonomy'],
+            question_parametric=cd['question_parametric'],
+            question_who_created=request.user,
+            question_last_update=datetime.date.today(),
+        )
+        for txt, fb in answers:
+            Answer.objects.create(question=new, answer_text=txt, answer_feedback=fb)
+    return JsonResponse({'ok': True, 'id': new.pk,
+                         'url': '/topic/question/%d/update/?version=5.4' % new.pk, 'answers': len(answers)})
 
 
 @login_required
@@ -1505,6 +1563,12 @@ def question_warnings(request):
     perms = request.user.get_group_permissions()
     if not perms or 'topic.change_question' not in perms:
         return HttpResponse(_('You do not have permission to edit questions.'), status=403)
+    as_json = request.GET.get('format') == 'json'
+    cache_key = 'q54fix:%d:%s' % (request.user.pk, translation.get_language())
+    if as_json and request.GET.get('fresh') != '1':
+        hit = cache.get(cache_key)   # a lista do topo da página 5.4 é pedida a cada abertura
+        if hit is not None:
+            return JsonResponse(hit)
     qs = (Question.objects.filter(question_who_created=request.user)
           .select_related('topic').annotate(num_answers=Count('answers2')).order_by('topic__topic_text', 'id'))
     rows, total, n_param = [], 0, 0
@@ -1514,11 +1578,32 @@ def question_warnings(request):
             n_param += 1
         w = PCHK.static_warnings(q.question_text, q.question_parametric, q.question_type, q.num_answers)
         rows.append({'q': q, 'warnings': w, 'errors': sum(1 for lv, _m in w if lv == 'error'),
+                     'vpl': PCHK.is_vpl(q.question_text, q.question_type),
                      'parametric': '[[def:' in (q.question_text or '')})
+    failed = PCHK.status_get(request.user.pk)   # falhas guardadas dos últimos testes de código
+    for r in rows:
+        f = failed.get(str(r['q'].id))
+        r['failed'] = f
+        if f:
+            r['errors'] += 1
+    if as_json:    # lista "Questões para corrigir" do topo da página 5.4
+        out = []
+        for r in rows:
+            if not (r['warnings'] or r['failed']):
+                continue
+            msgs = ([{'level': 'error', 'msg': r['failed']['msg'], 'when': r['failed'].get('when', '')}] if r['failed'] else []) + \
+                   [{'level': lv, 'msg': str(m)} for lv, m in r['warnings']]
+            out.append({'id': r['q'].id, 'short': r['q'].question_short_description or '', 'topic': str(r['q'].topic),
+                        'type': r['q'].question_type, 'vpl': r['vpl'], 'errors': r['errors'], 'msgs': msgs})
+        out.sort(key=lambda x: (-min(x['errors'], 1), x['id']))   # erros primeiro
+        data = {'ok': True, 'total': total, 'items': out}
+        cache.set(cache_key, data, 60)
+        return JsonResponse(data)
     only = request.GET.get('all') != '1'
-    shown = [r for r in rows if r['warnings']] if only else rows
+    shown = [r for r in rows if r['warnings'] or r['failed']] if only else rows
     return render(request, 'question/question_warnings.html', {
         'rows': shown, 'total': total, 'n_param': n_param, 'n_warn': sum(1 for r in rows if r['warnings']),
+        'n_failed': sum(1 for r in rows if r['failed']),
         'only_warnings': only,
         'param_ids': [r['q'].id for r in rows if r['parametric']],
     })

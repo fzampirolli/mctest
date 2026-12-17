@@ -39,6 +39,7 @@ BIG_BUDGET = 90          # s no total (mais de 100 sorteios)
 BATCH_BUDGET = 10        # s por questão no "Testar todas"
 MAX_CASES_SHOWN = 10
 
+_SAMPLES = threading.BoundedSemaphore(6)   # prévias (🎲 e 3×) rodando ao mesmo tempo no servidor
 _BUSY = {}               # user id -> True enquanto um teste roda
 _BUSY_LOCK = threading.Lock()
 _BATCH = threading.BoundedSemaphore(3)   # "Testar todas": até 3 questões ao mesmo tempo no processo
@@ -52,6 +53,12 @@ class _Ans:
 
 def _answers(raw):
     return [_Ans(a.get('text'), a.get('feedback')) for a in (raw or []) if str(a.get('text') or '').strip()]
+
+
+def is_vpl(text, qtype):
+    """VPL = questão QT com casos de teste em \\begin{comment} (o que o Criar-Variações e a
+    exportação ao Moodle leem). Nem toda QT é VPL."""
+    return qtype == 'QT' and '\\begin{comment}' in (text or '')
 
 
 def is_parametric(text):
@@ -69,10 +76,65 @@ def render_once(text, answers, timeout=RUN_TIMEOUT):
     ms = int(1000 * (time.time() - t0))
     if isinstance(q, str) and q.startswith('ERROR'):
         msg = q.split('\\begin{verbatim}')[0].replace('$<$', '<').replace('$>$', '>').strip()
-        return {'error': msg[:600], 'ms': ms}
+        return {'error': msg[:600], 'ms': ms, 'line': error_line(text, ns.get('__exc__'), msg)}
     return {'statement': q, 'answers': [str(a).rstrip('\n') for a in (ans or [])],
             'feedback': [str(f).rstrip('\n') for f in (fb or [])], 'ms': ms,
             'error': None, 'ns': ns.get('__ns__') or {}}
+
+
+def _def_first_line(text):
+    """Linha (1 = primeira) do texto onde está o [[def:; o exec começa nela."""
+    m = re.search(r'\[\[def:', text or '', re.IGNORECASE)
+    return (text[:m.start()].count('\n') + 1) if m else None
+
+
+def error_line(text, exc, msg=''):
+    """Linha do editor onde o código falhou, se der para saber."""
+    try:
+        if msg.startswith('ERROR in [[code:'):
+            # o motor tira os espaços da expressão: procura o [[code:...]] equivalente
+            expr = msg.rsplit(' ', 1)[-1]
+            for i, line in enumerate((text or '').split('\n')):
+                for m in re.finditer(r'\[\[code:(.*?)\]\]', line):
+                    if m.group(1).replace(' ', '') == expr:
+                        return i + 1
+            return None
+        base = _def_first_line(text)
+        if base is None or exc is None:
+            return None
+        n = None
+        if isinstance(exc, SyntaxError) and exc.filename == '<string>':
+            n = exc.lineno
+        else:
+            tb = exc.__traceback__
+            while tb is not None:
+                if tb.tb_frame.f_code.co_filename == '<string>':
+                    n = tb.tb_lineno
+                tb = tb.tb_next
+        return base + n - 1 if n else None
+    except Exception:
+        return None
+
+
+def safe_vars(ns, limit=120):
+    """Variáveis criadas pelo [[def:]] (valor resumido), para o editor mostrar ao passar o mouse."""
+    import types
+    import topic.UtilsMCTest4 as _U
+    base = vars(_U)
+    out = {}
+    for k, v in (ns or {}).items():
+        if k.startswith('_') or (k in base and base[k] is v):
+            continue
+        if isinstance(v, (types.ModuleType, types.FunctionType, types.BuiltinFunctionType, type)):
+            continue
+        try:
+            r = v if isinstance(v, str) else repr(v)
+        except Exception:
+            continue
+        out[k] = r if len(r) <= 400 else r[:400] + ' …'
+        if len(out) >= limit:
+            break
+    return out
 
 
 def vpl_cases(statement):
@@ -110,6 +172,42 @@ _IMG_RE = re.compile(r'\\includegraphics\s*(?:\[[^\]]*\])?\s*\{([^{}]+)\}')
 _IMG_EXT = ('', '.png', '.jpg', '.jpeg', '.gif')
 _IMG_MIME = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif'}
 MAX_IMAGES, MAX_IMAGE_BYTES = 8, 3 * 1024 * 1024
+
+
+def _figure_path(name):
+    base = os.path.realpath(os.path.join(os.getcwd(), 'tmp'))
+    clean = name.strip()
+    rel = clean[2:] if clean.startswith('./') else clean
+    rel = rel[4:] if rel.startswith('tmp/') else rel
+    for ext in _IMG_EXT:
+        path = os.path.realpath(os.path.join(base, rel + ext))
+        if _IMG_MIME.get(os.path.splitext(path)[1].lower()) and path.startswith(base + os.sep) and os.path.isfile(path):
+            return path
+    return None
+
+
+def _collect_generated_figures(text, statement, made):
+    """Figuras cujo nome veio do código ([[code:]]), não escrito fixo no texto."""
+    for name in _IMG_RE.findall(statement or ''):
+        if name.strip() in (text or ''):
+            continue   # nome fixo no enunciado: pode ser o mesmo arquivo de um exame; nunca apagar
+        path = _figure_path(name)
+        if path:
+            made[path] = 1
+
+
+def _cleanup_generated_figures(made, since, n_ok):
+    """Apaga as figuras que o teste criou, SÓ se cada sorteio gerou um arquivo com nome próprio
+    (nomes todos diferentes e pelo menos 5): aí nenhum exame usa esses arquivos. Evita encher ./tmp
+    com centenas de PNGs num teste de 1000 sorteios."""
+    if n_ok < 5 or len(made) < n_ok:
+        return
+    for path in made:
+        try:
+            if os.path.getmtime(path) >= since - 1:
+                os.remove(path)
+        except OSError:
+            pass
 
 
 def figures(statement):
@@ -156,14 +254,87 @@ def blank_figures(images):
     return blank
 
 
+# ---------------------------------------------------------------------------
+# Isolamento: a prévia e o teste rodam o código do professor num PROCESSO FILHO
+# (fork), morto se passar do tempo. Motivos (análise de efeitos colaterais):
+#  - o motor roda o [[def:]] numa thread que não pode ser morta: um loop infinito
+#    deixaria uma thread girando no servidor para sempre a cada prévia/teste;
+#  - o matplotlib (pyplot) guarda a "figura atual" em estado global do processo:
+#    uma prévia rodando junto com o Criar-Variações poderia misturar gráficos;
+#  - CPU: no filho, testes longos não disputam o GIL com as requisições do site.
+# O Criar-Variações, o Criar-PDF e a exportação continuam chamando o motor como antes.
+import multiprocessing as _mp
+import sys as _sys
+
+_FORK = _mp.get_context('fork')
+ISOLATION_MARGIN = 8     # s além do limite do motor
+
+
+def _child_main(conn, fn, args):
+    try:
+        # stdout/stderr novos: um lock de escrita herdado de outra thread no fork travaria o print
+        _sys.stdout = open(os.devnull, 'w')
+        _sys.stderr = open(os.devnull, 'w')
+        res = fn(*args)
+    except BaseException as e:  # noqa: B902 - qualquer falha vira mensagem
+        res = {'__error__': '%s: %s' % (type(e).__name__, e)}
+    try:
+        conn.send(res)
+    except Exception as e:
+        try:
+            conn.send({'__error__': 'result: %s' % e})
+        except Exception:
+            pass
+    finally:
+        os._exit(0)   # sem atexit/finalizadores: não fecha a conexão do banco do processo pai
+
+
+def run_isolated(fn, args, timeout):
+    """Roda fn(*args) num processo filho; devolve o resultado ou None se passou de timeout s."""
+    recv, send = _FORK.Pipe(duplex=False)
+    p = _FORK.Process(target=_child_main, args=(send, fn, args), daemon=True)
+    p.start()
+    send.close()
+    try:
+        if recv.poll(timeout):
+            return recv.recv()
+        return None
+    except (EOFError, OSError):
+        return {'__error__': _('The code stopped the test process (it crashed).')}
+    finally:
+        if p.is_alive():
+            p.kill()
+        p.join(2)
+        recv.close()
+
+
+def _timeout_msg(secs):
+    return _('The code took more than %(s)d s and was stopped (possible infinite loop: check the while/for).') % {'s': secs}
+
+
 def sample(text, raw_answers, qtype):
     if not is_parametric(text):
         return {'ok': True, 'parametric': False}
+    if not _SAMPLES.acquire(timeout=20):
+        return {'ok': True, 'parametric': True, 'error': _('The server is busy with other previews. Try again in a few seconds.')}
+    try:
+        t = RUN_TIMEOUT + ISOLATION_MARGIN
+        r = run_isolated(_sample_impl, (text, raw_answers, qtype), t)
+    finally:
+        _SAMPLES.release()
+    if r is None:
+        return {'ok': True, 'parametric': True, 'error': _timeout_msg(t), 'ms': t * 1000}
+    if '__error__' in r:
+        return {'ok': True, 'parametric': True, 'error': r['__error__']}
+    return r
+
+
+def _sample_impl(text, raw_answers, qtype):
     r = render_once(text, _answers(raw_answers) if qtype != 'QT' else [])
     if r.get('error'):
-        return {'ok': True, 'parametric': True, 'error': r['error'], 'ms': r['ms']}
+        return {'ok': True, 'parametric': True, 'error': r['error'], 'ms': r['ms'], 'error_line': r.get('line')}
     out = {'ok': True, 'parametric': True, 'statement': r['statement'], 'answers': r['answers'],
-           'feedback': r['feedback'], 'ms': r['ms'], 'images': figures(r['statement'])}
+           'feedback': r['feedback'], 'ms': r['ms'], 'images': figures(r['statement']), 'vars': safe_vars(r.get('ns'))}
     blank = blank_figures(out['images'])
     if blank:
         out['figure_warning'] = _('The figure %(name)s generated by the code is blank: the [[def:]] probably saved an empty figure '
@@ -186,7 +357,7 @@ def _item(level, msg):
 def test(user_id, text, raw_answers, qtype, draws=TEST_DRAWS, batch=False):
     if batch:
         with _BATCH:
-            return _test(text, raw_answers, qtype, max(1, min(int(draws or 5), TEST_DRAWS)), BATCH_BUDGET)
+            return _isolated_test(text, raw_answers, qtype, max(1, min(int(draws or 5), TEST_DRAWS)), BATCH_BUDGET)
     with _BUSY_LOCK:
         if _BUSY.get(user_id):
             return {'ok': False, 'error': _('A test is already running. Please wait.')}
@@ -197,10 +368,22 @@ def test(user_id, text, raw_answers, qtype, draws=TEST_DRAWS, batch=False):
         except (TypeError, ValueError):
             draws = TEST_DRAWS
         budget = BATCH_BUDGET if batch else (TEST_BUDGET if draws <= 100 else BIG_BUDGET)
-        return _test(text, raw_answers, qtype, draws, budget)
+        return _isolated_test(text, raw_answers, qtype, draws, budget)
     finally:
         with _BUSY_LOCK:
             _BUSY.pop(user_id, None)
+
+
+def _isolated_test(text, raw_answers, qtype, draws, budget):
+    t = budget + RUN_TIMEOUT + ISOLATION_MARGIN
+    r = run_isolated(_test, (text, raw_answers, qtype, draws, budget), t)
+    if r is None:
+        return {'ok': True, 'draws': 0, 'requested': draws, 'errors': 1, 'ms_avg': 0, 'ms_max': 0,
+                'items': [_item('error', _timeout_msg(t))]}
+    if '__error__' in r:
+        return {'ok': True, 'draws': 0, 'requested': draws, 'errors': 1, 'ms_avg': 0, 'ms_max': 0,
+                'items': [_item('error', r['__error__'])]}
+    return r
 
 
 def _test(text, raw_answers, qtype, draws=TEST_DRAWS, budget=TEST_BUDGET):
@@ -209,6 +392,7 @@ def _test(text, raw_answers, qtype, draws=TEST_DRAWS, budget=TEST_BUDGET):
     answers = _answers(raw_answers) if qtype != 'QT' else []
     uses_correct = any('correctAnswer' in a.answer_text for a in answers)
     items, runs, errors = [], [], []
+    made = {}   # figuras geradas pelo código neste teste: caminho -> 1
     t_start = time.time()
     for i in range(draws):
         if time.time() - t_start > budget:
@@ -216,20 +400,27 @@ def _test(text, raw_answers, qtype, draws=TEST_DRAWS, budget=TEST_BUDGET):
         r = render_once(text, answers)
         runs.append(r)
         if r.get('error'):
-            errors.append((i + 1, r['error']))
-            if len(errors) >= 3:
+            errors.append((i + 1, r['error'], r.get('line')))
+            if len(errors) >= 3 or 'Tempo limite' in r['error']:
                 break
+        else:
+            _collect_generated_figures(text, r['statement'], made)
+    _cleanup_generated_figures(made, t_start, len([r for r in runs if not r.get('error')]))
     n = len(runs)
     ok_runs = [r for r in runs if not r.get('error')]
-    stopped_early = n < draws and len(errors) < 3
+    timed_out = any('Tempo limite' in e[1] for e in errors)
+    stopped_early = n < draws and len(errors) < 3 and not timed_out
     ms = [r['ms'] for r in runs]
     stats = {'draws': n, 'requested': draws, 'errors': len(errors), 'ms_avg': int(sum(ms) / n) if n else 0, 'ms_max': max(ms) if ms else 0}
 
     # erros
     if errors:
         first = errors[0]
-        items.append(_item('error', _('The code failed in %(n)d of %(t)d draws. First error (draw %(i)d): %(e)s')
-                           % {'n': len(errors), 't': n, 'i': first[0], 'e': first[1]}))
+        it = _item('error', _('The code failed in %(n)d of %(t)d draws. First error (draw %(i)d): %(e)s')
+                   % {'n': len(errors), 't': n, 'i': first[0], 'e': first[1]})
+        if first[2]:
+            it['line'] = first[2]
+        items.append(it)
         if 'Tempo limite' in first[1] or 'Timeout' in first[1]:
             items.append(_item('info', _('A loop that only stops on a lucky draw (while ...) can take forever: limit the attempts.')))
     else:
@@ -407,8 +598,119 @@ def static_warnings(text, parametric_flag, qtype, n_answers):
     if m:
         for f, vs in missing_globals(m.group(1)):
             w.append(('warn', _('Function %(f)s() uses %(v)s from outside without "global".') % {'f': f, 'v': ', '.join(vs)}))
+        w.extend(extra_warnings(m.group(1), qtype))
         if qtype == 'QT' and 'moodle_cases' in m.group(1) and 'begin{comment}' not in text:
             w.append(('warn', _('VPL: moodle_cases is built, but there is no \\begin{comment}[[code:moodle_cases]]\\end{comment}.')))
     if qtype == 'QM' and n_answers < 2:
         w.append(('error', _('Multiple choice with fewer than 2 answers.')))
+    return w
+
+
+# ---------------------------------------------------------------------------
+# Situação dos testes de código ("Questões para corrigir"): o último resultado de
+# cada questão testada fica num JSON por professor em ./tmp/param_status/ (sem
+# migração; sobrevive a reinícios). Só a versão SALVA da questão é registrada.
+_STATUS_LOCK = threading.Lock()
+
+
+def _status_path(user_id):
+    d = os.path.join(os.getcwd(), 'tmp', 'param_status')
+    os.makedirs(d, exist_ok=True)
+    return os.path.join(d, '%d.json' % int(user_id))
+
+
+def status_get(user_id):
+    try:
+        with open(_status_path(user_id), encoding='utf-8') as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def status_record(user_id, qid, result):
+    """Guarda a primeira mensagem de erro do teste (ou apaga, se passou)."""
+    if not isinstance(result, dict) or result.get('ok') is False or result.get('busy'):
+        return
+    err = next((it for it in result.get('items', []) if it.get('level') == 'error'), None)
+    with _STATUS_LOCK:
+        data = status_get(user_id)
+        if err:
+            data[str(qid)] = {'msg': err['msg'][:500], 'when': time.strftime('%d/%m %H:%M')}
+        else:
+            data.pop(str(qid), None)
+        tmp = _status_path(user_id) + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False)
+        os.replace(tmp, _status_path(user_id))
+
+
+# ---------------------------------------------------------------------------
+# Desempenho real (QM): quantos estudantes marcaram cada alternativa.
+# StudentExamQuestion.answersOrder = ordem embaralhada (posição na folha -> índice
+# original; o índice 0 é a correta) e studentAnswer = letra marcada (mesmas letras
+# da correção em exam/CVMCTest.py, sem o N).
+_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'O', 'P']
+
+
+def answer_stats(question):
+    from exam.models import StudentExamQuestion
+    rows = (StudentExamQuestion.objects.filter(question=question)
+            .values_list('studentAnswer', 'answersOrder', 'studentExam__exam_id',
+                         'studentExam__exam__exam_name', 'studentExam__exam__exam_term'))
+    n_alt = question.answers2.count()
+    counts = [0] * max(n_alt, 0)
+    blank = other = total = 0
+    exams = {}
+    for ans, order, ex_id, ex_name, ex_term in rows:
+        total += 1
+        e = exams.setdefault(ex_id, {'id': ex_id, 'name': ex_name or '', 'term': ex_term or '', 'n': 0, 'right': 0})
+        e['n'] += 1
+        order = (order or '').strip()
+        ans = (ans or '').strip().upper()
+        # Moodle grava só certo/errado ('01'/'10'): não diz qual alternativa
+        if len(order) < 3 or not order.isdigit():
+            other += 1
+            if ans == 'A' and order == '01':
+                e['right'] += 1
+            continue
+        if ans not in _LETTERS or _LETTERS.index(ans) >= len(order):
+            blank += 1
+            continue
+        orig = int(order[_LETTERS.index(ans)])
+        if orig == 0:
+            e['right'] += 1
+        if orig < len(counts):
+            counts[orig] += 1
+        else:
+            other += 1
+    return {'ok': True, 'total': total, 'counts': counts, 'blank': blank, 'other': other,
+            'exams': sorted(exams.values(), key=lambda x: -x['id'])[:30], 'n_exams': len(exams)}
+
+
+# ---------------------------------------------------------------------------
+# Verificações extras (os erros encontrados na varredura de 17/dez/2026)
+_SYMPY_FUNCS = r'(?<![.\w])(symbols|Symbol|sympify|simplify|integrate|expand|factor|Rational|lambdify|nsimplify)\s*\('
+
+
+def extra_warnings(code, qtype):
+    """Avisos sobre o código do [[def:]]: figura com nome fixo, plt.gcf() antes de um plot() do
+    sympy, sympy sem import e LaTeX na descrição dos casos VPL."""
+    w = []
+    code = code or ''
+    m = re.search(r'''(savefig|\.save)\(\s*(['"])([^'"{}%]+)\2\s*[,)]''', code)
+    if m:
+        w.append(('warn', _('The figure is always saved with the same name (%(n)s): in Create-Variations, a student may get '
+                            'the graph of another draw. Use one name per draw, e.g. nome_fig = "fig_%%d" %% random.randrange(10**9).')
+                  % {'n': m.group(3)}))
+    if re.search(r'plt\.gcf\(\)', code) and re.search(r'(^|\n)\s*(\w+\s*=\s*)?plot\(', code):
+        w.append(('warn', _('plt.gcf() before a sympy plot(): plot() draws on its own figure and the saved image comes out blank. '
+                            'Use g = plot(..., show=False) and g.save(file).')))
+    if re.search(_SYMPY_FUNCS, code) and 'sympy' not in code and not re.search(r'def\s+(symbols|Symbol|simplify|integrate|expand|factor)\b', code):
+        w.append(('error', _('The code uses sympy functions (symbols, Symbol, simplify...) without importing sympy: add "from sympy import *".')))
+    if qtype == 'QT':
+        d = re.search(r"cases\[['\"]description['\"]\]\s*=([^\n]*)", code)
+        if d and 'latex_to_text' not in d.group(1) and '\\\\' in code:
+            w.append(('warn', _('VPL: the description of the test cases may carry LaTeX (\\item, \\begin...), which breaks the JSON '
+                                'in Create-Variations. Use latex_to_text(text) in cases["description"].')))
     return w

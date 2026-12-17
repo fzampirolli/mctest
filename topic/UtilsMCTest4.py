@@ -317,6 +317,8 @@ class UtilsMC(object):
                 return [f"ERROR in [[def: ... ]]: {e}", "", ""]
 
             if 'exc' in exec_error:
+                if namespace_out is not None:   # página 5.4: linha do erro
+                    namespace_out['__exc__'] = exec_error['exc']
                 e = str(exec_error['exc']).replace('<', '$<$').replace('>', '$>$')
                 e += '\n\n\n\\begin{verbatim}' + '\n'.join(myDef) + '\n\\end{verbatim}'
                 return [f"ERROR in [[def: ... ]]: {e}", "", ""]

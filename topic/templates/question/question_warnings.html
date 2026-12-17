@@ -6,6 +6,7 @@
         .qw-wrap { max-width: 1200px; margin: 30px auto; }
         .qw-cards { display: flex; gap: 12px; flex-wrap: wrap; margin: 14px 0 18px; }
         .qw-card { flex: 1 1 180px; background: #f8f9fc; border: 1px solid #e3e6f0; border-radius: 8px; padding: 10px 14px; }
+.qw-vpl { display: inline-block; background: #0b7285; color: #fff; border-radius: 10px; padding: 0 7px; font-size: 11px; font-weight: 700; line-height: 17px; }
         .qw-card .n { font-size: 24px; font-weight: 700; color: #4e5bd6; line-height: 1.1; }
         .qw-card .l { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #6c757d; }
         .qw-card.warn .n { color: #b7791f; }
@@ -43,7 +44,7 @@
                     <div class="qw-card"><div class="n">{{ total }}</div><div class="l">{% trans "questions you created" %}</div></div>
                     <div class="qw-card"><div class="n">{{ n_param }}</div><div class="l">{% trans "parametric" %}</div></div>
                     <div class="qw-card warn"><div class="n">{{ n_warn }}</div><div class="l">{% trans "with warnings" %}</div></div>
-                    <div class="qw-card"><div class="n" id="qwBroken">–</div><div class="l">{% trans "code failed in the test" %}</div></div>
+                    <div class="qw-card"><div class="n" id="qwBroken">{{ n_failed }}</div><div class="l">{% trans "code failed in the test" %}</div></div>
                 </div>
 
                 <div class="qw-toolbar">
@@ -86,7 +87,7 @@
                                     <a href="{% url 'topic:question-update' r.q.id %}?version=5.4">{{ r.q.question_short_description|default:"—" }}</a>
                                     <div class="text-muted small">{{ r.q.topic }}</div>
                                 </td>
-                                <td><span class="qw-type">{{ r.q.question_type }}</span>{% if r.parametric %} <span title="{% trans "parametric" %}">🎲</span>{% endif %}</td>
+                                <td><span class="qw-type">{{ r.q.question_type }}</span>{% if r.vpl %} <span class="qw-vpl" title="{% trans "VPL: text question with test cases (comment block), graded automatically in Moodle" %}">VPL</span>{% endif %}{% if r.parametric %} <span title="{% trans "parametric" %}">🎲</span>{% endif %}</td>
                                 <td>
                                     {% if r.warnings %}
                                         <ul class="qw-w">
@@ -103,7 +104,7 @@
                                         <button type="button" class="btn btn-sm btn-outline-success qw-run"
                                                 title="{% trans "Run the saved [[def:]] code 20 times and check it" %}">
                                             <i class="fa fa-play"></i> {% trans "Test" %}</button>
-                                        <ul class="qw-w qw-result mt-1"></ul>
+                                        <ul class="qw-w qw-result mt-1">{% if r.failed %}<li class="error"><span>❌</span><span>{{ r.failed.msg }} <small class="text-muted">({% trans "last test" %}: {{ r.failed.when }})</small></span></li>{% endif %}</ul>
                                     {% else %}
                                         <span class="text-muted small">{% trans "not parametric" %}</span>
                                     {% endif %}
