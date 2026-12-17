@@ -1629,7 +1629,8 @@ def question_warnings(request):
 
     def _reply(d):
         if fmt == 'count':
-            return JsonResponse({'ok': True, 'errors': sum(1 for x in d['items'] if x['errors'] > 0)})
+            return JsonResponse({'ok': True, 'errors': sum(1 for x in d['items'] if x['errors'] > 0),
+                                 'items': len(d['items'])})   # items: com erro ou só aviso
         return JsonResponse(d)
     if as_json and request.GET.get('fresh') != '1':
         hit = cache.get(cache_key)   # a lista do topo da página 5.4 é pedida a cada abertura

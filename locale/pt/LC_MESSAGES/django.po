@@ -6541,3 +6541,7 @@ msgstr "A primeira proposta falhou no teste: a IA está tentando de novo"
 #: topic
 msgid "{n} unchanged lines"
 msgstr "{n} linhas iguais"
+
+#: main
+msgid "Your questions with warnings: open the list to review them"
+msgstr "Suas questões com avisos: abra a lista para revisá-las"
