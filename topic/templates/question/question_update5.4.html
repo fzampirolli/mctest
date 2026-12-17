@@ -844,6 +844,15 @@
             color: #1e7e34;
         }
 
+        .pv-fig {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            margin: 8px auto;
+            border-radius: 4px;
+            background: #fff;
+        }
+
         .pv-img {
             display: inline-block;
             font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -3181,7 +3190,15 @@ x0 = random.choice([3, 4, 5, 6, 7])
                             .replace(/\\textsf\{([^{}]*)\}/g, '<span style="font-family:sans-serif">$1</span>')
                             .replace(/\\(?:url|href)\{([^{}]*)\}(\{([^{}]*)\})?/g, function (m, u, x, label) { return '<u>' + (label || u) + '</u>'; });
                     }
-                    h = h.replace(/\\includegraphics(\[[^\]]*\])?\{([^{}]*)\}/g, '<span class="pv-img"><i class="fa fa-picture-o"></i> ' + esc(P.image) + ': $2</span>')
+                    h = h.replace(/\\includegraphics(\[[^\]]*\])?\{([^{}]*)\}/g, function (m, opt, name) {
+                            // 🎲 mode: the figure the [[def:]] just saved (fig.savefig('./tmp/name.png'))
+                            var src = pvImages && pvImages[name.trim()];
+                            if (src) {
+                                var sc = /scale\s*=\s*([\d.]+)/.exec(opt || ''), w = sc ? Math.min(100, Math.max(25, parseFloat(sc[1]) * 100)) : 100;
+                                return '<img class="pv-fig" alt="' + esc(name) + '" title="' + esc(name) + '" style="width:' + w + '%" src="' + src + '">';
+                            }
+                            return '<span class="pv-img"><i class="fa fa-picture-o"></i> ' + esc(P.image) + ': ' + name + '</span>';
+                        })
                         .replace(/\\begin\{itemize\}(\[[^\]]*\])?/g, '<ul>').replace(/\\end\{itemize\}/g, '</ul>')
                         .replace(/\\(?:itemsep|parskip|parsep|topsep|partopsep)\s*=?\s*-?[\d.]+\s*(?:pt|em|ex|mm|cm)?/g, '')
                         .replace(/\\begin\{enumerate\}(\[[^\]]*\])?/g, function (m, opt) {
@@ -3316,12 +3333,17 @@ x0 = random.choice([3, 4, 5, 6, 7])
                         }).join('') + '</tbody></table></div>';
                 }
 
+                var pvImages = null;  // {name: data-URL} of the figures of the current 🎲 draw
+
                 function renderSample() {
                     if (!sample) return '<p class="text-muted"><i class="fa fa-circle-o-notch fa-spin"></i> <span id="pvDrawing">' + esc(P.drawing) + '</span></p>';
                     if (sample.error) return '<div class="pv-error"><b>' + esc(P.codeError) + '</b>\n' + esc(sample.error) + '</div>';
                     // the VPL cases are shown as a table below, so drop the hidden comment block here
+                    pvImages = sample.images || null;
                     var html = convert((sample.statement || '').replace(/\\begin\{comment\}[\s\S]*?\\end\{comment\}/g, ''));
                     if ($('#id_question_type').val() !== 'QT') html += answersHtml(sample.answers || []);
+                    pvImages = null;
+                    if (sample.figure_warning) html += '<div class="pv-error mt-2">🖼️ ' + esc(sample.figure_warning) + '</div>';
                     if (sample.vpl_error) html += '<div class="pv-error mt-2">' + esc(sample.vpl_error) + '</div>';
                     if (sample.vpl) html += casesHtml(sample.vpl);
                     html += '<div class="pv-note">🎲 ' + esc(P.drawnNote) + (sample.ms != null ? ' (' + sample.ms + ' ms)' : '') + '</div>';
