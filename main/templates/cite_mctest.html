@@ -25,9 +25,9 @@
     .cite-box .cite-btn.ok { background: #059669 !important; border-color: #059669 !important; color: #fff !important; }
 
     /* botão "Citar" em cada publicação */
-    .pub-cite { border: 1px solid #d5d8ea; background: #fff; color: #4338ca; border-radius: 999px; padding: 1px 9px; font-size: 11.5px;
-                font-weight: 700; cursor: pointer; margin-left: 6px; vertical-align: middle; }
-    .pub-cite:hover { background: #eef0ff; }
+    .pub-cite { border: 0; background: none; padding: 0 .4rem 0 0; margin: 0; color: #b4b2dc; font-family: Georgia, serif; font-size: 1.25em;
+                line-height: 1; vertical-align: -.12em; cursor: pointer; transition: color .15s, transform .15s; }
+    .pub-cite:hover, .pub-cite:focus-visible { color: #4f46e5; transform: scale(1.15); outline: none; }
     .pub-cites { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; color: #92400e; background: #fef3c7;
                  border-radius: 999px; padding: 1px 8px; vertical-align: middle; }
 
@@ -91,14 +91,14 @@
     var EN = (document.documentElement.lang || 'pt').slice(0, 2) === 'en';
     var T = EN ? {
         copyRef: 'Copy APA', copyApa: 'Copy APA', copyOther: 'Copy ABNT', other: 'ABNT', bookTag: 'Book · 2023', caeTag: 'Latest article · 2026', bookLink: 'Book', copy: 'Copy', copied: 'Copied!', loading: 'Fetching the reference from doi.org…',
-        fail: 'Could not reach doi.org now; basic data below.', src: 'Source: doi.org (publisher metadata)', cite: '❝ Cite',
-        cites: 'cited',
-        note: 'Software DOI on Zenodo: 10.5281/zenodo.25255867 · each publication above has a ❝ Cite button.'
+        fail: 'Could not reach doi.org now; basic data below.', src: 'Source: doi.org (publisher metadata)', cite: 'Cite', srcLocal: 'Source: data on this page', link: 'Link',
+        cites: 'citations', cite1: 'citation',
+        note: 'Software DOI on Zenodo: 10.5281/zenodo.25255867 · in Publications, click the ❝ before a title to cite it.'
     } : {
         copyRef: 'Copiar ABNT', copyApa: 'Copiar APA', copyOther: 'Copiar APA', other: 'APA', bookTag: 'Livro · 2023', caeTag: 'Artigo mais recente · 2026', bookLink: 'Livro', copy: 'Copiar', copied: 'Copiado!', loading: 'Buscando a referência no doi.org…',
-        fail: 'Não foi possível consultar o doi.org agora; dados básicos abaixo.', src: 'Fonte: doi.org (metadados da editora)', cite: '❝ Citar',
-        cites: 'citações',
-        note: 'DOI do software no Zenodo: 10.5281/zenodo.25255867 · cada publicação acima tem um botão ❝ Citar.'
+        fail: 'Não foi possível consultar o doi.org agora; dados básicos abaixo.', src: 'Fonte: doi.org (metadados da editora)', cite: 'Citar', srcLocal: 'Fonte: dados desta página', link: 'Link',
+        cites: 'citações', cite1: 'citação',
+        note: 'DOI do software no Zenodo: 10.5281/zenodo.25255867 · em Publicações, clique no ❝ antes do título para citar.'
     };
     var REF = {
         book: {
@@ -149,12 +149,31 @@
         apa: 'text/x-bibliography; style=apa; locale=en-US',
         abnt: 'text/x-bibliography; style=associacao-brasileira-de-normas-tecnicas; locale=pt-BR'
     };
-    function doiOf(a) { var m = (a.getAttribute('href') || '').match(/doi\.org\/(10\.[^?#\s]+)/i); return m ? decodeURIComponent(m[1]) : null; }
+    function doiOf(a) {
+        if (a.getAttribute('data-doi')) return a.getAttribute('data-doi');
+        var m = (a.getAttribute('href') || '').match(/doi\.org\/(10\.[^?#\s]+)/i); return m ? decodeURIComponent(m[1]) : null;
+    }
+    // sem DOI: referência montada com os dados da própria página ("Autores — Veículo, Ano")
+    function localRef(a, title, meta) {
+        if (/\/book\b/.test(a.getAttribute('href') || '')) return REF.book;
+        var parts = meta.split(' — '), authors = parts[0].replace(/[.,\s]+$/, ''), rest = parts.slice(1).join(' — ');
+        var ym = rest.match(/(\d{4})\D*$/), year = ym ? ym[1] : '';
+        var venue = rest.replace(/,?\s*\d{4}\D*$/, '').trim(), url = a.href;
+        var abntA = authors.split(';').map(function (x) { return x.trim().replace(/^([^,]+),/, function (m, n) { return n.toUpperCase() + ','; }); }).join('; ');
+        var key = (authors.split(/[,\s]/)[0] || 'ref').replace(/[^A-Za-z]/g, '') + year;
+        return {
+            abnt: abntA + '. ' + title + '. ' + venue + (year ? ', ' + year : '') + '. Disponível em: ' + url + '.',
+            apa: authors + ' (' + year + '). ' + title + '. ' + venue + '. ' + url,
+            bibtex: '@misc{' + key + ',\n  title        = {' + title + '},\n  author       = {' + authors.replace(/\s*;\s*/g, ' and ') + '},\n' +
+                    '  howpublished = {' + venue + '},\n  year         = {' + year + '},\n  url          = {' + url + '}\n}'
+        };
+    }
     function cacheGet(k) { try { return sessionStorage.getItem('mctest.cite.' + k); } catch (e) { return null; } }
     function cacheSet(k, v) { try { sessionStorage.setItem('mctest.cite.' + k, v); } catch (e) {} }
     function show() {
         [].forEach.call(document.querySelectorAll('#citeTabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-fmt') === fmt); });
         out.classList.toggle('code', fmt === 'bibtex');
+        if (cur.local) { out.textContent = cur.local[fmt] || cur.local.apa; return; }
         var key = fmt + '|' + cur.doi, hit = cacheGet(key);
         if (hit) { out.textContent = hit; return; }
         out.textContent = T.loading;
@@ -168,15 +187,24 @@
                 if (cur && fmt + '|' + cur.doi === want) out.textContent = t;
             })
             .catch(function () {
-                if (cur && fmt + '|' + cur.doi === want) out.textContent = T.fail + '\n\n' + cur.title + '\n' + cur.meta + '\nhttps://doi.org/' + cur.doi;
+                // doi.org fora do ar ou sem o formato: referência montada com os dados da página + o DOI
+                if (cur && fmt + '|' + cur.doi === want) {
+                    var a = cur.anchor, href = a.href;
+                    try { a.href = 'https://doi.org/' + cur.doi; var r = localRef(a, cur.title, cur.meta); } finally { a.href = href; }
+                    out.textContent = r[fmt] || r.apa;
+                    document.getElementById('citeSrc').textContent = T.srcLocal;
+                }
             });
     }
     function openCite(a) {
-        cur = {doi: doiOf(a), title: (a.querySelector('.pub-title') || a).textContent.trim(),
+        cur = {anchor: a, doi: doiOf(a), title: (a.querySelector('.pub-title') || a).textContent.replace('❝', '').trim(),
                meta: ((a.querySelector('.pub-meta') || {}).textContent || '').replace(/\s+/g, ' ').trim()};
+        if (!cur.doi) cur.local = localRef(a, cur.title, cur.meta);
         document.getElementById('citeModalTitle').textContent = cur.title;
-        document.getElementById('citeDoi').href = 'https://doi.org/' + cur.doi;
-        document.getElementById('citeSrc').textContent = T.src;
+        var lk = document.getElementById('citeDoi');
+        lk.href = cur.doi ? 'https://doi.org/' + cur.doi : a.href;
+        lk.textContent = (cur.doi ? 'DOI' : T.link) + ' ↗';
+        document.getElementById('citeSrc').textContent = cur.doi ? T.src : T.srcLocal;
         modal.classList.add('open'); show();
         document.getElementById('citeCopy').focus();
     }
@@ -192,14 +220,16 @@
     // as publicações vêm DEPOIS deste cartão na página: só procurá-las quando o documento terminar de carregar
     var items = [];
     function initPubs() {
-    items = [].filter.call(document.querySelectorAll('a.pub-item'), function (a) { return !!doiOf(a); });
-    items.forEach(function (a) {
-        var h = a.querySelector('.pub-header > div') || a.querySelector('.pub-header') || a;
+    // botão discreto "❝" antes do título, em TODAS as publicações; as contagens (Crossref) só para as que têm DOI
+    [].forEach.call(document.querySelectorAll('a.pub-item'), function (a) {
+        var t = a.querySelector('.pub-title') || a;
         var b = document.createElement('button');
-        b.type = 'button'; b.className = 'pub-cite'; b.textContent = T.cite;
+        b.type = 'button'; b.className = 'pub-cite'; b.textContent = '❝'; b.title = T.cite; b.setAttribute('aria-label', T.cite);
         b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openCite(a); });
-        h.appendChild(b);
+        if (t.firstChild && t.firstChild.nodeType === 3) t.firstChild.nodeValue = t.firstChild.nodeValue.replace(/^\s+/, '');
+        t.insertBefore(b, t.firstChild);
     });
+    items = [].filter.call(document.querySelectorAll('a.pub-item'), function (a) { return !!doiOf(a); });
 
     // ---- contagem de citações (Crossref), só quando a seção de publicações é aberta; guardada por 7 dias
     var KEY = 'mctest.crossref.v1', WEEK = 7 * 864e5, loaded = false;
@@ -210,8 +240,9 @@
         var queue = items.slice(), running = 0;
         function badge(a, n) {
             if (!n) return;
-            var s = document.createElement('span'); s.className = 'pub-cites'; s.textContent = n + ' ' + T.cites; s.title = 'Crossref';
-            (a.querySelector('.pub-header > div') || a).insertBefore(s, a.querySelector('.pub-cite'));
+            var s = document.createElement('span'); s.className = 'pub-cites'; s.textContent = n + ' ' + (n === 1 ? T.cite1 : T.cites); s.title = 'Crossref';
+            var yb = a.querySelector('.badge-year');
+            (yb ? yb.parentNode : (a.querySelector('.pub-header') || a)).appendChild(s);
         }
         function finish() {
             try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) {}
