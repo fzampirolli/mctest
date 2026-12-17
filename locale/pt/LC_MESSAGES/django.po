@@ -6449,3 +6449,95 @@ msgstr "Abra esta seção para pedir à IA: melhorar o enunciado e os retornos, 
 #: main
 msgid "Your questions with errors: open the list to fix them"
 msgstr "Suas questões com erro: abra a lista para corrigi-las"
+
+#: topic
+msgid "Fix the code"
+msgstr "Corrigir código"
+
+#: topic
+msgid "the [[def:]] Python, with the error MCTest found"
+msgstr "o Python do [[def:]], com o erro que o MCTest achou"
+
+#: topic
+msgid "The AI only proposes: nothing is saved until you click Save Changes. It can make mistakes (including in math). In the first three modes the parametric code is sent protected and comes back unchanged; in Fix the code, only the [[def:]] changes and MCTest tests the proposal in 10 draws before showing it. Always check the result with Create-PDF."
+msgstr "A IA só propõe: nada é salvo até você clicar em Salvar Mudanças. Ela pode errar (inclusive nas contas). Nos três primeiros modos o código paramétrico vai protegido e volta sem mudanças; em Corrigir código, só o [[def:]] muda e o MCTest testa a proposta em 10 sorteios antes de mostrá-la. Sempre confira o resultado com o Criar-PDF."
+
+#: topic
+msgid "MCTest ran the proposed code"
+msgstr "O MCTest rodou o código proposto"
+
+#: topic
+msgid "The proposed code still fails: do not apply it as it is"
+msgstr "O código proposto ainda falha: não aplique assim"
+
+#: topic
+msgid "Running the code to find the error, then asking the AI..."
+msgstr "Rodando o código para achar o erro e depois pedindo à IA..."
+
+#: topic
+msgid "fix with AI"
+msgstr "corrigir com IA"
+
+#: topic
+msgid "Ask the AI to fix the [[def:]] code using this error; MCTest tests the proposal before showing it"
+msgstr "Pedir à IA que corrija o código do [[def:]] a partir deste erro; o MCTest testa a proposta antes de mostrar"
+
+#: topic
+msgid "This question has no [[def:]] code to fix."
+msgstr "Esta questão não tem código [[def:]] para corrigir."
+
+#: topic
+msgid "The first proposal failed the test: the AI is trying again..."
+msgstr "A primeira proposta falhou no teste: a IA está tentando de novo..."
+
+#: topic
+msgid "(2nd attempt: the first one failed the test)"
+msgstr "(2ª tentativa: a primeira falhou no teste)"
+
+#: topic
+msgid "Try to fix with AI"
+msgstr "Tentar corrigir com IA"
+
+#: topic
+msgid "time so far"
+msgstr "tempo até agora"
+
+#: topic
+msgid "Running the code to find the error"
+msgstr "Rodando o código para achar o erro"
+
+#: topic
+msgid "run the code and find the error"
+msgstr "rodar o código e achar o erro"
+
+#: topic
+msgid "wait for the AI server"
+msgstr "esperar o servidor de IA"
+
+#: topic
+msgid "the AI writes the proposal"
+msgstr "a IA escreve a proposta"
+
+#: topic
+msgid "MCTest tests it in 10 draws"
+msgstr "o MCTest testa em 10 sorteios"
+
+#: topic
+msgid "check the proposal"
+msgstr "conferir a proposta"
+
+#: topic
+msgid "The AI is writing the proposal"
+msgstr "A IA está escrevendo a proposta"
+
+#: topic
+msgid "Waiting for the AI server"
+msgstr "Esperando o servidor de IA"
+
+#: topic
+msgid "The first proposal failed the test: the AI is trying again"
+msgstr "A primeira proposta falhou no teste: a IA está tentando de novo"
+
+#: topic
+msgid "{n} unchanged lines"
+msgstr "{n} linhas iguais"

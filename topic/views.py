@@ -1434,26 +1434,86 @@ def question_ai(request, pk):
     if not isinstance(data, dict):
         return JsonResponse({'ok': False, 'error': 'JSON inválido'}, status=400)
 
-    system, user_prompt, masker = AIQ.build_prompt(data)
     qtype = 'QT' if data.get('question_type') == 'QT' else 'QM'
     action = data.get('action')
-
     if action == 'status':
         return JsonResponse({'ok': True, 'nodes': AIQ.nodes_status()})
+
+    parser = after = None
+    if data.get('mode') == 'fixcode':
+        # "Corrigir código": a IA recebe o [[def:]] inteiro e o erro que o MCTest encontrou ao rodá-lo
+        statement = str(data.get('statement') or '')
+        if not AIQ.def_block(statement):
+            return JsonResponse({'ok': False, 'error': str(_('This question has no [[def:]] code to fix.'))})
+        answers = [{'text': str((a or {}).get('text') or '')} for a in (data.get('answers') or [])]
+        error = line = None
+        if action in ('prompt', 'start'):
+            found = PCHK.find_error(statement, answers, qtype)
+            error, line = found.get('error'), found.get('line')
+        similar = _similar_working_question(question_inst, request.user) if action in ('prompt', 'start') else None
+        system, user_prompt = AIQ.build_fix_prompt(data, error, line, similar)
+        masker = AIQ.Masker()
+        parser = lambda content: AIQ.parse_fix_response(content, statement)   # noqa: E731
+        uid = request.user.pk
+
+        def after(result):   # testa o código proposto (10 sorteios) antes de mostrar ao professor
+            result['check'] = PCHK.check_proposal(uid, result['statement'], answers, qtype)
+            if not result['check']['errors']:
+                return None
+            # devolve à IA o código que ela propôs e o novo erro (2a tentativa, uma só)
+            blk = AIQ.def_block(result['statement'])
+            err = next((it['msg'] for it in result['check']['items'] if it['level'] == 'error'), '')
+            return ('ATENÇÃO: sua proposta anterior FALHOU ao rodar no MCTest:\n' + err[:900] +
+                    '\n\nCódigo que você propôs:\n<<<CODIGO\n' + (blk[2].strip('\n') if blk else '') +
+                    '\nCODIGO>>>\n\nCorrija esse erro (confira parênteses, colchetes, indentação e nomes) '
+                    'e responda de novo no mesmo formato, com o código COMPLETO.')
+    else:
+        system, user_prompt, masker = AIQ.build_prompt(data)
+
     if action == 'prompt':
         return JsonResponse({'ok': True, 'prompt': AIQ.full_prompt_text(system, user_prompt)})
     if action == 'parse':
         pasted = str(data.get('pasted') or '')[:40000]
-        return JsonResponse({'ok': True, 'result': AIQ.parse_response(pasted, masker, qtype)})
+        result = parser(pasted) if parser else AIQ.parse_response(pasted, masker, qtype)
+        if after and result.get('ok'):
+            after(result)
+        return JsonResponse({'ok': True, 'result': result})
     if action == 'start':
         if not AIQ.enabled():
             return JsonResponse({'ok': False, 'error': str(_('The AI server is not configured on this MCTest.'))})
         job = AIQ.start_job(request.user.pk, pk, system, user_prompt, masker, qtype,
-                            str(data.get('node') or ''), str(data.get('model') or ''))
+                            str(data.get('node') or ''), str(data.get('model') or ''), parser=parser, after=after)
         if job is None:
             return JsonResponse({'ok': False, 'error': str(_('You already have a request in progress. Please wait.'))})
         return JsonResponse({'ok': True, 'job': job})
     return JsonResponse({'ok': False, 'error': 'ação desconhecida'}, status=400)
+
+
+def _similar_working_question(question_inst, user, max_chars=3500):
+    """Uma questão paramétrica do mesmo tópico que funciona, para servir de exemplo à IA
+    ("Corrigir código"): sem erro nos avisos, sem falha no último teste e curta (cabe no prompt)."""
+    failed = PCHK.status_get(user.pk)
+    qs = (Question.objects.filter(topic=question_inst.topic, question_parametric='yes',
+                                  question_text__contains='[[def:')
+          .exclude(pk=question_inst.pk).annotate(num_answers=Count('answers2'))
+          .order_by('-question_last_update', '-pk')[:40])
+    best = None
+    for q in qs:
+        text = (q.question_text or '').replace('\r', '')
+        if len(text) > max_chars or str(q.pk) in failed:
+            continue
+        if any(lv == 'error' for lv, _m in PCHK.static_warnings(text, q.question_parametric, q.question_type, q.num_answers)):
+            continue
+        if best is None or len(text) < len(best[1]):   # a mais curta das recentes
+            best = (q, text)
+    if not best:
+        return None
+    q, text = best
+    answers = [a.answer_text for a in q.answers2.all()]
+    out = text
+    if q.question_type != 'QT' and answers:
+        out += '\n\nAlternativas (a 1a é a correta):\n' + '\n'.join('%d. %s' % (k + 1, a) for k, a in enumerate(answers))
+    return out
 
 
 @login_required

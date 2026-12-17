@@ -354,6 +354,22 @@ def _sample_impl(text, raw_answers, qtype):
     return out
 
 
+def find_error(text, raw_answers, qtype, draws=10):
+    """Para a IA ("Corrigir código"): o primeiro erro do código em até 10 sorteios, com a linha."""
+    r = test(0, text, raw_answers, qtype, draws=draws, batch=True)
+    for it in r.get('items', []):
+        if it.get('level') == 'error':
+            return {'error': it['msg'][:900], 'line': it.get('line')}
+    return {}
+
+
+def check_proposal(user_id, text, raw_answers, qtype, draws=10):
+    """Testa o código proposto pela IA antes de mostrar (mesmo teste do botão Testar código)."""
+    r = test(user_id, text, raw_answers, qtype, draws=draws, batch=True)
+    return {'errors': r.get('errors', 0), 'draws': r.get('draws', 0),
+            'items': [{'level': it['level'], 'msg': it['msg']} for it in r.get('items', [])][:6]}
+
+
 def _item(level, msg):
     return {'level': level, 'msg': msg}
 

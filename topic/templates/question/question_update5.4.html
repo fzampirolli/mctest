@@ -212,13 +212,43 @@
             width: auto;
         }
 
+        /* AI at work: animated gradient border, bouncing robot, big timer, steps */
         .ai-progress {
-            background: var(--q-soft);
-            border-radius: 8px;
-            padding: 12px 14px;
-            color: var(--q-primary-dark);
-            font-weight: 600;
+            position: relative; border-radius: 14px; padding: 14px 16px 12px; color: #343a40;
+            border: 2px solid transparent;
+            background: linear-gradient(135deg, #f8f5ff, #eef6ff) padding-box,
+                        linear-gradient(90deg, #7048e8, #1c7ed6, #9c36b5, #f06595, #7048e8) border-box;
+            background-size: 100% 100%, 300% 100%;
+            animation: aipBorder 4s linear infinite;
+            box-shadow: 0 6px 22px rgba(112, 72, 232, .18);
         }
+        @keyframes aipBorder { to { background-position: 0 0, 300% 0; } }
+        .aip-head { display: flex; align-items: center; gap: 14px; }
+        .aip-bot { position: relative; font-size: 34px; line-height: 1; animation: aipBob 1.4s ease-in-out infinite; filter: drop-shadow(0 3px 4px rgba(112, 72, 232, .3)); }
+        .aip-spark { position: absolute; right: -10px; top: -8px; font-size: 15px; animation: aipTwinkle 1.4s ease-in-out infinite; }
+        @keyframes aipBob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-5px) rotate(4deg); } }
+        @keyframes aipTwinkle { 0%, 100% { opacity: .2; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.15); } }
+        .aip-main { flex: 1; min-width: 0; }
+        .aip-title { font-weight: 700; font-size: 15px; color: #5f3dc4; }
+        .aip-sub { font-size: 12px; color: #6c757d; margin-top: 2px; }
+        .aip-dots i { display: inline-block; width: 5px; height: 5px; margin-left: 3px; border-radius: 50%; background: #7048e8; animation: aipDot 1.2s infinite; vertical-align: middle; }
+        .aip-dots i:nth-child(2) { animation-delay: .2s; } .aip-dots i:nth-child(3) { animation-delay: .4s; }
+        @keyframes aipDot { 0%, 80%, 100% { opacity: .2; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+        .aip-time { text-align: center; min-width: 62px; padding: 4px 10px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px #e5dbff; }
+        .aip-time b { display: block; font-size: 24px; line-height: 1.1; color: #5f3dc4; font-variant-numeric: tabular-nums; }
+        .aip-time small { color: #868e96; font-size: 11px; }
+        .aip-bar { position: relative; height: 5px; margin: 12px 0 8px; border-radius: 3px; background: #e5dbff; overflow: hidden; }
+        .aip-bar span { position: absolute; top: 0; left: -40%; width: 40%; height: 100%; border-radius: 3px;
+                        background: linear-gradient(90deg, transparent, #7048e8, #1c7ed6, transparent); animation: aipBar 1.6s ease-in-out infinite; }
+        @keyframes aipBar { to { left: 100%; } }
+        .aip-steps { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font-size: 12px; }
+        .aip-steps li { color: #adb5bd; display: flex; align-items: center; gap: 5px; }
+        .aip-steps li .n { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #e9ecef; color: #868e96; font-weight: 700; font-size: 11px; }
+        .aip-steps li.now { color: #5f3dc4; font-weight: 700; }
+        .aip-steps li.now .n { background: #7048e8; color: #fff; box-shadow: 0 0 0 3px rgba(112, 72, 232, .25); }
+        .aip-steps li.done { color: #2b8a3e; }
+        .aip-steps li.done .n { background: #2b8a3e; color: #fff; }
+        @media (prefers-reduced-motion: reduce) { .ai-progress, .aip-bot, .aip-spark, .aip-dots i, .aip-bar span { animation: none; } }
 
         .ai-result {
             border: 1px solid #d7dbf7;
@@ -1341,6 +1371,36 @@
             padding: 0 8px; margin-left: 4px; cursor: pointer; font-family: inherit;
         }
         .goto-line:hover, .goto-line:focus { background: #dc3545; color: #fff; }
+        /* "🤖 fix with AI": the main way out of a code error, so it stands out */
+        .pv-verb { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; background: #f1f3f5; color: #212529; padding: 1px 4px; border-radius: 3px; white-space: pre-wrap; }
+        .goto-line.ai-fix-btn {
+            display: inline-flex; align-items: center; gap: 4px; margin: 8px 0 2px;
+            background: linear-gradient(135deg, #7048e8, #9c36b5); color: #fff; border: 0;
+            font-size: 13px; font-weight: 700; padding: 6px 14px; border-radius: 18px;
+            box-shadow: 0 2px 8px rgba(112, 72, 232, .35); animation: aiFixGlow 1.6s ease-out 2;
+        }
+        .goto-line.ai-fix-btn:hover, .goto-line.ai-fix-btn:focus {
+            background: linear-gradient(135deg, #5f3dc4, #862e9c); color: #fff; transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(112, 72, 232, .45);
+        }
+        .ai-fix-row { display: block; }
+        @keyframes aiFixGlow { 0% { box-shadow: 0 0 0 0 rgba(112, 72, 232, .55); } 100% { box-shadow: 0 0 0 12px rgba(112, 72, 232, 0); } }
+        @media (prefers-reduced-motion: reduce) { .goto-line.ai-fix-btn { animation: none; } }
+        /* line diff of the AI proposal (Fix the code) */
+        #aiStatement.ai-lines { padding: 6px 0; white-space: normal; }
+        .ld { display: grid; grid-template-columns: 34px 34px 16px 1fr; font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.5; }
+        .ld-n { color: #adb5bd; text-align: right; padding-right: 6px; user-select: none; }
+        .ld-s { font-weight: 700; text-align: center; user-select: none; }
+        .ld-t { white-space: pre-wrap; word-break: break-word; padding-right: 8px; }
+        .ld-add { background: #e6ffed; } .ld-add .ld-s, .ld-add .ld-t { color: #1a7f37; }
+        .ld-del { background: #ffebe9; } .ld-del .ld-s, .ld-del .ld-t { color: #cf222e; text-decoration: line-through; text-decoration-color: rgba(207, 34, 46, .4); }
+        .ld-ctx .ld-t { color: #495057; }
+        .ld-fold { display: block; margin: 2px 0; padding: 1px 8px 1px 84px; background: #f1f3f5; color: #868e96; font-size: 11.5px; font-style: italic; }
+        .ld-same { padding: 0 10px; color: #868e96; }
+        .ai-check { border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; font-size: 13px; }
+        .ai-check ul { margin: 4px 0 0; padding-left: 4px; list-style: none; }
+        .ai-check.good { background: #ebfbee; border: 1px solid #b2f2bb; }
+        .ai-check.bad { background: #fff5f5; border: 1px solid #ffc9c9; }
 
         /* ---------- "to fix" panel ---------- */
         .vpl-badge, .qw-vpl {
@@ -1688,6 +1748,8 @@
                                                 <span>🎯 <b>{% trans "New distractors" %}</b><small>{% trans "keeps the statement and the correct answer" %}</small></span></label>
                                             <label class="ai-mode"><input type="radio" name="ai_mode" form="aiNoForm" value="create" class="ai-mode-input">
                                                 <span>🆕 <b>{% trans "Create from scratch" %}</b><small>{% trans "from the topic and your instructions" %}</small></span></label>
+                                            <label class="ai-mode" id="aiModeFix" style="display:none;"><input type="radio" name="ai_mode" form="aiNoForm" value="fixcode" class="ai-mode-input">
+                                                <span>🛠 <b>{% trans "Fix the code" %}</b><small>{% trans "the [[def:]] Python, with the error MCTest found" %}</small></span></label>
                                         </div>
 
                                         <label class="field-label mt-3" for="aiInstructions">
@@ -1744,14 +1806,22 @@
                                             </button>
                                         </div>
 
-                                        <div id="aiProgress" class="ai-progress mt-3" style="display:none;">
-                                            <i class="fa fa-circle-o-notch fa-spin"></i>
-                                            <span id="aiProgressText"></span>
-                                            <small class="text-muted d-block">{% trans "It usually takes 30 s to 2 min. You can keep editing the other fields." %}</small>
+                                        <div id="aiProgress" class="ai-progress mt-3" style="display:none;" role="status" aria-live="polite">
+                                            <div class="aip-head">
+                                                <div class="aip-bot" aria-hidden="true">🤖<span class="aip-spark">✨</span></div>
+                                                <div class="aip-main">
+                                                    <div class="aip-title"><span id="aiProgressText"></span><span class="aip-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+                                                    <div class="aip-sub">{% trans "It usually takes 30 s to 2 min. You can keep editing the other fields." %}</div>
+                                                </div>
+                                                <div class="aip-time" title="{% trans "time so far" %}"><b id="aiElapsed">0</b><small>s</small></div>
+                                            </div>
+                                            <div class="aip-bar" aria-hidden="true"><span></span></div>
+                                            <ol class="aip-steps" id="aiSteps"></ol>
                                         </div>
                                         <div id="aiError" class="alert alert-danger mt-3 small" style="display:none;"></div>
 
                                         <div id="aiResult" class="ai-result mt-3" style="display:none;">
+                                            <div id="aiCheck" class="ai-check" style="display:none;"></div>
                                             <div id="aiWarnings"></div>
                                             <div id="aiObs" class="ai-obs"></div>
 
@@ -1792,7 +1862,7 @@
 
                                         <p class="small text-muted mt-3 mb-0">
                                             <i class="fa fa-shield"></i>
-                                            {% trans "The AI only proposes: nothing is saved until you click Save Changes. It can make mistakes (including in math) and does not run the [[def:]] code — the parametric code is sent protected and comes back unchanged. Always check the result with Create-PDF." %}
+                                            {% trans "The AI only proposes: nothing is saved until you click Save Changes. It can make mistakes (including in math). In the first three modes the parametric code is sent protected and comes back unchanged; in Fix the code, only the [[def:]] changes and MCTest tests the proposal in 10 draws before showing it. Always check the result with Create-PDF." %}
                                         </p>
                                     </div>
                                 </div>
@@ -2978,14 +3048,15 @@ x0 = random.choice([3, 4, 5, 6, 7])
             $(function () {
                 if (!document.getElementById('secAI')) return;
                 var A = {
-                    waiting: "{% trans "Waiting for the AI server..." %}",
-                    generating: "{% trans "The AI is writing the proposal..." %}",
+                    waiting: "{% trans "Waiting for the AI server" %}",
+                    generating: "{% trans "The AI is writing the proposal" %}",
                     seconds: "{% trans "s" %}",
                     copied: "{% trans "Prompt copied! Paste it in any chat and then use Paste answer." %}",
                     correct: "{% trans "Correct" %}",
                     distractor: "{% trans "Distractor" %}",
                     model: "{% trans "Model" %}",
                     noChange: "{% trans "(no changes)" %}",
+                    sameLines: "{% trans "{n} unchanged lines" %}",
                     netError: "{% trans "Could not contact MCTest. Check your connection and try again." %}",
                     replaceConfirm: "{% trans "Replace the current description and answers with the proposal?" %}",
                     offline: "{% trans "AI server offline" %}",
@@ -2993,7 +3064,17 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     loaded: "{% trans "model loaded" %}",
                     onGpu: "{% trans "on the GPU" %}",
                     allOffline: "{% trans "no AI node online: use Copy prompt / Paste answer" %}",
-                    recommended: "{% trans "recommended" %}"
+                    recommended: "{% trans "recommended" %}",
+                    checkOk: "{% trans "MCTest ran the proposed code" %}",
+                    checkFail: "{% trans "The proposed code still fails: do not apply it as it is" %}",
+                    findingError: "{% trans "Running the code to find the error" %}",
+                    stFind: "{% trans "run the code and find the error" %}",
+                    stQueue: "{% trans "wait for the AI server" %}",
+                    stWrite: "{% trans "the AI writes the proposal" %}",
+                    stTest: "{% trans "MCTest tests it in 10 draws" %}",
+                    stCheck: "{% trans "check the proposal" %}",
+                    retrying: "{% trans "The first proposal failed the test: the AI is trying again" %}",
+                    secondTry: "{% trans "(2nd attempt: the first one failed the test)" %}"
                 };
                 $('.answer-delete').attr('title', "{% trans "Mark to delete this answer when saving" %}");
                 var defaults = JSON.parse(document.getElementById('aiDefaults').textContent);
@@ -3070,8 +3151,12 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     var qt = $('#id_question_type').val() === 'QT';
                     $('#aiModeDistractors').toggle(!qt);
                     if (qt && mode() === 'distractors') $('.ai-mode-input[value=improve]').prop('checked', true);
+                    var param = /\[\[def:/.test($('#id_question_text').val() || '');
+                    $('#aiModeFix').toggle(param);
+                    if (!param && mode() === 'fixcode') { $('.ai-mode-input[value=improve]').prop('checked', true); setDefault(false); }
                 }
                 $('#id_question_type').on('change', syncType);
+                $('#id_question_text').on('change', syncType);
                 syncType();
                 setDefault(true);
 
@@ -3103,12 +3188,32 @@ x0 = random.choice([3, 4, 5, 6, 7])
                 function post(action) {
                     return $.ajax({
                         url: url, method: 'POST', contentType: 'application/json',
-                        headers: {'X-CSRFToken': csrf}, data: JSON.stringify(payload(action)), timeout: 30000
+                        // fix mode: the server first runs the code (up to ~40 s) to find the error
+                        headers: {'X-CSRFToken': csrf}, data: JSON.stringify(payload(action)), timeout: mode() === 'fixcode' ? 90000 : 30000
                     });
                 }
 
+                // progress card: steps and a timer that ticks every second
+                var tick = null, t0 = 0;
+                function steps(cur) {   // cur: index of the step running now
+                    var list = mode() === 'fixcode' ? [A.stFind, A.stWrite, A.stTest] : [A.stQueue, A.stWrite, A.stCheck];
+                    $('#aiSteps').html(list.map(function (t, i) {
+                        return '<li class="' + (i < cur ? 'done' : i === cur ? 'now' : '') + '"><span class="n">' + (i < cur ? '✓' : i + 1) + '</span>' + esc(t) + '</li>';
+                    }).join(''));
+                }
+                function progressStart(text) {
+                    $('#aiProgressText').text(text);
+                    steps(0);
+                    t0 = Date.now();
+                    $('#aiElapsed').text('0');
+                    clearInterval(tick);
+                    tick = setInterval(function () { $('#aiElapsed').text(Math.round((Date.now() - t0) / 1000)); }, 1000);
+                    $('#aiProgress').show();
+                }
+                function progressStop() { clearInterval(tick); $('#aiProgress').hide(); }
+
                 function showError(msg) {
-                    $('#aiProgress').hide();
+                    progressStop();
                     $('#aiGenerate').prop('disabled', false);
                     $('#aiError').text(msg).show();
                 }
@@ -3117,8 +3222,7 @@ x0 = random.choice([3, 4, 5, 6, 7])
                 $('#aiGenerate').on('click', function () {
                     $('#aiError, #aiResult').hide();
                     $(this).prop('disabled', true);
-                    $('#aiProgressText').text(A.waiting);
-                    $('#aiProgress').show();
+                    progressStart(mode() === 'fixcode' ? A.findingError : A.waiting);
                     post('start').done(function (r) {
                         if (!r.ok) return showError(r.error);
                         poll(r.job);
@@ -3130,11 +3234,13 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     $.getJSON(url + job + '/').done(function (r) {
                         if (!r.ok) return showError(r.error || 'erro');
                         if (r.status !== 'done') {
-                            $('#aiProgressText').text((r.status === 'queued' ? A.waiting : A.generating) + ' ' + r.elapsed + ' ' + A.seconds);
+                            $('#aiProgressText').text(r.status === 'queued' ? A.waiting : (r.attempt > 1 ? A.retrying : A.generating));
+                            if (r.status !== 'queued') steps(1);
+                            if (r.elapsed != null) t0 = Math.min(t0, Date.now() - r.elapsed * 1000);
                             pollTimer = setTimeout(function () { poll(job); }, 2000);
                             return;
                         }
-                        $('#aiProgress').hide();
+                        progressStop();
                         $('#aiGenerate').prop('disabled', false);
                         handleResult(r.result);
                         nodeStatus();
@@ -3185,14 +3291,60 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     return out.replace(/<\/del><del>/g, '').replace(/<\/ins><ins>/g, '');
                 }
 
+                // line diff, like git: numbered lines, - removed / + added, unchanged runs folded.
+                // Used for the code (Fix the code) and when the text is too big for the word diff.
+                function lineDiff(a, b, ctx) {
+                    ctx = ctx == null ? 3 : ctx;
+                    var x = a.split('\n'), y = b.split('\n'), n = x.length, m = y.length, i, j;
+                    if (n * m > 4000000) return null;
+                    var L = [];
+                    for (i = 0; i <= n; i++) L.push(new Uint16Array(m + 1));
+                    for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--)
+                        L[i][j] = x[i] === y[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+                    var ops = [];   // [type, oldNo, newNo, text]
+                    i = 0; j = 0;
+                    while (i < n || j < m) {
+                        if (i < n && j < m && x[i] === y[j]) { ops.push([' ', i + 1, j + 1, x[i]]); i++; j++; }
+                        else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) { ops.push(['+', null, j + 1, y[j]]); j++; }
+                        else { ops.push(['-', i + 1, null, x[i]]); i++; }
+                    }
+                    var show = ops.map(function () { return false; }), changed = 0;
+                    ops.forEach(function (o, k) {
+                        if (o[0] === ' ') return;
+                        changed++;
+                        for (var d = Math.max(0, k - ctx); d <= Math.min(ops.length - 1, k + ctx); d++) show[d] = true;
+                    });
+                    if (!changed) return '<span class="ld-same">' + esc(A.noChange) + '</span>';
+                    var out = '', hidden = 0;
+                    function flush() { if (hidden) out += '<span class="ld-fold">⋯ ' + esc(A.sameLines.replace('{n}', hidden)) + '</span>'; hidden = 0; }
+                    ops.forEach(function (o, k) {
+                        if (!show[k]) { hidden++; return; }
+                        flush();
+                        var cls = o[0] === '+' ? 'ld-add' : o[0] === '-' ? 'ld-del' : 'ld-ctx';
+                        out += '<span class="ld ' + cls + '"><span class="ld-n">' + (o[1] || '') + '</span><span class="ld-n">' + (o[2] || '') +
+                            '</span><span class="ld-s">' + (o[0] === ' ' ? '' : o[0]) + '</span><span class="ld-t">' + (esc(o[3]) || ' ') + '</span></span>';
+                    });
+                    flush();
+                    return out;
+                }
+
                 window.MCTestQ = window.MCTestQ || {};
                 window.MCTestQ.wordDiff = wordDiff;
+                window.MCTestQ.lineDiff = lineDiff;
 
                 var view = 'diff';
                 function renderStatement() {
                     if (!proposal) return;
                     var cur = ($('#id_question_text').val() || '').replace(/\r/g, '');
-                    $('#aiStatement').html(view === 'diff' ? wordDiff(cur, proposal.statement) : esc(proposal.statement));
+                    var html, lines = false;
+                    if (view !== 'diff') html = esc(proposal.statement);
+                    else {
+                        var big = cur.split(/(\s+)/).length * proposal.statement.split(/(\s+)/).length > 2500000;
+                        if (proposal.fixcode || big) html = lineDiff(cur, proposal.statement);
+                        lines = html != null;
+                        if (!lines) html = wordDiff(cur, proposal.statement);
+                    }
+                    $('#aiStatement').toggleClass('ai-lines', lines).html(html);
                     $('.ai-diff-legend').toggle(view === 'diff');
                 }
                 $('[data-aiview]').on('click', function () {
@@ -3213,6 +3365,16 @@ x0 = random.choice([3, 4, 5, 6, 7])
                         return '<div class="lint lint-warn" style="display:block;">⚠️ ' + esc(t) + '</div>';
                     }).join('');
                     $('#aiWarnings').html(w);
+                    var ck = res.check;
+                    if (ck) {
+                        var icon = {ok: '✅', warn: '⚠️', error: '❌', info: 'ℹ️'};
+                        $('#aiCheck').attr('class', 'ai-check ' + (ck.errors ? 'bad' : 'good')).html(
+                            '<b>🧪 ' + esc(ck.errors ? A.checkFail : A.checkOk) + '</b><ul>' +
+                            (ck.items || []).map(function (it) { return '<li>' + (icon[it.level] || '•') + ' ' + esc(it.msg) + '</li>'; }).join('') +
+                            '</ul>').show();
+                    } else $('#aiCheck').hide();
+                    $('#aiApplyStatement').toggle(!res.fixcode);
+                    $('#aiApplyAll').toggleClass('btn-success', !(ck && ck.errors)).toggleClass('btn-outline-danger', !!(ck && ck.errors));
                     var obs = res.observations || '';
                     $('#aiObs').text(obs).toggle(!!obs).toggleClass('attention', /ATEN[CÇ][AÃ]O/i.test(obs));
                     renderStatement();
@@ -3224,7 +3386,8 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     $('#aiAnswers').html(rows);
                     var hasAns = (res.answers || []).length > 0;
                     $('#aiAnswersBlock, #aiApplyAnswers').toggle(hasAns);
-                    var meta = res.meta ? (A.model + ': ' + res.meta.model + (res.meta.seconds ? ' · ' + res.meta.seconds + ' ' + A.seconds : '')) : '';
+                    var meta = res.meta ? (A.model + ': ' + res.meta.model + (res.meta.seconds ? ' · ' + res.meta.seconds + ' ' + A.seconds : '') +
+                        (res.attempts > 1 ? ' ' + A.secondTry : '')) : '';
                     $('#aiMeta').text(meta);
                     $('#aiApplied').hide();
                     $('#aiResult').show();
@@ -3303,6 +3466,22 @@ x0 = random.choice([3, 4, 5, 6, 7])
                 $('#aiApplyAnswers').on('click', function () { snapshot(); applyAnswers(); applied(); });
                 $('#aiApplyAll').on('click', function () { snapshot(); applyStatement(); applyAnswers(); applied(); });
                 $('#aiDiscard').on('click', function () { proposal = null; $('#aiResult').hide(); });
+
+                // "🤖 Fix with AI" next to a code error (preview / Test code): opens this section in fix mode
+                window.MCTestQ.fixWithAI = function () {
+                    if (!$('#bodyAI').is(':visible')) $('#secAI .workflow-header').trigger('click');
+                    syncType();
+                    $('.ai-mode-input[value=fixcode]').prop('checked', true);
+                    setDefault(false);
+                    document.getElementById('secAI').scrollIntoView({behavior: 'smooth', block: 'start'});
+                    var tries = 0;
+                    (function go() {   // the button is enabled once the AI nodes answered
+                        var $g = $('#aiGenerate');
+                        if ($g.length && !$g.prop('disabled') && $('#aiModel').val()) { $g.trigger('click'); return; }
+                        if (++tries < 20) setTimeout(go, 400);
+                        else $('#aiCopyPrompt').focus();   // no AI server: copy the prompt to another chat
+                    })();
+                };
             });
         })(window.jQuery);
     </script>
@@ -3331,7 +3510,9 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     draws: "{% trans "draws" %}",
                     msAvg: "{% trans "ms on average" %}",
                     empty: "{% trans "(empty description)" %}",
-                    gotoLine: "{% trans "go to line {n}" %}"
+                    gotoLine: "{% trans "go to line {n}" %}",
+                    fixAI: "{% trans "Try to fix with AI" %}",
+                    fixAITip: "{% trans "Ask the AI to fix the [[def:]] code using this error; MCTest tests the proposal before showing it" %}"
                 };
                 var KATEX = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/';
                 var katexState = 0, timer = null, open = false;
@@ -3433,6 +3614,11 @@ x0 = random.choice([3, 4, 5, 6, 7])
                             blocks.push('<pre>' + esc(body.replace(/\n$/, '')).replace(CODE_RE, function (mm, e) { return chip(e); }) + '</pre>');
                             return '\u0003' + (blocks.length - 1) + '\u0004';
                         });
+                    // \verb|...| (any delimiter; \verb* too): inline code, printed as typed, like in the PDF
+                    t = t.replace(/\\verb\*?([^a-zA-Z\s*])([^\n]*?)\1/g, function (m, d, body) {
+                        blocks.push('<code class="pv-verb">' + esc(body).replace(CODE_RE, function (mm, e) { return chip(e); }) + '</code>');
+                        return '\u0003' + (blocks.length - 1) + '\u0004';
+                    });
                     t = t.replace(/(^|[^\\])%.*$/gm, '$1');                     // LaTeX comments (after verbatim: % is literal there)
                     t = t.replace(/\\begin\{tabular\*?\}(\{[^}]*\})+([\s\S]*?)\\end\{tabular\*?\}/g, function (m, spec, body) {
                         blocks.push(tabularHtml(body));
@@ -3532,7 +3718,8 @@ x0 = random.choice([3, 4, 5, 6, 7])
                 function renderSample() {
                     if (!sample) return '<p class="text-muted"><i class="fa fa-circle-o-notch fa-spin"></i> <span id="pvDrawing">' + esc(P.drawing) + '</span></p>';
                     if (sample.error) return '<div class="pv-error"><b>' + esc(P.codeError) + '</b>\n' + esc(sample.error) +
-                        (sample.error_line ? '\n<button type="button" class="goto-line" data-line="' + sample.error_line + '">↪ ' + esc(P.gotoLine.replace('{n}', sample.error_line)) + '</button>' : '') + '</div>';
+                        (sample.error_line ? '\n<button type="button" class="goto-line" data-line="' + sample.error_line + '">↪ ' + esc(P.gotoLine.replace('{n}', sample.error_line)) + '</button>' : '') +
+                        '<span class="ai-fix-row"><button type="button" class="goto-line ai-fix-btn" title="' + esc(P.fixAITip) + '">🤖 ' + esc(P.fixAI) + '</button></span></div>';
                     // the VPL cases are shown as a table below, so drop the hidden comment block here
                     pvImages = sample.images || null;
                     var html = convert((sample.statement || '').replace(/\\begin\{comment\}[\s\S]*?\\end\{comment\}/g, ''));
@@ -3689,7 +3876,8 @@ x0 = random.choice([3, 4, 5, 6, 7])
                         $('#testSummary').text(r.draws ? r.draws + ' ' + P.draws + ' · ' + r.ms_avg + ' ' + P.msAvg : '');
                         $('#testItems').html((r.items || []).map(function (it) {
                             return '<li class="' + esc(it.level) + '"><span class="ti-icon">' + (icon[it.level] || '•') + '</span><span>' + esc(it.msg) +
-                                (it.line ? ' <button type="button" class="goto-line" data-line="' + it.line + '">↪ ' + esc(P.gotoLine.replace('{n}', it.line)) + '</button>' : '') + '</span></li>';
+                                (it.line ? ' <button type="button" class="goto-line" data-line="' + it.line + '">↪ ' + esc(P.gotoLine.replace('{n}', it.line)) + '</button>' +
+                                    '<span class="ai-fix-row"><button type="button" class="goto-line ai-fix-btn" title="' + esc(P.fixAITip) + '">🤖 ' + esc(P.fixAI) + '</button></span>' : '') + '</span></li>';
                         }).join(''));
                         $(document).trigger('mctest:tested', [r]);
                     }).fail(function () {
@@ -4145,7 +4333,10 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     var r = ta.getBoundingClientRect();
                     if (r.top < 0 || r.bottom > window.innerHeight) ta.scrollIntoView({block: 'center', behavior: 'smooth'});
                 };
-                $(document).on('click', '.goto-line', function () { Q.gotoLine($(this).data('line')); });
+                $(document).on('click', '.goto-line', function () {
+                    if ($(this).hasClass('ai-fix-btn')) { if (Q.fixWithAI) Q.fixWithAI(); return; }
+                    Q.gotoLine($(this).data('line'));
+                });
 
                 // =====================================================================
                 // 2. Drawn values on hover + autocomplete after [[code:

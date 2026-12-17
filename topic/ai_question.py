@@ -70,7 +70,7 @@ FEEDBACK_MAX = 200          # Answer.answer_feedback max_length
 INSTRUCTIONS_MAX = 2000
 MAX_ANSWERS = 10
 
-MODES = ('improve', 'distractors', 'create')
+MODES = ('improve', 'distractors', 'create', 'fixcode')
 
 
 def enabled():
@@ -244,9 +244,163 @@ Responda SOMENTE neste formato:
 <<<FIM>>>"""
 
 
+SYSTEM_PROMPT_FIX = """\
+Você é um professor universitário que domina Python e LaTeX e corrige o
+código de questões PARAMÉTRICAS do MCTest. Cada estudante recebe uma versão
+diferente da questão, gerada assim:
+
+1. O MCTest executa o bloco Python [[def: ... ]] (uma vez por estudante),
+   num namespace próprio que já tem random, math, numpy (np), sympy e
+   matplotlib (plt) disponíveis; mesmo assim, faça os imports no começo.
+2. Depois troca cada [[code:expressão]] do ENUNCIADO (LaTeX) e das
+   ALTERNATIVAS pelo valor de eval(expressão) nesse namespace, como texto.
+3. A 1a alternativa é sempre a correta; o MCTest embaralha na prova.
+
+Por isso o enunciado em LaTeX e o código Python precisam CONVERSAR:
+- toda variável ou expressão usada em [[code:...]] (no enunciado e nas
+  alternativas) TEM de existir depois que o código roda, com esse nome exato;
+- o valor entra no meio do LaTeX: um número vai direto ($[[code:a]]$); uma
+  fórmula vem pronta do sympy com latex(expr); texto com \\, _, %, & ou #
+  precisa estar escapado para LaTeX; não ponha $ no valor se o enunciado já
+  tem $ em volta;
+- a conta que o código faz tem de ser EXATAMENTE a que o enunciado pede (mesmas
+  grandezas, unidades, intervalos e arredondamento), e o valor da alternativa
+  correta ([[code:correctAnswer]] ou a variável usada na 1a alternativa) tem de
+  ser a resposta certa para TODOS os valores que o código pode sortear;
+- os distratores calculados pelo código devem ser diferentes da correta e
+  entre si em todos os sorteios;
+- figura: o enunciado usa \\includegraphics{[[code:nome_fig]]} e o código grava
+  em './tmp/' + nome_fig + '.png' um arquivo com nome ÚNICO por sorteio
+  (ex.: nome_fig = 'fig_%d' % random.randrange(10**9)); com plot() do sympy use
+  g = plot(..., show=False) e g.save(...), nunca plt.gcf() antes dele;
+- toda função (def) que usa uma variável definida fora dela declara, na
+  primeira linha do corpo, "global variavel" para CADA uma dessas variáveis;
+  o valor da correta vai em "global correctAnswer" + "correctAnswer = ...";
+- nada de input(), print() de depuração, laços que podem não terminar,
+  leitura de arquivos ou acesso à rede; o código precisa rodar em poucos
+  segundos.
+
+Sua tarefa: corrigir o código para que rode sem erro em TODOS os sorteios e
+continue gerando exatamente a questão que o enunciado descreve. Mude o
+MÍNIMO necessário, mantenha os nomes das variáveis, os comentários do
+professor e o sorteio dos valores. NÃO altere o enunciado nem as
+alternativas: se encontrar uma diferença entre o que o enunciado pede e o que
+o código calcula (ou uma alternativa errada), explique em OBSERVACOES,
+começando por "ATENÇÃO:", e diga o que o professor deve mudar no texto.
+
+Responda SOMENTE neste formato, sem nada antes ou depois:
+<<<CODIGO>>>
+(o código Python COMPLETO corrigido, sem as linhas [[def: e ]], sem ```)
+<<<OBSERVACOES>>>
+(1 a 5 linhas: a causa do erro, o que você mudou e o que o professor deve conferir)
+<<<FIM>>>"""
+
+
+# Exemplo testado (100 sorteios sem erro) de enunciado e código que "conversam".
+FIX_EXAMPLE = (
+    "Enunciado:\n" + 'Um capital de R\\$ [[code:C]] é aplicado a juros compostos de [[code:i]]\\% ao mês durante [[code:n]] meses. Qual é o montante final, em reais, arredondado para centavos?\n\n[[def:\nimport random\n\nC = random.randrange(1000, 5000, 100)   # capital\ni = random.choice([1, 2, 3, 4])         # taxa em % ao mês\nn = random.randint(3, 12)               # meses\n\ndef montante(meses):\n    global C, i                         # variáveis de fora da função\n    return round(C * (1 + i / 100) ** meses, 2)\n\nglobal correctAnswer\ncorrectAnswer = montante(n)                          # o que o enunciado pede\nerrado_simples = round(C * (1 + i * n / 100), 2)     # erro típico: juros simples\nerrado_um_mes = montante(n - 1)                      # erro típico: um mês a menos\nerrado_juros = round(montante(n) - C, 2)             # erro típico: só os juros\n]]' + "\n\nAlternativas (a 1a é a correta):\n"
+    "1. [CORRETA] R\\$ [[code:correctAnswer]]\n2. R\\$ [[code:errado_simples]]\n"
+    "3. R\\$ [[code:errado_um_mes]]\n4. R\\$ [[code:errado_juros]]\n\n"
+    "Repare: cada [[code:...]] do enunciado e das alternativas é uma variável do código; a conta do "
+    "código é a que o enunciado pede; cada distrator nasce de um erro típico; a função declara global "
+    "as variáveis de fora; o \\% e o \\$ estão escapados no LaTeX."
+)
+
+
+def def_block(text):
+    """(início, fim, código) do bloco [[def: ... ]] como o motor o lê: do [[def: até o ÚLTIMO ]]."""
+    text = text or ''
+    i = text.find('[[def:')
+    j = text.rfind(']]')
+    if i < 0 or j < i:
+        return None
+    return i, j + 2, text[i + len('[[def:'):j]
+
+
+def build_fix_prompt(data, error=None, error_line=None, similar=None):
+    """Prompt do modo 'fixcode': o código vai INTEIRO (numerado), com o enunciado e as alternativas
+    em que aparecem os [[code:]], e o erro encontrado ao rodar."""
+    statement = str(data.get('statement') or '')[:STATEMENT_MAX].replace('\r', '')
+    answers = [str((a or {}).get('text') or '').strip()[:ANSWER_MAX] for a in (data.get('answers') or [])[:MAX_ANSWERS]]
+    answers = [a for a in answers if a]
+    qtype = 'QT' if data.get('question_type') == 'QT' else 'QM'
+    instructions = str(data.get('instructions') or '').strip()[:INSTRUCTIONS_MAX] or default_instructions('fixcode', qtype, len(answers))
+    blk = def_block(statement)
+    before = statement[:blk[0]] if blk else statement
+    first_line = before.count('\n') + 1          # linha do texto em que está o [[def:
+    code_lines = ('[[def:' + blk[2] + ']]').split('\n') if blk else []
+    numbered = '\n'.join('%4d | %s' % (first_line + k, ln) for k, ln in enumerate(code_lines))
+    exprs = sorted(set(m.group(0)[len('[[code:'):-2].strip()
+                       for m in _CODE_RE.finditer(before + '\n' + '\n'.join(answers))))
+    parts = ['Instruções do professor: ' + instructions, '',
+             'Tipo: ' + ('dissertativa (QT)' if qtype == 'QT' else 'múltipla escolha (QM)'), '',
+             'Enunciado (LaTeX) antes do código:', '<<<', before.rstrip(), '>>>']
+    if qtype == 'QM' and answers:
+        parts += ['', 'Alternativas (a 1a é a correta):']
+        parts += ['%d. [%s] %s' % (k + 1, 'CORRETA' if k == 0 else 'distrator %d' % k, a) for k, a in enumerate(answers)]
+    parts += ['', 'Expressões [[code:...]] que o código precisa definir/calcular: ' + (', '.join(exprs) or '(nenhuma)'),
+              '', 'Código atual, com o número da linha no texto da questão:', '<<<CODIGO', numbered, 'CODIGO>>>', '']
+    parts += ['EXEMPLO de questão paramétrica correta (só para referência de estilo e de como o enunciado e o '
+              'código conversam; não copie o assunto):', '<<<EXEMPLO', FIX_EXAMPLE, 'EXEMPLO>>>', '']
+    if similar:
+        parts += ['Outra questão paramétrica do MESMO TÓPICO que funciona no MCTest (pode servir de modelo '
+                  'para a forma de gerar valores, figuras e alternativas):', '<<<PARECIDA', similar[:3500], 'PARECIDA>>>', '']
+    if error:
+        parts.append('Erro ao rodar o código no MCTest%s:\n%s' % (' (linha %s)' % error_line if error_line else '', error))
+    else:
+        parts.append('O código rodou sem erro nos sorteios testados: revise-o conforme as instruções do professor '
+                     'e verifique se ele conversa com o enunciado.')
+    return SYSTEM_PROMPT_FIX, '\n'.join(parts)
+
+
+_FIX_SEC_RE = re.compile(r'^[ \t]*<<<\s*(CODIGO|CÓDIGO|OBSERVA[CÇ][OÕ]ES|FIM)\s*>>>[ \t]*$', re.IGNORECASE | re.MULTILINE)
+
+
+def parse_fix_response(content, statement):
+    """Lê <<<CODIGO>>> e põe o código no lugar do [[def:]] do enunciado atual (o resto não muda)."""
+    content = (content or '').replace('\r', '')
+    statement = (statement or '').replace('\r', '')
+    marks = list(_FIX_SEC_RE.finditer(content))
+    code, obs = None, ''
+    for k, m in enumerate(marks):
+        name = m.group(1).upper()
+        body = content[m.end():marks[k + 1].start() if k + 1 < len(marks) else len(content)]
+        if name.startswith('C') and code is None:
+            code = body
+        elif name.startswith('OBSERVA'):
+            obs = _clean(body)
+        elif name == 'FIM':
+            break
+    if code is None:
+        return {'ok': False, 'error': 'A resposta da IA não está no formato esperado (<<<CODIGO>>> ...).',
+                'raw': content[:4000]}
+    code = _clean(code)
+    code = re.sub(r'^\s*\[\[def:[ \t]*\n?', '', code)          # o modelo repetiu o [[def:
+    code = re.sub(r'\n?[ \t]*\]\]\s*$', '', code)
+    code = re.sub(r'^ *\d+ \| ?', '', code, flags=re.MULTILINE) if re.match(r'^ *\d+ \|', code) else code   # copiou a numeração
+    blk = def_block(statement)
+    if not blk:
+        return {'ok': False, 'error': 'A questão não tem bloco [[def: ... ]] para corrigir.'}
+    warnings = []
+    if not code.strip():
+        return {'ok': False, 'error': 'A IA devolveu o código vazio.', 'raw': content[:4000]}
+    if ']]' in code:
+        warnings.append('O código proposto tem "]]": o MCTest termina o [[def:]] no último "]]"; confira.')
+    if re.search(r'\binput\s*\(|\bopen\s*\(|urllib|requests\.', code):
+        warnings.append('O código proposto usa input(), open() ou rede: isso não funciona no MCTest.')
+    new = statement[:blk[0]] + '[[def:\n' + code.strip('\n') + '\n]]' + statement[blk[1]:]
+    return {'ok': True, 'statement': new[:STATEMENT_MAX + 4000], 'answers': [], 'observations': obs[:1500],
+            'warnings': warnings, 'fixcode': True}
+
+
 def default_instructions(mode, qtype, n_answers, topic='', difficulty='', bloom=''):
     """Sugestão de prompt exibida (editável) na página."""
     n_distr = max(3, (n_answers or 5) - 1)
+    if mode == 'fixcode':
+        return ('Corrija o código Python do [[def:]] para que rode sem erro em todos os sorteios, mudando o mínimo '
+                'necessário. Confira se o código calcula exatamente o que o enunciado pede e se cada [[code:]] '
+                'do enunciado e das alternativas existe no código. Não mude o enunciado nem as alternativas: '
+                'aponte nas observações o que estiver incoerente.')
     if qtype == 'QT':
         if mode == 'create':
             return ('Escreva uma questão dissertativa sobre "%s", %s, exigindo o nível de Bloom "%s". '
@@ -531,7 +685,7 @@ def _gc():
         _JOBS.pop(k, None)
 
 
-def start_job(user_id, question_id, system, user, masker, qtype, node_id=None, model=None):
+def start_job(user_id, question_id, system, user, masker, qtype, node_id=None, model=None, parser=None, after=None):
     node = get_node(node_id)
     try:
         allowed = node_models(node)
@@ -556,8 +710,23 @@ def start_job(user_id, question_id, system, user, masker, qtype, node_id=None, m
             job['started'] = time.time()
             try:
                 content, meta = call_ollama(system, user, node, model)
-                result = parse_response(content, masker, qtype)
+                result = parser(content) if parser else parse_response(content, masker, qtype)
                 result['meta'] = meta
+                if after and result.get('ok'):
+                    retry = after(result)   # ex.: testar o código proposto antes de mostrar
+                    if retry:               # falhou: devolve o erro à IA e pede uma 2a tentativa
+                        job['attempt'] = 2
+                        try:
+                            content2, meta2 = call_ollama(system, user + '\n\n' + retry, node, model)
+                            result2 = parser(content2) if parser else parse_response(content2, masker, qtype)
+                        except Exception:   # a 2a tentativa falhou: fica a 1a (com o aviso do teste)
+                            result2 = {'ok': False}
+                        if result2.get('ok'):
+                            result2['meta'] = dict(meta2, seconds=round(meta.get('seconds', 0) + meta2.get('seconds', 0), 1))
+                            after(result2)
+                            result2['attempts'] = 2
+                            if not (result2.get('check') or {}).get('errors') or (result.get('check') or {}).get('errors'):
+                                result = result2
             except AIUnavailable as exc:
                 result = {'ok': False, 'error': str(exc)}
             except Exception as exc:  # nunca derrubar o processo
@@ -574,7 +743,7 @@ def get_job(job_id, user_id):
     if not job or job['user'] != user_id:
         return None
     out = {'status': job['status'],
-           'elapsed': round(time.time() - (job['started'] or job['created']))}
+           'elapsed': round(time.time() - (job['started'] or job['created'])), 'attempt': job.get('attempt', 1)}
     if job['status'] == 'done':
         out['result'] = job['result']
     return out
