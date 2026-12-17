@@ -13,9 +13,15 @@
                             <h5 class="card-title mb-0">{% trans "My Questions List" %}</h5>
 
                             {% if user.groups.all.0.name == 'professor' %}
+<span>
+                                <a href="{% url 'topic:myquestions-warnings' %}" class="btn btn-outline-warning btn-sm mr-1"
+                                   title="{% trans "My questions with warnings: quick checks of all the questions you created" %}">
+                                    <i class="fa fa-stethoscope"></i> {% trans "My questions with warnings" %}
+                                </a>
                                 <a href="{% url 'topic:question-create' %}" class="btn btn-primary btn-sm">
                                     <i class="fas fa-plus"></i> {% trans 'Create a New Question' %}
                                 </a>
+                                </span>
                             {% endif %}
                         </div>
 

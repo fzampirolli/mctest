@@ -1465,6 +1465,65 @@ def question_ai_job(request, pk, job):
     return JsonResponse(out)
 
 
+# Sorteio de exemplo e "Testar código" (página 5.4). Roda o [[def:]] do texto
+# do formulário (ainda não salvo) com o mesmo motor do Criar-Variações do exame; só para quem
+# pode editar a questão (os mesmos que podem salvar e gerar o PDF).
+from topic import param_check as PCHK
+
+
+@login_required
+@require_http_methods(['POST'])
+def question_param(request, pk):
+    question_inst = get_object_or_404(Question, pk=pk)
+    if not _ai_can_edit(request, question_inst):
+        return JsonResponse({'ok': False, 'error': 'forbidden'}, status=403)
+    try:
+        data = json.loads(request.body.decode('utf-8') or '{}')
+    except ValueError:
+        return JsonResponse({'ok': False, 'error': 'bad json'}, status=400)
+    text = str(data.get('statement') or '')[:200000]
+    answers = data.get('answers') if isinstance(data.get('answers'), list) else []
+    answers = [a for a in answers[:30] if isinstance(a, dict)]
+    qtype = 'QT' if data.get('question_type') == 'QT' else 'QM'
+    action = data.get('action')
+    if action == 'test_saved':   # a versão salva (página "Questões com avisos")
+        saved = [{'text': a.answer_text, 'feedback': a.answer_feedback} for a in question_inst.answers2.all()]
+        return JsonResponse(PCHK.test(request.user.pk, question_inst.question_text, saved, question_inst.question_type,
+                                      draws=data.get('draws') or PCHK.TEST_DRAWS, batch=bool(data.get('batch'))))
+    if action == 'sample':
+        return JsonResponse(PCHK.sample(text, answers, qtype))
+    if action == 'test':
+        return JsonResponse(PCHK.test(request.user.pk, text, answers, qtype, draws=data.get('draws') or PCHK.TEST_DRAWS))
+    return JsonResponse({'ok': False, 'error': 'unknown action'}, status=400)
+
+
+@login_required
+def question_warnings(request):
+    """Minhas questões com avisos: verificações rápidas (sem executar código)
+    em todas as questões criadas pelo professor; o "Testar" de cada linha (ou
+    "Testar todas as paramétricas") roda o código pela view question_param."""
+    perms = request.user.get_group_permissions()
+    if not perms or 'topic.change_question' not in perms:
+        return HttpResponse(_('You do not have permission to edit questions.'), status=403)
+    qs = (Question.objects.filter(question_who_created=request.user)
+          .select_related('topic').annotate(num_answers=Count('answers2')).order_by('topic__topic_text', 'id'))
+    rows, total, n_param = [], 0, 0
+    for q in qs:
+        total += 1
+        if '[[def:' in (q.question_text or ''):
+            n_param += 1
+        w = PCHK.static_warnings(q.question_text, q.question_parametric, q.question_type, q.num_answers)
+        rows.append({'q': q, 'warnings': w, 'errors': sum(1 for lv, _m in w if lv == 'error'),
+                     'parametric': '[[def:' in (q.question_text or '')})
+    only = request.GET.get('all') != '1'
+    shown = [r for r in rows if r['warnings']] if only else rows
+    return render(request, 'question/question_warnings.html', {
+        'rows': shown, 'total': total, 'n_param': n_param, 'n_warn': sum(1 for r in rows if r['warnings']),
+        'only_warnings': only,
+        'param_ids': [r['q'].id for r in rows if r['parametric']],
+    })
+
+
 #########################################################
 
 class QuestionCreate(LoginRequiredMixin, generic.CreateView):

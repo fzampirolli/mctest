@@ -249,7 +249,10 @@ class UtilsMC(object):
         return code
 
     @staticmethod
-    def questionParametric(question, answers, exam):
+    def questionParametric(question, answers, exam, namespace_out=None, timeout=None):
+        # namespace_out (dict, opcional): recebe as variáveis do [[def:]] depois de
+        # executado (usado pelo "Testar código" da página Atualizar Questão 5.4).
+        # timeout (s, opcional): limite menor que o padrão para esses testes.
         dt0 = datetime.datetime.now()
         print("questionParametric-00-" + str(dt0))
 
@@ -305,10 +308,10 @@ class UtilsMC(object):
 
             def_thread = threading.Thread(target=_run_def_code, daemon=True)
             def_thread.start()
-            def_thread.join(PARAMETRIC_CODE_TIMEOUT_SECONDS)
+            def_thread.join(timeout or PARAMETRIC_CODE_TIMEOUT_SECONDS)
 
             if def_thread.is_alive():
-                e = (f"Tempo limite de {PARAMETRIC_CODE_TIMEOUT_SECONDS}s excedido ao executar o "
+                e = (f"Tempo limite de {timeout or PARAMETRIC_CODE_TIMEOUT_SECONDS}s excedido ao executar o "
                      f"código [[def: ...]] da questão (possível loop infinito).")
                 e += '\n\n\n\\begin{verbatim}' + '\n'.join(myDef) + '\n\\end{verbatim}'
                 return [f"ERROR in [[def: ... ]]: {e}", "", ""]
@@ -317,6 +320,8 @@ class UtilsMC(object):
                 e = str(exec_error['exc']).replace('<', '$<$').replace('>', '$>$')
                 e += '\n\n\n\\begin{verbatim}' + '\n'.join(myDef) + '\n\\end{verbatim}'
                 return [f"ERROR in [[def: ... ]]: {e}", "", ""]
+            if namespace_out is not None:
+                namespace_out['__ns__'] = exec_namespace
         else:
             return ["ERROR", "ERROR", "ERROR"]
 

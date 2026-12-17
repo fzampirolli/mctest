@@ -403,11 +403,324 @@
             border-radius: 0 0 4px 4px;
         }
 
+        /* ---------- changes dialog / draft banner ---------- */
+        .chg-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(33, 37, 41, .45);
+            z-index: 1050;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 6vh 16px;
+        }
+
+        .chg-box {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, .25);
+            width: min(980px, 100%);
+            max-height: 86vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chg-head, .chg-foot {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--q-line);
+        }
+
+        .chg-foot {
+            border-top: 1px solid var(--q-line);
+            border-bottom: none;
+            justify-content: flex-end;
+        }
+
+        .chg-body {
+            padding: 14px 18px;
+            overflow: auto;
+            font-size: 13px;
+        }
+
+        .chg-body h6 {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            color: var(--q-muted);
+            margin: 14px 0 6px;
+        }
+
+        .chg-body h6:first-child {
+            margin-top: 0;
+        }
+
+        .chg-fields td {
+            padding: 2px 10px 2px 0;
+            vertical-align: top;
+        }
+
+        .draft-banner {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: #fff9db;
+            border: 1px solid #ffe066;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            font-size: 13.5px;
+        }
+
+        /* ---------- code test ---------- */
+        .test-panel {
+            margin-top: 10px;
+            border: 1px solid var(--q-line);
+            border-radius: 6px;
+            background: #fcfcfd;
+            padding: 10px 14px;
+            font-size: 13px;
+        }
+
+        .test-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+
+        .draws-badge {
+            display: inline-block;
+            margin-left: 4px;
+            padding: 0 6px;
+            border-radius: 8px;
+            background: #d3f9d8;
+            color: #1b5e20;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        #testCodeBtn:hover .draws-badge {
+            background: white;
+        }
+
+        .draws-pick {
+            display: inline-flex;
+            align-items: center;
+            font-size: 12px;
+        }
+
+        .draws-pick-label {
+            color: var(--q-muted);
+            margin-right: 6px;
+        }
+
+        .draws-pick button {
+            border: 1px solid var(--q-line);
+            background: white;
+            color: #495057;
+            padding: 1px 9px;
+            font-size: 12px;
+            margin-left: -1px;
+            cursor: pointer;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .draws-pick button:first-of-type {
+            border-radius: 12px 0 0 12px;
+        }
+
+        .draws-pick button:last-of-type {
+            border-radius: 0 12px 12px 0;
+        }
+
+        .draws-pick button:hover {
+            background: #edf2ff;
+        }
+
+        .draws-pick button.active {
+            background: #2b8a3e;
+            border-color: #2b8a3e;
+            color: white;
+            position: relative;
+        }
+
+        .draws-pick button:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        .test-stale {
+            font-size: 11px;
+            background: #fff3bf;
+            border-radius: 10px;
+            padding: 1px 8px;
+            color: #6d5200;
+        }
+
+        .test-items {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .test-items li {
+            display: flex;
+            gap: 8px;
+            padding: 3px 0;
+            line-height: 1.4;
+        }
+
+        .test-items .ti-icon {
+            flex: 0 0 18px;
+            text-align: center;
+        }
+
+        .test-items li.error {
+            color: #a61e1e;
+        }
+
+        .test-items li.warn {
+            color: #7a5a00;
+        }
+
+        .test-items li.info {
+            color: var(--q-muted);
+        }
+
+        .test-items code {
+            white-space: pre-wrap;
+        }
+
+        /* ---------- preview modes / VPL cases ---------- */
+        .pv-modes {
+            display: inline-flex;
+            align-items: center;
+            gap: 0;
+            font-weight: 400;
+        }
+
+        .pv-mode {
+            border: 1px solid var(--q-line);
+            background: white;
+            font-size: 11px;
+            padding: 1px 8px;
+            color: var(--q-muted);
+            cursor: pointer;
+        }
+
+        .pv-mode:first-child {
+            border-radius: 10px 0 0 10px;
+        }
+
+        .pv-mode:nth-child(2) {
+            border-radius: 0 10px 10px 0;
+            border-left: none;
+        }
+
+        .pv-mode.active {
+            background: var(--q-primary);
+            border-color: var(--q-primary);
+            color: white;
+        }
+
+        .pv-redraw {
+            border: none;
+            background: none;
+            color: var(--q-primary);
+            margin-left: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .pv-error {
+            font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+            font-size: 13px;
+            background: #fff5f5;
+            border: 1px solid #ffc9c9;
+            border-radius: 4px;
+            padding: 8px 10px;
+            color: #a61e1e;
+            white-space: pre-wrap;
+        }
+
+        .pv-cases {
+            font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+            margin-top: 12px;
+            font-size: 12px;
+        }
+
+        .pv-cases table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .pv-cases th {
+            text-align: left;
+            font-weight: 600;
+            color: var(--q-muted);
+            border-bottom: 1px solid var(--q-line);
+            padding: 3px 6px;
+        }
+
+        .pv-cases td {
+            vertical-align: top;
+            border-bottom: 1px solid #f1f3f5;
+            padding: 3px 6px;
+        }
+
+        .pv-cases td pre {
+            margin: 0;
+            padding: 2px 6px;
+            font-size: 11.5px;
+            max-height: 90px;
+            overflow: auto;
+        }
+
         /* ---------- live preview ---------- */
         .editor-split.split-on {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: minmax(200px, var(--split-left, 1fr)) 8px minmax(200px, var(--split-right, 1fr));
             gap: 0;
+        }
+
+        .split-handle {
+            cursor: col-resize;
+            background: var(--q-soft);
+            border-top: 1px solid #ced4da;
+            border-bottom: 1px solid #ced4da;
+            position: relative;
+            touch-action: none;
+        }
+
+        .split-handle::after {
+            content: "";
+            position: absolute;
+            left: 3px;
+            top: 50%;
+            width: 2px;
+            height: 36px;
+            margin-top: -18px;
+            border-radius: 1px;
+            background: #adb5bd;
+        }
+
+        .split-handle:hover, .split-handle:focus, .split-handle.dragging {
+            background: #dbe4ff;
+            outline: none;
+        }
+
+        .split-handle:hover::after, .split-handle.dragging::after {
+            background: var(--q-primary);
+        }
+
+        body.split-dragging {
+            cursor: col-resize;
+            user-select: none;
         }
 
         .editor-split.split-on #id_question_text {
@@ -418,6 +731,10 @@
         @media (max-width: 991px) {
             .editor-split.split-on {
                 grid-template-columns: 1fr;
+            }
+
+            .editor-split.split-on .split-handle {
+                display: none !important;
             }
         }
 
@@ -980,6 +1297,10 @@
                                    title="Voltar para Versão Antiga (5.3)">
                                     <i class="fa fa-history"></i> {% trans "version" %} 5.3
                                 </a>
+                                <a href="{% url 'topic:myquestions-warnings' %}" class="btn btn-outline-secondary"
+                                   title="{% trans "My questions with warnings: quick checks of all the questions you created" %}">
+                                    <i class="fa fa-stethoscope"></i>
+                                </a>
                                 <a title="{% trans "Back to the list of my questions (unsaved changes are lost)" %}" href="{% url 'topic:myquestions-list' %}" class="btn btn-outline-secondary">
                                     <i class="fa fa-arrow-left"></i> {% trans "Back" %}
                                 </a>
@@ -1018,13 +1339,13 @@
                                 <a title="{% trans "Parametric or not: go to the Description" %}" class="chip" data-jump="#secDescription">
                                     🎲 <span id="chipParam"></span>
                                 </a>
-                                <a title="{% trans "Number of answers: go to the Answers" %}" class="chip" data-jump="#secAnswers">
+                                <a title="{% trans "Number of answers: go to the Answers" %}" class="chip qm-only" data-jump="#secAnswers">
                                     ✅ <span id="chipAnswers"></span>
                                 </a>
-                                <a title="{% trans "Accuracy in the corrected exams: go to Statistics" %}" class="chip" data-jump="#secStats">
+                                <a title="{% trans "Accuracy in the corrected exams: go to Statistics" %}" class="chip qm-only" data-jump="#secStats">
                                     📊 <span id="chipAcc"></span>
                                 </a>
-                                <a class="chip" data-jump="#secStats" id="chipIRT">
+                                <a class="chip qm-only" data-jump="#secStats" id="chipIRT">
                                     <svg width="46" height="16" viewBox="0 0 46 16" aria-hidden="true">
                                         <path id="sparkPath" d="" fill="none" stroke="#667eea" stroke-width="1.6"
                                               stroke-linecap="round"/>
@@ -1325,7 +1646,13 @@
                                                     style="font-family:inherit;">
                                                 <i class="fa fa-book"></i> {% trans "Syntax help" %}
                                             </button>
-                                            <button type="button" class="btn btn-sm btn-outline-primary ml-auto" id="previewToggle"
+                                            <button type="button" class="btn btn-sm btn-outline-success ml-auto mr-1" id="testCodeBtn"
+                                                    style="font-family:inherit;display:none;"
+                                                    title="{% trans "Run the [[def:]] code several times (with the text as it is now, even unsaved) and check errors, repeated answers and the VPL test cases; choose how many draws in the test panel" %}">
+                                                <i class="fa fa-play"></i> {% trans "Test code" %}
+                                                <span class="draws-badge" id="testDrawsLabel">20×</span>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-primary" id="previewToggle"
                                                     style="font-family:inherit;" aria-pressed="false"
                                                     title="{% trans "Show, side by side, how the student will see the question (approximate preview; the PDF is the final word)" %}">
                                                 <i class="fa fa-eye"></i> {% trans "Preview" %}
@@ -1335,10 +1662,21 @@
                                             <div class="editor-pane">
                                                 {% render_field form.question_text class+="form-control" rows="16" spellcheck="false" %}
                                             </div>
+                                            <div class="split-handle" id="splitHandle" role="separator" aria-orientation="vertical"
+                                                 tabindex="0" style="display:none;"
+                                                 title="{% trans "Drag to resize the editor and the preview (double click: half and half; arrows also work)" %}"></div>
                                             <div class="preview-pane" id="previewPane" style="display:none;"
                                                  aria-live="polite" aria-label="{% trans "Preview" %}">
                                                 <div class="preview-head">
                                                     <span><i class="fa fa-eye"></i> {% trans "How the student sees it" %}</span>
+                                                    <span class="pv-modes" id="pvModes" style="display:none;">
+                                                        <button type="button" class="pv-mode active" data-mode="code"
+                                                                title="{% trans "Show the [[code:]] markers, without running the code" %}">{% trans "markers" %}</button><button
+                                                            type="button" class="pv-mode" data-mode="sample"
+                                                            title="{% trans "Run the [[def:]] code and show one version as a student receives it" %}">🎲 {% trans "drawn values" %}</button>
+                                                        <button type="button" class="pv-redraw" id="pvRedraw" style="display:none;"
+                                                                title="{% trans "Draw another version (another student)" %}"><i class="fa fa-refresh"></i></button>
+                                                    </span>
                                                     <small>{% trans "approximate · the PDF is the final word" %}</small>
                                                 </div>
                                                 <div class="preview-body" id="previewBody"></div>
@@ -1346,6 +1684,25 @@
                                         </div>
                                         {{ form.question_text.errors }}
                                         <div id="lintBox" class="lint lint-warn"></div>
+                                        <div id="testPanel" class="test-panel" style="display:none;" aria-live="polite">
+                                            <div class="test-head">
+                                                <b><i class="fa fa-flask"></i> {% trans "Code test" %}</b>
+                                                <span class="draws-pick" role="radiogroup" aria-label="{% trans "number of draws" %}"
+                                                      title="{% trans "How many times to run the code: more draws find rare problems, but take longer" %}">
+                                                    <span class="draws-pick-label">{% trans "draws" %}:</span>
+                                                    <button type="button" data-draws="5">5</button><button type="button" data-draws="10">10</button><button
+                                                        type="button" data-draws="20">20</button><button type="button" data-draws="50">50</button><button
+                                                        type="button" data-draws="100">100</button><button type="button" data-draws="1000">1000</button>
+                                                </span>
+                                                <span id="testSummary" class="text-muted"></span>
+                                                <span id="testStale" class="test-stale" style="display:none;">{% trans "the text changed since this test" %}</span>
+                                                <button type="button" class="btn btn-link btn-sm p-0 ml-auto" id="testAgain"
+                                                        title="{% trans "Run the test again" %}"><i class="fa fa-refresh"></i> {% trans "test again" %}</button>
+                                                <button type="button" class="close ml-2" id="testClose" aria-label="close"
+                                                        title="{% trans "Close" %}">&times;</button>
+                                            </div>
+                                            <ul id="testItems" class="test-items"></ul>
+                                        </div>
 
                                         <div class="syntax-help mt-3" id="syntaxHelp" style="display:none;">
                                             <div class="row">
@@ -1730,10 +2087,37 @@ x0 = random.choice([3, 4, 5, 6, 7])
                                 {% trans "Contact your discipline coordinator" %}
                             </p>
 
+                            <!-- ===== Changes since the saved version ===== -->
+                            <div class="chg-overlay" id="chgOverlay" style="display:none;" role="dialog" aria-modal="true"
+                                 aria-labelledby="chgTitle">
+                                <div class="chg-box">
+                                    <div class="chg-head">
+                                        <b id="chgTitle"><i class="fa fa-columns"></i> {% trans "Changes not saved yet" %}</b>
+                                        <span class="ai-diff-legend small"><ins>{% trans "added" %}</ins> <del>{% trans "removed" %}</del></span>
+                                        <button type="button" class="close ml-auto" id="chgClose" aria-label="close"
+                                                title="{% trans "Close" %}">&times;</button>
+                                    </div>
+                                    <div class="chg-body" id="chgBody"></div>
+                                    <div class="chg-foot">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" id="chgRevert"
+                                                title="{% trans "Discard all unsaved changes and reload the saved version" %}">
+                                            <i class="fa fa-undo"></i> {% trans "Discard changes" %}</button>
+                                        <button type="button" class="btn btn-sm btn-success" id="chgSave"
+                                                title="{% trans "Save Changes" %}"><i class="fa fa-save"></i> {% trans "Save Changes" %}</button>
+                                    </div>
+                                </div>
+                            </div>
+
                             <!-- ===== Sticky action bar: the ONLY Save button ===== -->
                             <div class="action-bar" id="actionBar">
                                 <div class="dirty-indicator" id="dirtyIndicator" aria-live="polite">
                                     <span class="dot"></span><span id="dirtyText">{% trans "No unsaved changes" %}</span>
+                                    <button type="button" class="btn btn-link btn-sm py-0" id="showChanges" style="display:none;"
+                                            title="{% trans "See what changed compared with the saved version, before saving" %}">
+                                        <i class="fa fa-columns"></i> {% trans "see changes" %}</button>
+                                    <span id="draftSaved" class="text-muted small" style="display:none;"
+                                          title="{% trans "Your unsaved edits are kept in this browser: if the page closes, you can recover them" %}">
+                                        · <i class="fa fa-floppy-o"></i> {% trans "draft kept in this browser" %}</span>
                                 </div>
                                 <div>
                                     <a title="{% trans "Terms of use of MCTest" %}" href="{% url 'main:According' %}" class="btn btn-sm btn-link text-muted">{% trans "According" %}</a>
@@ -2053,6 +2437,7 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     $('#answersLint').html(w.map(function (x) { return '⚠️ ' + $('<span>').text(x).html(); }).join('<br>')).toggle(w.length > 0);
                     $('#answersMeta').text('(' + n + ')');
                     $('#chipAnswers').text(isQT ? 'QT' : n + ' ' + T.answers);
+                    $('.qm-only').toggle(!isQT);   // accuracy, IRT and answers only make sense for multiple choice (QM)
                     $('#chipType').html('<b>' + (isQT ? 'QT' : 'QM') + '</b> · ' +
                         $('<span>').text($('#id_question_type option:selected').text()).html());
                     return w.length;
@@ -2602,6 +2987,9 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     return out.replace(/<\/del><del>/g, '').replace(/<\/ins><ins>/g, '');
                 }
 
+                window.MCTestQ = window.MCTestQ || {};
+                window.MCTestQ.wordDiff = wordDiff;
+
                 var view = 'diff';
                 function renderStatement() {
                     if (!proposal) return;
@@ -2731,6 +3119,19 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     paramNote: "{% trans "Highlighted values are drawn for each student by the [[def:]] code; run Create-PDF to see real values." %}",
                     shuffled: "{% trans "In the exam, the answers are shuffled; here the first one is the correct one (✔)." %}",
                     image: "{% trans "image" %}",
+                    vplHidden: "{% trans "VPL test cases (hidden in the PDF; see them with 🎲 drawn values)" %}",
+                    drawing: "{% trans "running the [[def:]] code..." %}",
+                    slowDraw: "{% trans "the code is taking long ({s} s); Create-Variations (in the exam) accepts up to 30 s per draw..." %}",
+                    drawnNote: "{% trans "One version drawn now with the text as it is in the editor (not saved). Each student gets another one." %}",
+                    codeError: "{% trans "The code failed in this draw:" %}",
+                    vplTitle: "{% trans "VPL test cases" %}",
+                    vplOf: "{% trans "showing {a} of {b}" %}",
+                    input: "{% trans "input" %}",
+                    output: "{% trans "expected output" %}",
+                    netError: "{% trans "Could not talk to MCTest. Check the connection and try again." %}",
+                    testing: "{% trans "running the code {n} times..." %}",
+                    draws: "{% trans "draws" %}",
+                    msAvg: "{% trans "ms on average" %}",
                     empty: "{% trans "(empty description)" %}"
                 };
                 var KATEX = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/';
@@ -2782,8 +3183,14 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     }
                     h = h.replace(/\\includegraphics(\[[^\]]*\])?\{([^{}]*)\}/g, '<span class="pv-img"><i class="fa fa-picture-o"></i> ' + esc(P.image) + ': $2</span>')
                         .replace(/\\begin\{itemize\}(\[[^\]]*\])?/g, '<ul>').replace(/\\end\{itemize\}/g, '</ul>')
-                        .replace(/\\begin\{enumerate\}(\[[^\]]*\])?/g, '<ol>').replace(/\\end\{enumerate\}/g, '</ol>')
-                        .replace(/\\item(\[[^\]]*\])?\s*/g, '<li>')
+                        .replace(/\\(?:itemsep|parskip|parsep|topsep|partopsep)\s*=?\s*-?[\d.]+\s*(?:pt|em|ex|mm|cm)?/g, '')
+                        .replace(/\\begin\{enumerate\}(\[[^\]]*\])?/g, function (m, opt) {
+                            // enumitem labels: (\Roman*) -> I, II...; \roman -> i; \Alph -> A; \alph -> a
+                            var t = !opt ? '' : /\\Roman/.test(opt) ? 'I' : /\\roman/.test(opt) ? 'i' : /\\Alph/.test(opt) ? 'A' : /\\alph/.test(opt) ? 'a' : '';
+                            return t ? '<ol type="' + t + '">' : '<ol>';
+                        })
+                        .replace(/\\end\{enumerate\}/g, '</ol>')
+                        .replace(/\\item(?![a-zA-Z])(\[[^\]]*\])?\s*/g, '<li>')
                         .replace(/\\begin\{center\}/g, '<div style="text-align:center">').replace(/\\end\{center\}/g, '</div>')
                         .replace(/\\(?:begin|end)\{[a-zA-Z*]+\}(\[[^\]]*\])?(\{[^{}]*\})?/g, '')
                         .replace(/\\\\(\[[^\]]*\])?/g, '<br>')
@@ -2808,12 +3215,18 @@ x0 = random.choice([3, 4, 5, 6, 7])
                 function convert(src, inline) {
                     var blocks = [];
                     var t = src.replace(/\r/g, '');
-                    t = t.replace(/(^|[^\\])%.*$/gm, '$1');                     // LaTeX comments
+                    t = t.replace(/^[ \t]*%.*$/gm, '');                        // whole-line comments (e.g. a commented-out \begin{verbatim})
+                    t = t.replace(/\\begin\{comment\}[\s\S]*?\\end\{comment\}/g, function (m) {
+                        if (!/moodle_cases|"input"/.test(m)) return '';
+                        blocks.push('<div class="pv-note">🧪 ' + esc(P.vplHidden) + '</div>');
+                        return '\u0003' + (blocks.length - 1) + '\u0004';
+                    });
                     t = t.replace(/\\begin\{(verbatim|lstlisting|minted)\}(\[[^\]]*\])?(\{[^}]*\})?\n?([\s\S]*?)\\end\{\1\}/g,
                         function (m, env, o1, o2, body) {
                             blocks.push('<pre>' + esc(body.replace(/\n$/, '')).replace(CODE_RE, function (mm, e) { return chip(e); }) + '</pre>');
                             return '\u0003' + (blocks.length - 1) + '\u0004';
                         });
+                    t = t.replace(/(^|[^\\])%.*$/gm, '$1');                     // LaTeX comments (after verbatim: % is literal there)
                     t = t.replace(/\\begin\{tabular\*?\}(\{[^}]*\})+([\s\S]*?)\\end\{tabular\*?\}/g, function (m, spec, body) {
                         blocks.push(tabularHtml(body));
                         return '\u0003' + (blocks.length - 1) + '\u0004';
@@ -2833,8 +3246,97 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     return out.replace(/\u0003(\d+)\u0004/g, function (m, i) { return blocks[+i]; });
                 }
 
+                // ----- 🎲 drawn values: the server runs the [[def:]] code (same engine as Create-Variations in the exam)
+                var mode = 'code', sample = null, sampleFor = null, sampleBusy = false, sampleTimer = null;
+                var csrfTok = $('#mainForm input[name=csrfmiddlewaretoken]').val() || $('input[name=csrfmiddlewaretoken]').first().val();
+
+                function formPayload(action) {
+                    var answers = [];
+                    $('#answersWrapper .answer-row').each(function () {
+                        var $t = $(this).find('textarea');
+                        if (($t.eq(0).val() || '').trim() && !$(this).find('.answer-delete').is(':checked'))
+                            answers.push({text: $t.eq(0).val(), feedback: $t.eq(1).val() || ''});
+                    });
+                    return JSON.stringify({action: action, statement: $('#id_question_text').val() || '',
+                        question_type: $('#id_question_type').val(), answers: answers});
+                }
+                window.MCTestQ = window.MCTestQ || {};
+                window.MCTestQ.formPayload = formPayload;
+                window.MCTestQ.csrf = csrfTok;
+
+                function isParamText() { return /\[\[def:/i.test($('#id_question_text').val() || ''); }
+
+                function fetchSample() {
+                    if (sampleBusy) return;
+                    sampleBusy = true;
+                    var payload = formPayload('sample'), t0 = Date.now();
+                    var slowTimer = setInterval(function () {
+                        var secs = Math.round((Date.now() - t0) / 1000);
+                        if (secs >= 4) $('#pvDrawing').text(P.slowDraw.replace('{s}', secs));
+                    }, 1000);
+                    $('#pvRedraw i').addClass('fa-spin');
+                    $.ajax({url: '../param/', method: 'POST', contentType: 'application/json', headers: {'X-CSRFToken': csrfTok},
+                        data: payload, timeout: 45000}).done(function (r) {
+                        sample = r; sampleFor = payload;
+                    }).fail(function () {
+                        sample = {error: P.netError}; sampleFor = payload;
+                    }).always(function () {
+                        sampleBusy = false;
+                        clearInterval(slowTimer);
+                        $('#pvRedraw i').removeClass('fa-spin');
+                        render();
+                    });
+                }
+
+                function setMode(m) {
+                    mode = m;
+                    $('.pv-mode').each(function () { $(this).toggleClass('active', $(this).data('mode') === m); });
+                    $('#pvRedraw').toggle(m === 'sample');
+                    try { localStorage.setItem('mctest.q54.pvmode', m); } catch (e) {}
+                    if (m === 'sample') { sample = null; fetchSample(); }
+                    render();
+                }
+                $('#pvModes').on('click', '.pv-mode', function () { setMode($(this).data('mode')); });
+                $('#pvRedraw').on('click', function () { sample = null; fetchSample(); render(); });
+
+                function answersHtml(items) {
+                    if (!items.length) return '';
+                    return '<ol class="pv-answers">' + items.map(function (a, i) {
+                        return '<li' + (i === 0 ? ' class="pv-correct"' : '') + '><span class="pv-letter">' +
+                            String.fromCharCode(65 + i) + ')' + (i === 0 ? ' ✔' : '') + '</span><span>' + convert(a, true) + '</span></li>';
+                    }).join('') + '</ol><div class="pv-note">' + esc(P.shuffled) + '</div>';
+                }
+
+                function casesHtml(v) {
+                    var head = esc(P.vplTitle) + ' · ' + esc(P.vplOf.replace('{a}', v.cases.length).replace('{b}', v.total));
+                    return '<div class="pv-cases"><div class="pv-note" style="border:none;margin:0 0 4px;padding:0;">🧪 ' + head + '</div>' +
+                        '<table><thead><tr><th>#</th><th>' + esc(P.input) + '</th><th>' + esc(P.output) + '</th></tr></thead><tbody>' +
+                        v.cases.map(function (c, i) {
+                            return '<tr><td>' + (i + 1) + '</td><td><pre>' + esc(c.input) + '</pre></td><td><pre>' + esc(c.output) + '</pre></td></tr>';
+                        }).join('') + '</tbody></table></div>';
+                }
+
+                function renderSample() {
+                    if (!sample) return '<p class="text-muted"><i class="fa fa-circle-o-notch fa-spin"></i> <span id="pvDrawing">' + esc(P.drawing) + '</span></p>';
+                    if (sample.error) return '<div class="pv-error"><b>' + esc(P.codeError) + '</b>\n' + esc(sample.error) + '</div>';
+                    // the VPL cases are shown as a table below, so drop the hidden comment block here
+                    var html = convert((sample.statement || '').replace(/\\begin\{comment\}[\s\S]*?\\end\{comment\}/g, ''));
+                    if ($('#id_question_type').val() !== 'QT') html += answersHtml(sample.answers || []);
+                    if (sample.vpl_error) html += '<div class="pv-error mt-2">' + esc(sample.vpl_error) + '</div>';
+                    if (sample.vpl) html += casesHtml(sample.vpl);
+                    html += '<div class="pv-note">🎲 ' + esc(P.drawnNote) + (sample.ms != null ? ' (' + sample.ms + ' ms)' : '') + '</div>';
+                    return html;
+                }
+
                 function render() {
                     var text = $('#id_question_text').val() || '';
+                    $('#pvModes').toggle(isParamText());
+                    if (mode === 'sample' && isParamText()) {
+                        var el0 = document.getElementById('previewBody');
+                        el0.innerHTML = renderSample();
+                        typeset(el0);
+                        return;
+                    }
                     var cut = text.search(/\[\[def:/i);
                     var isParam = cut > -1 || CODE_RE.test(text);
                     CODE_RE.lastIndex = 0;
@@ -2857,6 +3359,10 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     if (isParam) html += '<div class="pv-note">🎲 ' + esc(P.paramNote) + '</div>';
                     var el = document.getElementById('previewBody');
                     el.innerHTML = html;
+                    typeset(el);
+                }
+
+                function typeset(el) {
                     if (window.renderMathInElement) {
                         try {
                             window.renderMathInElement(el, {
@@ -2869,18 +3375,60 @@ x0 = random.choice([3, 4, 5, 6, 7])
                 }
 
                 function schedule() {
+                    $('#testCodeBtn').toggle(isParamText());
+                    if ($('#testPanel').is(':visible')) $('#testStale').show();
                     if (!open) return;
                     clearTimeout(timer);
                     timer = setTimeout(render, 250);
+                    if (mode === 'sample' && isParamText()) {
+                        clearTimeout(sampleTimer);
+                        sampleTimer = setTimeout(function () {
+                            if (formPayload('sample') !== sampleFor) fetchSample();
+                        }, 1500);
+                    }
                 }
+
+                // ----- draggable divider between editor and preview
+                var split = 0.5;
+                try { split = parseFloat(localStorage.getItem('mctest.q54.split')) || 0.5; } catch (e) {}
+                function applySplit(r) {
+                    split = Math.min(0.8, Math.max(0.2, r));
+                    var el = document.getElementById('editorSplit');
+                    el.style.setProperty('--split-left', split + 'fr');
+                    el.style.setProperty('--split-right', (1 - split) + 'fr');
+                    $('#splitHandle').attr('aria-valuenow', Math.round(split * 100));
+                }
+                function saveSplit() { try { localStorage.setItem('mctest.q54.split', split); } catch (e) {} }
+                applySplit(split);
+                $('#splitHandle').on('pointerdown', function (e) {
+                    e.preventDefault();
+                    var handle = this, box = document.getElementById('editorSplit').getBoundingClientRect();
+                    handle.setPointerCapture(e.originalEvent.pointerId);
+                    $(handle).addClass('dragging'); $('body').addClass('split-dragging');
+                    function move(ev) { applySplit((ev.clientX - box.left) / box.width); }
+                    function up() {
+                        $(handle).removeClass('dragging'); $('body').removeClass('split-dragging');
+                        handle.removeEventListener('pointermove', move);
+                        handle.removeEventListener('pointerup', up);
+                        saveSplit();
+                    }
+                    handle.addEventListener('pointermove', move);
+                    handle.addEventListener('pointerup', up);
+                }).on('dblclick', function () { applySplit(0.5); saveSplit(); })
+                  .on('keydown', function (e) {
+                    if (e.key === 'ArrowLeft') { applySplit(split - 0.05); saveSplit(); e.preventDefault(); }
+                    if (e.key === 'ArrowRight') { applySplit(split + 0.05); saveSplit(); e.preventDefault(); }
+                });
 
                 function setOpen(v) {
                     open = v;
+                    $('#splitHandle').toggle(v);
                     $('#previewPane').toggle(v);
                     $('#editorSplit').toggleClass('split-on', v);
                     $('#previewToggle').toggleClass('active', v).attr('aria-pressed', v ? 'true' : 'false');
                     try { localStorage.setItem('mctest.q54.preview', v ? '1' : '0'); } catch (e) {}
                     if (v) loadKatex(render);
+                    if (v && mode === 'sample' && isParamText() && !sample) fetchSample();
                 }
 
                 $('#previewToggle').on('click', function () { setOpen(!open); });
@@ -2889,9 +3437,219 @@ x0 = random.choice([3, 4, 5, 6, 7])
                 $('#answersWrapper').on('click', '.btn-make-correct', schedule);
                 $('#addAnswerBtn, #aiApplyAll, #aiApplyStatement, #aiApplyAnswers').on('click', schedule);
                 $('#id_question_type').on('change', schedule);
+                // ----- ▶ Test code (number of draws chosen in the panel, remembered in this browser)
+                var draws = 20;
+                try { draws = parseInt(localStorage.getItem('mctest.q54.draws'), 10) || 20; } catch (e) {}
+                function showDraws() {
+                    $('#testDrawsLabel').text(draws + '×');
+                    $('.draws-pick button').each(function () {
+                        var on = parseInt($(this).data('draws'), 10) === draws;
+                        $(this).toggleClass('active', on).attr('aria-checked', on ? 'true' : 'false').attr('role', 'radio');
+                    });
+                }
+                showDraws();
+                $('.draws-pick').on('click', 'button', function () {
+                    draws = parseInt($(this).data('draws'), 10);
+                    try { localStorage.setItem('mctest.q54.draws', draws); } catch (e) {}
+                    showDraws();
+                    runTest();
+                });
+
+                function runTest() {
+                    var $b = $('#testCodeBtn').prop('disabled', true);
+                    $b.find('i').attr('class', 'fa fa-circle-o-notch fa-spin');
+                    $('#testPanel').show();
+                    $('#testStale').hide();
+                    $('#testSummary').html('<i class="fa fa-circle-o-notch fa-spin"></i> ' + esc(P.testing.replace('{n}', draws)));
+                    $('#testItems').empty();
+                    $('.draws-pick button').prop('disabled', true);
+                    var body = JSON.parse(formPayload('test'));
+                    body.draws = draws;
+                    $.ajax({url: '../param/', method: 'POST', contentType: 'application/json', headers: {'X-CSRFToken': csrfTok},
+                        data: JSON.stringify(body), timeout: 150000}).done(function (r) {
+                        if (!r.ok) { $('#testItems').html('<li class="error"><span class="ti-icon">❌</span><span>' + esc(r.error || '') + '</span></li>'); return; }
+                        var icon = {ok: '✅', warn: '⚠️', error: '❌', info: 'ℹ️'};
+                        $('#testSummary').text(r.draws ? r.draws + ' ' + P.draws + ' · ' + r.ms_avg + ' ' + P.msAvg : '');
+                        $('#testItems').html((r.items || []).map(function (it) {
+                            return '<li class="' + esc(it.level) + '"><span class="ti-icon">' + (icon[it.level] || '•') + '</span><span>' + esc(it.msg) + '</span></li>';
+                        }).join(''));
+                    }).fail(function () {
+                        $('#testSummary').text('');
+                        $('#testItems').html('<li class="error"><span class="ti-icon">❌</span><span>' + esc(P.netError) + '</span></li>');
+                    }).always(function () {
+                        $b.prop('disabled', false).find('i').attr('class', 'fa fa-play');
+                        $('.draws-pick button').prop('disabled', false);
+                    });
+                }
+                $('#testCodeBtn, #testAgain').on('click', runTest);
+                $('#testClose').on('click', function () { $('#testPanel').hide(); });
+                $('#testCodeBtn').toggle(isParamText());
+
                 var pref = null;
                 try { pref = localStorage.getItem('mctest.q54.preview'); } catch (e) {}
+                try { if (localStorage.getItem('mctest.q54.pvmode') === 'sample') { mode = 'sample'; } } catch (e) {}
+                $('.pv-mode').each(function () { $(this).toggleClass('active', $(this).data('mode') === mode); });
+                $('#pvRedraw').toggle(mode === 'sample');
                 if (pref === '1') setOpen(true);
+            });
+        })(window.jQuery);
+    </script>
+
+    <script>
+        /* ===== "see changes" before saving + draft kept in this browser ===== */
+        (function ($) {
+            $(function () {
+                var $form = $('#mainForm');
+                if (!$form.length) return;
+                var C = {
+                    statement: "{% trans "Description" %}",
+                    answers: "{% trans "Answers" %}",
+                    other: "{% trans "Other fields" %}",
+                    nothing: "{% trans "No changes." %}",
+                    newAns: "{% trans "new" %}",
+                    removed: "{% trans "will be deleted" %}",
+                    draftFound: "{% trans "There is an unsaved draft of this question in this browser, from" %}",
+                    recover: "{% trans "Recover draft" %}",
+                    discard: "{% trans "Discard draft" %}",
+                    compare: "{% trans "The draft differs from the saved version in:" %}",
+                    revertConfirm: "{% trans "Discard all unsaved changes?" %}"
+                };
+                // a transformed/filtered ancestor would clip a position:fixed overlay: keep it at <body> level
+                $('#chgOverlay').appendTo('body');
+                var KEY = 'mctest.q54.draft.{{ questioninst.pk }}';
+                var lastSaved = '{{ questioninst.question_last_update|date:"c" }}';
+
+                function esc(t) { return $('<span>').text(t == null ? '' : t).html(); }
+
+                function snapshot() {
+                    var rows = $('#answersWrapper .answer-row').map(function () {
+                        var $t = $(this).find('textarea');
+                        return {a: $t.eq(0).val() || '', f: $t.eq(1).val() || '', d: $(this).find('.answer-delete').is(':checked'),
+                            isNew: !$(this).find('input[name$="-id"]').val()};
+                    }).get();
+                    var fields = {};
+                    $form.find('select, input[type=text], input[type=number], textarea').not('#answersWrapper *').each(function () {
+                        if (this.name && this.name !== 'question_text') fields[this.name] = $(this).val();
+                    });
+                    return {text: $('#id_question_text').val() || '', rows: rows, fields: fields};
+                }
+
+                var saved = snapshot();
+
+                function labelFor(name) {
+                    var $el = $form.find('[name="' + name + '"]');
+                    var l = $form.find('label[for="' + $el.attr('id') + '"]').first().text().replace(/\?/g, '').trim();
+                    return l || name;
+                }
+
+                function displayVal(name, v) {
+                    var $el = $form.find('[name="' + name + '"]');
+                    if ($el.is('select')) return $el.find('option').filter(function () { return this.value == v; }).text() || v;
+                    return v;
+                }
+
+                function diffHtml(a, b) {
+                    var cur = snapshot(), html = '', W = window.MCTestQ && window.MCTestQ.wordDiff;
+                    var fieldRows = Object.keys(b.fields).filter(function (k) { return (a.fields[k] || '') !== (b.fields[k] || ''); });
+                    if (fieldRows.length) {
+                        html += '<h6>' + esc(C.other) + '</h6><table class="chg-fields">' + fieldRows.map(function (k) {
+                            return '<tr><td><b>' + esc(labelFor(k)) + '</b></td><td><del>' + esc(displayVal(k, a.fields[k])) +
+                                '</del> → <ins>' + esc(displayVal(k, b.fields[k])) + '</ins></td></tr>';
+                        }).join('') + '</table>';
+                    }
+                    if (a.text !== b.text) {
+                        html += '<h6>' + esc(C.statement) + '</h6><pre class="ai-pre">' + (W ? W(a.text.replace(/\r/g, ''), b.text.replace(/\r/g, '')) : esc(b.text)) + '</pre>';
+                    }
+                    var ans = '';
+                    var n = Math.max(a.rows.length, b.rows.length);
+                    for (var i = 0; i < n; i++) {
+                        var x = a.rows[i] || {a: '', f: '', d: false}, y = b.rows[i] || {a: '', f: '', d: false};
+                        if (x.a === y.a && x.f === y.f && x.d === y.d) continue;
+                        if (!x.a && !y.a) continue;
+                        var tag = i === 0 ? '✔ ' : (i + ') ');
+                        if (y.d) { ans += '<tr><td>' + tag + '</td><td><del>' + esc(x.a) + '</del> <i class="text-danger">(' + esc(C.removed) + ')</i></td></tr>'; continue; }
+                        ans += '<tr><td>' + tag + (y.isNew && y.a ? '<span class="badge badge-light border">' + esc(C.newAns) + '</span>' : '') + '</td><td>' +
+                            (W ? W(x.a, y.a) : esc(y.a)) + (x.f !== y.f ? '<div class="small text-muted">↳ ' + (W ? W(x.f, y.f) : esc(y.f)) + '</div>' : '') + '</td></tr>';
+                    }
+                    if (ans) html += '<h6>' + esc(C.answers) + '</h6><table class="chg-fields ai-pre" style="display:table;white-space:normal;">' + ans + '</table>';
+                    return html || '<p class="text-muted mb-0">' + esc(C.nothing) + '</p>';
+                }
+
+                function openChanges() {
+                    $('#chgBody').html(diffHtml(saved, snapshot()));
+                    $('#chgOverlay').show();
+                    $('#chgClose').focus();
+                }
+                function closeChanges() { $('#chgOverlay').hide(); $('#showChanges').focus(); }
+                $('#showChanges').on('click', openChanges);
+                $('#chgClose').on('click', closeChanges);
+                $('#chgOverlay').on('click', function (e) { if (e.target === this) closeChanges(); });
+                $(document).on('keydown', function (e) { if (e.key === 'Escape' && $('#chgOverlay').is(':visible')) closeChanges(); });
+                $('#chgSave').on('click', function () { closeChanges(); $('#saveBtn').trigger('click'); });
+                $('#chgRevert').on('click', function () {
+                    if (!window.confirm(C.revertConfirm)) return;
+                    try { localStorage.removeItem(KEY); } catch (e) {}
+                    $(window).off('beforeunload');
+                    window.location.reload();
+                });
+
+                // ----- draft kept in this browser
+                function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+                var draftTimer = null;
+                function saveDraft() {
+                    var cur = snapshot();
+                    try {
+                        if (same(cur, saved)) localStorage.removeItem(KEY);
+                        else localStorage.setItem(KEY, JSON.stringify({t: Date.now(), base: lastSaved, data: cur}));
+                    } catch (e) {}
+                    $('#draftSaved').toggle(!same(cur, saved));
+                }
+                function changed() {
+                    var dirty = !same(snapshot(), saved);
+                    $('#showChanges').toggle(dirty);
+                    clearTimeout(draftTimer);
+                    draftTimer = setTimeout(saveDraft, 800);
+                }
+                $form.on('input change', changed);
+                $(document).on('click', '#addAnswerBtn, .btn-make-correct, #aiApplyAll, #aiApplyStatement, #aiApplyAnswers, #aiUndo, .editor-toolbar [data-wrap]',
+                    function () { setTimeout(changed, 50); });
+                $form.on('submit', function () { try { localStorage.removeItem(KEY); } catch (e) {} });
+
+                function restore(d) {
+                    var Q = window.MCTestQ || {};
+                    while ($('#answersWrapper .answer-row').length < d.rows.length && Q.addAnswerRow) Q.addAnswerRow();
+                    $('#id_question_text').val(d.text).trigger('input').trigger('change');
+                    $('#answersWrapper .answer-row').each(function (i) {
+                        var r = d.rows[i]; if (!r) return;
+                        var $t = $(this).find('textarea');
+                        $t.eq(0).val(r.a).trigger('input'); $t.eq(1).val(r.f).trigger('input');
+                        $(this).find('.answer-delete').prop('checked', r.d).trigger('change');
+                    });
+                    Object.keys(d.fields || {}).forEach(function (k) {
+                        $form.find('[name="' + k + '"]').not('#answersWrapper *').val(d.fields[k]).trigger('change');
+                    });
+                    if (Q.relabelAnswers) Q.relabelAnswers();
+                    $form.trigger('change');
+                    changed();
+                }
+
+                var draft = null;
+                try { draft = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+                if (draft && draft.data && !same(draft.data, saved)) {
+                    var when = new Date(draft.t);
+                    var $b = $('<div class="draft-banner" role="status"></div>').html(
+                        '<span>📝 ' + esc(C.draftFound) + ' <b>' + esc(when.toLocaleString(document.documentElement.lang || 'pt')) + '</b>.</span>' +
+                        '<button type="button" class="btn btn-sm btn-warning" id="draftRecover"><i class="fa fa-history"></i> ' + esc(C.recover) + '</button>' +
+                        '<button type="button" class="btn btn-sm btn-link text-muted" id="draftSee"><i class="fa fa-columns"></i> ' + esc("{% trans "see changes" %}") + '</button>' +
+                        '<button type="button" class="btn btn-sm btn-link text-muted" id="draftDiscard">' + esc(C.discard) + '</button>');
+                    $form.prepend($b);
+                    $('#draftRecover').on('click', function () { restore(draft.data); $b.remove(); });
+                    $('#draftDiscard').on('click', function () { try { localStorage.removeItem(KEY); } catch (e) {} $b.remove(); });
+                    $('#draftSee').on('click', function () {
+                        $('#chgBody').html('<p class="small text-muted">' + esc(C.compare) + '</p>' + diffHtml(saved, draft.data));
+                        $('#chgOverlay').show();
+                    });
+                }
             });
         })(window.jQuery);
     </script>

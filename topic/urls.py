@@ -47,6 +47,7 @@ urlpatterns += [
 urlpatterns += [
     path('questions/', views.QuestionListView.as_view(), name='question-list'),
     path('myquestions/', views.LoanedQuestionByUserListView.as_view(), name='myquestions-list'),
+    path('myquestions/warnings/', views.question_warnings, name='myquestions-warnings'),
     path('myquestions/import/', views.ImportQuestions, name='myquestions-import'),
     path('myquestions/importImage/', views.ImportQuestionsImage, name='myquestions-import-image'),
     path('myquestions/importJson/', views.ImportQuestionsJson, name='myquestions-import-Json'),
@@ -63,6 +64,7 @@ urlpatterns += [
     #path('ai-assist/', views.ai_assist, name='ai_assist'),
     path('question/<int:pk>/ai/', views.question_ai, name='question-ai'),
     path('question/<int:pk>/ai/<str:job>/', views.question_ai_job, name='question-ai-job'),
+    path('question/<int:pk>/param/', views.question_param, name='question-param'),
     # ai_assist: comentado uso em question_update.html - incluir na versão MCTest 5.4
 ]
 

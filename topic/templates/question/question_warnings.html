@@ -1,0 +1,228 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+
+{% block content %}
+    <style>
+        .qw-wrap { max-width: 1200px; margin: 30px auto; }
+        .qw-cards { display: flex; gap: 12px; flex-wrap: wrap; margin: 14px 0 18px; }
+        .qw-card { flex: 1 1 180px; background: #f8f9fc; border: 1px solid #e3e6f0; border-radius: 8px; padding: 10px 14px; }
+        .qw-card .n { font-size: 24px; font-weight: 700; color: #4e5bd6; line-height: 1.1; }
+        .qw-card .l { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #6c757d; }
+        .qw-card.warn .n { color: #b7791f; }
+        .qw-toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+        .qw-toolbar input[type=search] { max-width: 280px; }
+        .qw-table { font-size: 13px; }
+        .qw-table th { font-size: 11px; text-transform: uppercase; color: #6c757d; letter-spacing: .03em; border-top: none; }
+        .qw-table td { vertical-align: top; }
+        .qw-w { list-style: none; margin: 0; padding: 0; }
+        .qw-w li { display: flex; gap: 6px; line-height: 1.35; padding: 1px 0; }
+        .qw-w li.error { color: #a61e1e; }
+        .qw-w li.warn { color: #7a5a00; }
+        .qw-w li.info { color: #6c757d; }
+        .qw-w li.ok { color: #2b8a3e; }
+        .qw-type { font-size: 11px; font-weight: 700; border-radius: 10px; padding: 1px 8px; background: #edf2ff; color: #4e5bd6; }
+        .qw-test { min-width: 220px; }
+        .qw-progress { flex: 1 1 200px; max-width: 320px; height: 8px; background: #e9ecef; border-radius: 4px; overflow: hidden; display: none; }
+        .qw-progress > div { height: 100%; width: 0; background: #4e5bd6; transition: width .2s; }
+        .qw-empty { text-align: center; padding: 40px 10px; color: #6c757d; }
+    </style>
+
+    <div class="qw-wrap">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center flex-wrap" style="gap:10px;">
+                    <h5 class="card-title mb-0"><i class="fa fa-stethoscope"></i> {% trans "My questions with warnings" %}</h5>
+                    <a href="{% url 'topic:myquestions-list' %}" class="btn btn-outline-secondary btn-sm"
+                       title="{% trans "Back to the list of my questions" %}"><i class="fa fa-arrow-left"></i> {% trans "My Questions List" %}</a>
+                </div>
+                <p class="text-muted small mt-2 mb-0">
+                    {% trans "Quick checks of the questions you created (without running the code): parametric flag, unclosed [[code:]]/[[def:]], open formulas, Markdown, functions without global, VPL. Use Test to run the [[def:]] code 20 times." %}
+                </p>
+
+                <div class="qw-cards">
+                    <div class="qw-card"><div class="n">{{ total }}</div><div class="l">{% trans "questions you created" %}</div></div>
+                    <div class="qw-card"><div class="n">{{ n_param }}</div><div class="l">{% trans "parametric" %}</div></div>
+                    <div class="qw-card warn"><div class="n">{{ n_warn }}</div><div class="l">{% trans "with warnings" %}</div></div>
+                    <div class="qw-card"><div class="n" id="qwBroken">–</div><div class="l">{% trans "code failed in the test" %}</div></div>
+                </div>
+
+                <div class="qw-toolbar">
+                    <input type="search" class="form-control form-control-sm" id="qwSearch"
+                           placeholder="{% trans "filter by id, description or topic" %}"
+                           title="{% trans "Type to filter the table" %}">
+                    {% if only_warnings %}
+                        <a class="btn btn-sm btn-outline-secondary" href="?all=1"
+                           title="{% trans "Show also the questions without warnings" %}">{% trans "show all" %}</a>
+                    {% else %}
+                        <a class="btn btn-sm btn-outline-secondary" href="?"
+                           title="{% trans "Show only the questions with warnings" %}">{% trans "only with warnings" %}</a>
+                    {% endif %}
+                    <button type="button" class="btn btn-sm btn-success" id="qwTestAll" {% if not param_ids %}disabled{% endif %}
+                            title="{% trans "Run the code of every parametric question you created, one at a time; questions that fail appear in this table" %}">
+                        <i class="fa fa-play"></i> {% trans "Test all parametric" %} ({{ param_ids|length }})
+                    </button>
+                    <div class="qw-progress" id="qwProgress"><div></div></div>
+                    <small class="text-muted" id="qwProgressText"></small>
+                </div>
+
+                {% csrf_token %}
+                <div class="table-responsive">
+                    <table class="table table-sm qw-table" id="qwTable">
+                        <thead>
+                        <tr>
+                            <th style="width:60px;">#</th>
+                            <th>{% trans "Question" %}</th>
+                            <th style="width:46px;">{% trans "Type" %}</th>
+                            <th>{% trans "Warnings" %}</th>
+                            <th class="qw-test">{% trans "Code test" %}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for r in rows %}
+                            <tr data-id="{{ r.q.id }}" data-param="{{ r.parametric|yesno:'1,0' }}">
+                                <td><a href="{% url 'topic:question-update' r.q.id %}?version=5.4"
+                                       title="{% trans "Open in Update Question (5.4)" %}">{{ r.q.id }}</a></td>
+                                <td>
+                                    <a href="{% url 'topic:question-update' r.q.id %}?version=5.4">{{ r.q.question_short_description|default:"—" }}</a>
+                                    <div class="text-muted small">{{ r.q.topic }}</div>
+                                </td>
+                                <td><span class="qw-type">{{ r.q.question_type }}</span>{% if r.parametric %} <span title="{% trans "parametric" %}">🎲</span>{% endif %}</td>
+                                <td>
+                                    {% if r.warnings %}
+                                        <ul class="qw-w">
+                                            {% for lv, msg in r.warnings %}
+                                                <li class="{{ lv }}"><span>{% if lv == 'error' %}❌{% else %}⚠️{% endif %}</span><span>{{ msg }}</span></li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% else %}
+                                        <span class="text-success small">✅ {% trans "no warnings" %}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="qw-test">
+                                    {% if r.parametric %}
+                                        <button type="button" class="btn btn-sm btn-outline-success qw-run"
+                                                title="{% trans "Run the saved [[def:]] code 20 times and check it" %}">
+                                            <i class="fa fa-play"></i> {% trans "Test" %}</button>
+                                        <ul class="qw-w qw-result mt-1"></ul>
+                                    {% else %}
+                                        <span class="text-muted small">{% trans "not parametric" %}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5" class="qw-empty">🎉 {% trans "No warnings in your questions." %}
+                                <a href="?all=1">{% trans "show all" %}</a></td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if only_warnings and param_ids %}
+                    <p class="small text-muted mb-0">
+                        {% trans "Test all parametric also tests the questions that are not in this table (without quick warnings): the ones that fail are added here." %}
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {{ param_ids|json_script:"qw-param-ids" }}
+    <script>
+        (function () {
+            var csrf = document.querySelector('input[name=csrfmiddlewaretoken]').value;
+            var urlTpl = "{% url 'topic:question-param' 0 %}";
+            var updTpl = "{% url 'topic:question-update' 0 %}";
+            var paramIds = JSON.parse(document.getElementById('qw-param-ids').textContent);
+            var icon = {ok: '✅', warn: '⚠️', error: '❌', info: 'ℹ️'};
+            var M = {
+                running: "{% trans "running..." %}",
+                fail: "{% trans "Could not talk to MCTest." %}",
+                done: "{% trans "done" %}",
+                failed: "{% trans "failed in the test" %}"
+            };
+            var broken = 0;
+
+            function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+            function rowFor(id) {
+                var tr = document.querySelector('#qwTable tr[data-id="' + id + '"]');
+                if (tr) return tr;
+                tr = document.createElement('tr');    // question without quick warnings that failed the test
+                tr.setAttribute('data-id', id);
+                tr.innerHTML = '<td><a href="' + updTpl.replace('/0/', '/' + id + '/') + '?version=5.4">' + id + '</a></td>' +
+                    '<td><a href="' + updTpl.replace('/0/', '/' + id + '/') + '?version=5.4">#' + id + '</a></td><td>🎲</td>' +
+                    '<td><span class="text-muted small">' + esc(M.failed) + '</span></td>' +
+                    '<td class="qw-test"><ul class="qw-w qw-result"></ul></td>';
+                var tb = document.querySelector('#qwTable tbody');
+                var empty = tb.querySelector('.qw-empty');
+                if (empty) empty.parentNode.remove();
+                tb.insertBefore(tr, tb.firstChild);
+                return tr;
+            }
+
+            function test(id, onlyIfBad) {
+                return fetch(urlTpl.replace('/0/', '/' + id + '/'), {
+                    method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf},
+                    // in the batch, 5 draws per question are enough to find broken code; the row button uses 20
+                    body: JSON.stringify({action: 'test_saved', draws: onlyIfBad ? 5 : 20, batch: !!onlyIfBad})
+                }).then(function (r) { return r.json(); }).then(function (r) {
+                    var items = (r.items || []).filter(function (it) { return it.level !== 'ok'; });
+                    var bad = (r.items || []).some(function (it) { return it.level === 'error'; }) || r.ok === false;
+                    if (bad) { broken++; document.getElementById('qwBroken').textContent = broken; }
+                    if (onlyIfBad && !bad && !document.querySelector('#qwTable tr[data-id="' + id + '"]')) return;
+                    var ul = rowFor(id).querySelector('.qw-result');
+                    if (r.ok === false) { ul.innerHTML = '<li class="error">❌ ' + esc(r.error || '') + '</li>'; return; }
+                    ul.innerHTML = (items.length ? items : (r.items || []).slice(0, 1)).map(function (it) {
+                        return '<li class="' + esc(it.level) + '"><span>' + (icon[it.level] || '•') + '</span><span>' + esc(it.msg) + '</span></li>';
+                    }).join('');
+                }).catch(function () {
+                    var ul = rowFor(id).querySelector('.qw-result');
+                    ul.innerHTML = '<li class="error">❌ ' + esc(M.fail) + '</li>';
+                });
+            }
+
+            document.querySelectorAll('.qw-run').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var id = b.closest('tr').getAttribute('data-id');
+                    b.disabled = true;
+                    b.querySelector('i').className = 'fa fa-circle-o-notch fa-spin';
+                    test(id, false).then(function () { b.disabled = false; b.querySelector('i').className = 'fa fa-play'; });
+                });
+            });
+
+            document.getElementById('qwTestAll').addEventListener('click', function () {
+                var btn = this, next = 0, done = 0, running = {}, bar = document.querySelector('#qwProgress > div');
+                var total = paramIds.length, WORKERS = 3;
+                btn.disabled = true;
+                broken = 0;
+                document.getElementById('qwBroken').textContent = '0';
+                document.getElementById('qwProgress').style.display = 'block';
+                function show() {
+                    var now = Object.keys(running).map(function (id) { return '#' + id; }).join(', ');
+                    document.getElementById('qwProgressText').textContent = done >= total
+                        ? M.done + ': ' + total
+                        : M.running + ' ' + done + '/' + total + (now ? ' · ' + now : '');
+                    bar.style.width = (100 * done / total) + '%';
+                }
+                function worker() {
+                    if (next >= total) return Promise.resolve();
+                    var id = paramIds[next++];
+                    running[id] = 1; show();
+                    return test(id, true).then(function () {
+                        delete running[id]; done++; show();
+                        return worker();
+                    });
+                }
+                var ws = [];
+                for (var k = 0; k < WORKERS; k++) ws.push(worker());
+                Promise.all(ws).then(function () { show(); btn.disabled = false; });
+            });
+
+            document.getElementById('qwSearch').addEventListener('input', function () {
+                var t = this.value.toLowerCase();
+                document.querySelectorAll('#qwTable tbody tr').forEach(function (tr) {
+                    tr.style.display = !t || tr.textContent.toLowerCase().indexOf(t) > -1 ? '' : 'none';
+                });
+            });
+        })();
+    </script>
+{% endblock %}

@@ -15,7 +15,7 @@ Mesmo desenho da autoria da Máquina do Tempo (guiou-Dell):
 
 Configuração (../_settings.env ou ambiente):
   MCTEST_AI_NODES    lista JSON de nós (o primeiro no ar é o padrão), ex.:
-      [{"id": "dell", "label": "guiou-Dell · RTX 2000 Ada 16 GB",
+      [{"id": "dell", "label": "RTX 2000 Ada 16 GB",
         "url": "http://127.0.0.1:11445", "token": "", "model": "gemma4:12b"},
        {"id": "titan", "label": "GTX TITAN X 12 GB",
         "url": "http://127.0.0.1:11434", "model": "gemma4:12b"}]

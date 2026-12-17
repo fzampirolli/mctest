@@ -5577,3 +5577,456 @@ msgstr "Desfazer"
 #: topic/templates/question/question_update5.4.html
 msgid "In [[def:]], the function {f} uses {v} from outside without declaring it: add  global {v}  as the first line of the function (MCTest standard)."
 msgstr "No [[def:]], a função {f} usa {v} de fora dela sem declarar: acrescente  global {v}  na primeira linha da função (padrão MCTest)."
+
+#: topic
+#, python-format
+msgid "%(d)d different versions of the statement in %(n)d draws."
+msgstr "%(d)d versões diferentes do enunciado em %(n)d sorteios."
+
+#: topic
+msgid "A loop that only stops on a lucky draw (while ...) can take forever: limit the attempts."
+msgstr "Um laço que só para num sorteio de sorte (while ...) pode não terminar nunca: limite as tentativas."
+
+#: topic
+msgid "A test is already running. Please wait."
+msgstr "Já há um teste em andamento. Aguarde."
+
+#: topic
+msgid "An answer uses [[code:correctAnswer]], but the code does not define it: add \"global correctAnswer\" and \"correctAnswer = ...\"."
+msgstr "Uma alternativa usa [[code:correctAnswer]], mas o código não a define: acrescente \"global correctAnswer\" e \"correctAnswer = ...\"."
+
+#: topic
+msgid "Close"
+msgstr "Fechar"
+
+#: topic
+msgid "Code test"
+msgstr "Teste do código"
+
+#: topic
+msgid "Could not talk to MCTest. Check the connection and try again."
+msgstr "Não foi possível falar com o MCTest. Verifique a conexão e tente de novo."
+
+#: topic
+#, python-format
+msgid "Different number of inputs (%(i)d) and outputs (%(o)d)."
+msgstr "Número diferente de entradas (%(i)d) e saídas (%(o)d)."
+
+#: topic
+msgid "Draw another version (another student)"
+msgstr "Sortear outra versão (outro estudante)"
+
+#: topic
+#, python-format
+msgid "Empty answer in %(n)d draws."
+msgstr "Alternativa vazia em %(n)d sorteios."
+
+#: topic
+msgid "One version drawn now with the text as it is in the editor (not saved). Each student gets another one."
+msgstr "Uma versão sorteada agora com o texto como está no editor (não salvo). Cada estudante recebe outra."
+
+#: topic
+#, python-format
+msgid "Repeated answers in %(n)d of %(t)d draws (two equal alternatives in the same exam). Example: %(ex)s"
+msgstr "Alternativas repetidas em %(n)d de %(t)d sorteios (duas alternativas iguais na mesma prova). Exemplo: %(ex)s"
+
+#: topic
+msgid "Run the [[def:]] code 20 times (with the text as it is now, even unsaved) and check errors, repeated answers and the VPL test cases"
+msgstr "Roda o código [[def:]] 20 vezes (com o texto como está agora, mesmo sem salvar) e confere erros, alternativas repetidas e os casos de teste do VPL"
+
+#: topic
+msgid "Run the [[def:]] code and show one version as a student receives it"
+msgstr "Roda o código [[def:]] e mostra uma versão como um estudante a recebe"
+
+#: topic
+msgid "Run the test again"
+msgstr "Rodar o teste de novo"
+
+#: topic
+msgid "Show the [[code:]] markers, without running the code"
+msgstr "Mostra os marcadores [[code:]], sem rodar o código"
+
+#: topic
+#, python-format
+msgid "Slow code: up to %(s).1f s per draw. With many students, Create-Variations (in the exam) will take long; it accepts up to 30 s per draw."
+msgstr "Código lento: até %(s).1f s por sorteio. Com muitos estudantes, o Criar-Variações (no exame) vai demorar; ele aceita até 30 s por sorteio."
+
+#: topic
+msgid "Test code"
+msgstr "Testar código"
+
+#: topic
+msgid "The answers are all different in every draw."
+msgstr "As alternativas são todas diferentes em todos os sorteios."
+
+#: topic
+#, python-format
+msgid "The code failed in %(n)d of %(t)d draws. First error (draw %(i)d): %(e)s"
+msgstr "O código falhou em %(n)d de %(t)d sorteios. Primeiro erro (sorteio %(i)d): %(e)s"
+
+#: topic
+msgid "The code failed in this draw:"
+msgstr "O código falhou neste sorteio:"
+
+#: topic
+#, python-format
+msgid "The code ran without errors in %(n)d draws."
+msgstr "O código rodou sem erros em %(n)d sorteios."
+
+#: topic
+#, python-format
+msgid "The correct answer is always \"%(a)s\" although the statement changes: check whether it should be computed by the code."
+msgstr "A alternativa correta é sempre \"%(a)s\", embora o enunciado mude: confira se ela não deveria ser calculada pelo código."
+
+#: topic
+msgid "The statement was the same in all draws: every student gets the same question."
+msgstr "O enunciado foi o mesmo em todos os sorteios: todos os estudantes recebem a mesma questão."
+
+#: topic
+#, python-format
+msgid "The test cases inside \\begin{comment} are not valid JSON (%s): the Moodle export would fail."
+msgstr "Os casos de teste dentro de \\begin{comment} não são um JSON válido (%s): a exportação para o Moodle falharia."
+
+#: topic
+msgid "The test cases must have the lists \"input\" and \"output\"."
+msgstr "Os casos de teste precisam ter as listas \"input\" e \"output\"."
+
+#: topic
+msgid "This question has no [[def:]] code: nothing to test."
+msgstr "Esta questão não tem código [[def:]]: não há o que testar."
+
+#: topic
+msgid "VPL test cases"
+msgstr "Casos de teste do VPL"
+
+#: topic
+msgid "VPL test cases (hidden in the PDF; see them with 🎲 drawn values)"
+msgstr "Casos de teste do VPL (ocultos no PDF; veja-os em 🎲 valores sorteados)"
+
+#: topic
+#, python-format
+msgid "VPL: empty expected output in %(n)d draws."
+msgstr "VPL: saída esperada vazia em %(n)d sorteios."
+
+#: topic
+#, python-format
+msgid "VPL: in %(n)d draws all expected outputs were equal: a program that always prints that would pass."
+msgstr "VPL: em %(n)d sorteios todas as saídas esperadas foram iguais: um programa que sempre imprime isso passaria."
+
+#: topic
+msgid "VPL: no test cases were generated."
+msgstr "VPL: nenhum caso de teste foi gerado."
+
+#: topic
+#, python-format
+msgid "VPL: only %(n)d test cases; 8–10 cases cover the conditions better."
+msgstr "VPL: só %(n)d casos de teste; 8 a 10 casos cobrem melhor as condições."
+
+#: topic
+#, python-format
+msgid "VPL: repeated inputs in %(n)d draws (redundant cases)."
+msgstr "VPL: entradas repetidas em %(n)d sorteios (casos redundantes)."
+
+#: topic
+#, python-format
+msgid "VPL: the Moodle export reads the test cases (%(c)s cases per draw)."
+msgstr "VPL: a exportação para o Moodle lê os casos de teste (%(c)s casos por sorteio)."
+
+#: topic
+msgid "VPL: the code builds moodle_cases, but the statement has no \\begin{comment}[[code:moodle_cases]]\\end{comment}: the cases will not reach Moodle."
+msgstr "VPL: o código monta moodle_cases, mas o enunciado não tem \\begin{comment}[[code:moodle_cases]]\\end{comment}: os casos não chegam ao Moodle."
+
+#: topic
+msgid "VPL: the example in the statement (caso0_inp) is not the first test case."
+msgstr "VPL: o exemplo do enunciado (caso0_inp) não é o primeiro caso de teste."
+
+#: topic
+msgid "drawn values"
+msgstr "valores sorteados"
+
+#: topic
+msgid "draws"
+msgstr "sorteios"
+
+#: topic
+msgid "expected output"
+msgstr "saída esperada"
+
+#: topic
+msgid "input"
+msgstr "entrada"
+
+#: topic
+msgid "markers"
+msgstr "marcadores"
+
+#: topic
+msgid "ms on average"
+msgstr "ms em média"
+
+#: topic
+msgid "running the [[def:]] code..."
+msgstr "rodando o código [[def:]]..."
+
+#: topic
+msgid "running the code 20 times..."
+msgstr "rodando o código 20 vezes..."
+
+#: topic
+msgid "showing {a} of {b}"
+msgstr "mostrando {a} de {b}"
+
+#: topic
+msgid "test again"
+msgstr "testar de novo"
+
+#: topic
+msgid "the text changed since this test"
+msgstr "o texto mudou desde este teste"
+
+#: topic
+msgid "My questions with warnings"
+msgstr "Minhas questões com avisos"
+
+#: topic
+msgid "My questions with warnings: quick checks of all the questions you created"
+msgstr "Minhas questões com avisos: verificações rápidas de todas as questões que você criou"
+
+#: topic
+msgid "Quick checks of the questions you created (without running the code): parametric flag, unclosed [[code:]]/[[def:]], open formulas, Markdown, functions without global, VPL. Use Test to run the [[def:]] code 20 times."
+msgstr "Verificações rápidas das questões que você criou (sem executar o código): marcação de paramétrica, [[code:]]/[[def:]] não fechados, fórmulas abertas, Markdown, funções sem global, VPL. Use Testar para rodar o código [[def:]] 20 vezes."
+
+#: topic
+msgid "questions you created"
+msgstr "questões que você criou"
+
+#: topic
+msgid "parametric"
+msgstr "paramétricas"
+
+#: topic
+msgid "with warnings"
+msgstr "com avisos"
+
+#: topic
+msgid "code failed in the test"
+msgstr "código falhou no teste"
+
+#: topic
+msgid "filter by id, description or topic"
+msgstr "filtrar por id, descrição ou tópico"
+
+#: topic
+msgid "Type to filter the table"
+msgstr "Digite para filtrar a tabela"
+
+#: topic
+msgid "show all"
+msgstr "mostrar todas"
+
+#: topic
+msgid "Show also the questions without warnings"
+msgstr "Mostrar também as questões sem avisos"
+
+#: topic
+msgid "only with warnings"
+msgstr "só com avisos"
+
+#: topic
+msgid "Show only the questions with warnings"
+msgstr "Mostrar só as questões com avisos"
+
+#: topic
+msgid "Run the code of every parametric question you created, one at a time; questions that fail appear in this table"
+msgstr "Roda o código de cada questão paramétrica que você criou, uma por vez; as que falharem aparecem nesta tabela"
+
+#: topic
+msgid "Test all parametric"
+msgstr "Testar todas as paramétricas"
+
+#: topic
+msgid "Warnings"
+msgstr "Avisos"
+
+#: topic
+msgid "Open in Update Question (5.4)"
+msgstr "Abrir em Atualizar Questão (5.4)"
+
+#: topic
+msgid "no warnings"
+msgstr "sem avisos"
+
+#: topic
+msgid "Run the saved [[def:]] code 20 times and check it"
+msgstr "Roda 20 vezes o código [[def:]] salvo e confere o resultado"
+
+#: topic
+msgid "Test"
+msgstr "Testar"
+
+#: topic
+msgid "not parametric"
+msgstr "não paramétrica"
+
+#: topic
+msgid "No warnings in your questions."
+msgstr "Nenhum aviso nas suas questões."
+
+#: topic
+msgid "Test all parametric also tests the questions that are not in this table (without quick warnings): the ones that fail are added here."
+msgstr "\"Testar todas as paramétricas\" testa também as questões que não estão nesta tabela (sem avisos rápidos): as que falharem são acrescentadas aqui."
+
+#: topic
+msgid "running..."
+msgstr "rodando..."
+
+#: topic
+msgid "Could not talk to MCTest."
+msgstr "Não foi possível falar com o MCTest."
+
+#: topic
+msgid "done"
+msgstr "concluído"
+
+#: topic
+msgid "failed in the test"
+msgstr "falhou no teste"
+
+#: topic
+msgid "You do not have permission to edit questions."
+msgstr "Você não tem permissão para editar questões."
+
+#: topic
+msgid "Marked as parametric, but there is no [[def:]] code."
+msgstr "Marcada como paramétrica, mas não há código [[def:]]."
+
+#: topic
+msgid "Has [[def:]] code, but is not marked as parametric."
+msgstr "Tem código [[def:]], mas não está marcada como paramétrica."
+
+#: topic
+msgid "[[code: or [[def: not closed with ]]."
+msgstr "[[code: ou [[def: sem o ]] de fechamento."
+
+#: topic
+msgid "Odd number of $: a formula may be open."
+msgstr "Número ímpar de $: alguma fórmula pode estar aberta."
+
+#: topic
+msgid "Markdown (**bold**) in the LaTeX: use \\textbf{...}."
+msgstr "Markdown (**negrito**) no LaTeX: use \\textbf{...}."
+
+#: topic
+#, python-format
+msgid "Function %(f)s() uses %(v)s from outside without \"global\"."
+msgstr "A função %(f)s() usa %(v)s de fora sem \"global\"."
+
+#: topic
+msgid "VPL: moodle_cases is built, but there is no \\begin{comment}[[code:moodle_cases]]\\end{comment}."
+msgstr "VPL: moodle_cases é montado, mas não há \\begin{comment}[[code:moodle_cases]]\\end{comment}."
+
+#: topic
+msgid "Multiple choice with fewer than 2 answers."
+msgstr "Múltipla escolha com menos de 2 alternativas."
+
+#: topic
+msgid "Drag to resize the editor and the preview (double click: half and half; arrows also work)"
+msgstr "Arraste para mudar o tamanho do editor e da prévia (duplo clique: metade e metade; as setas do teclado também funcionam)"
+
+#: topic
+msgid "Back to the list of my questions"
+msgstr "Voltar para a lista das minhas questões"
+
+#: topic
+msgid "Changes not saved yet"
+msgstr "Mudanças ainda não salvas"
+
+#: topic
+msgid "Discard all unsaved changes and reload the saved version"
+msgstr "Descarta todas as mudanças não salvas e recarrega a versão salva"
+
+#: topic
+msgid "Discard all unsaved changes?"
+msgstr "Descartar todas as mudanças não salvas?"
+
+#: topic
+msgid "Discard changes"
+msgstr "Descartar mudanças"
+
+#: topic
+msgid "Discard draft"
+msgstr "Descartar rascunho"
+
+#: topic
+msgid "How many times to run the code: more draws find rare problems, but take longer"
+msgstr "Quantas vezes rodar o código: mais sorteios acham problemas raros, mas demoram mais"
+
+#: topic
+msgid "No changes."
+msgstr "Nenhuma mudança."
+
+#: topic
+msgid "Other fields"
+msgstr "Outros campos"
+
+#: topic
+msgid "Recover draft"
+msgstr "Recuperar rascunho"
+
+#: topic
+msgid "Run the [[def:]] code several times (with the text as it is now, even unsaved) and check errors, repeated answers and the VPL test cases; choose how many draws in the test panel"
+msgstr "Roda o código [[def:]] várias vezes (com o texto como está agora, mesmo sem salvar) e confere erros, alternativas repetidas e os casos de teste do VPL; escolha quantos sorteios no painel do teste"
+
+#: topic
+msgid "See what changed compared with the saved version, before saving"
+msgstr "Ver o que mudou em relação à versão salva, antes de salvar"
+
+#: topic
+#, python-format
+msgid "Stopped after %(n)d of %(t)d draws (time limit of %(s)d s): the code is slow for so many draws."
+msgstr "Parou depois de %(n)d de %(t)d sorteios (limite de %(s)d s): o código é lento para tantos sorteios."
+
+#: topic
+msgid "The draft differs from the saved version in:"
+msgstr "O rascunho difere da versão salva em:"
+
+#: topic
+msgid "There is an unsaved draft of this question in this browser, from"
+msgstr "Há um rascunho não salvo desta questão neste navegador, de"
+
+#: topic
+msgid "Your unsaved edits are kept in this browser: if the page closes, you can recover them"
+msgstr "Suas edições não salvas ficam guardadas neste navegador: se a página fechar, dá para recuperá-las"
+
+#: topic
+msgid "draft kept in this browser"
+msgstr "rascunho guardado neste navegador"
+
+#: topic
+msgid "number of draws"
+msgstr "número de sorteios"
+
+#: topic
+msgid "running the code {n} times..."
+msgstr "rodando o código {n} vezes..."
+
+#: topic
+msgid "see changes"
+msgstr "ver mudanças"
+
+#: topic
+msgid "will be deleted"
+msgstr "será apagada"
+
+#: topic
+msgid "the code is taking long ({s} s); Create-Variations (in the exam) accepts up to 30 s per draw..."
+msgstr "o código está demorando ({s} s); o Criar-Variações (no exame) aceita até 30 s por sorteio..."
+
+#: topic
+msgid "VPL: the test cases contain \\ (LaTeX commands such as \\item) inside the inputs/outputs. Create-Variations replaces \\\\ by \\, the JSON breaks and the test cases are silently dropped (also in the Moodle export). Keep LaTeX out of the test cases."
+msgstr "VPL: os casos de teste têm \\ (comandos LaTeX como \\item) dentro das entradas/saídas. O Criar-Variações troca \\\\ por \\, o JSON quebra e os casos de teste são descartados sem aviso (também na exportação ao Moodle). Deixe o LaTeX fora dos casos de teste."
+
+#: topic
+#, python-format
+msgid "The test cases inside \\begin{comment} are not valid JSON (%s): Create-Variations drops them and the Moodle export fails."
+msgstr "Os casos de teste dentro de \\begin{comment} não são um JSON válido (%s): o Criar-Variações os descarta e a exportação ao Moodle falha."
