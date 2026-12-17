@@ -25,6 +25,25 @@
         }
 
 
+        /* carrossel: pausar/continuar, contador e barra de tempo */
+        .carousel-container { position: relative; }
+        .carousel-container:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 3px; }
+        .mcar-bar { position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background: rgba(255,255,255,.18); z-index: 16; }
+        .mcar-bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #a5b4fc, #f0abfc);
+                         animation: mcarFill 8s linear forwards; }
+        .mcar-paused .mcar-bar span { animation-play-state: paused; }
+        @keyframes mcarFill { from { width: 0; } to { width: 100%; } }
+        .mcar-ctl { position: absolute; bottom: 14px; right: 16px; z-index: 16; display: flex; align-items: center; gap: 8px;
+                    opacity: .55; transition: opacity .2s; }
+        .carousel-container:hover .mcar-ctl, .mcar-ctl:focus-within, .mcar-paused .mcar-ctl { opacity: 1; }
+        .mcar-btn { width: 30px; height: 30px; padding: 0; border-radius: 50%; cursor: pointer; display: inline-grid; place-items: center;
+                    color: #fff; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .38);
+                    transition: background .15s, transform .15s; }
+        .mcar-btn:hover { background: rgba(255, 255, 255, .26); transform: scale(1.06); }
+        .mcar-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+        .mcar-btn svg { width: 12px; height: 12px; fill: currentColor; }
+        .mcar-count { color: rgba(255, 255, 255, .85); font-size: 11.5px; font-weight: 600; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+        @media (prefers-reduced-motion: reduce) { .mcar-bar span { animation: none; } }
         .carousel-container {
             border-radius: 15px;
             overflow: hidden;
@@ -340,13 +359,15 @@
                             <span style="opacity: 0.6; font-size: 0.45em; vertical-align: super;">v.5.4</span>
                         </h1>
 
+                        {% include "tour_home.html" %}
+
                         <div class="d-inline-block bg-green-100 text-green-800 px-4 py-2 rounded-full mb-2"
                              style="background-color: #f0fff4; color: #2f855a; border-radius: 50px; font-weight: 600;">
-                            ✅ Esta é a <strong>versão estável</strong> atualmente em <strong>produção</strong> ✅
+                            ✅ {% trans "This is the <strong>stable version</strong> currently in <strong>production</strong>" %} ✅
                         </div>
 
                         <p class="text-muted mt-2">
-                            🔗 Ver versão para desenvolvimento e backup diário:
+                            🔗 {% trans "See the development version and daily backup:" %}
                             <a href="http://vision.ufabc.edu.br:80" target="_blank"
                                class="text-indigo-600 font-semibold hover:underline">
                                 vision.ufabc.edu.br
@@ -355,7 +376,13 @@
                     </div>
                 </div>
 
-                <div id="carouselExampleIndicators" class="carousel slide carousel-container" data-ride="carousel">
+                <div id="carouselExampleIndicators" class="carousel slide carousel-container" data-ride="carousel"
+                     data-interval="8000" data-pause="false" tabindex="0" aria-roledescription="carousel">
+                    <div class="mcar-bar" aria-hidden="true"><span id="mcarProgress"></span></div>
+                    <div class="mcar-ctl">
+                        <button type="button" id="mcarPause" class="mcar-btn"></button>
+                        <span id="mcarCount" class="mcar-count" aria-live="polite"></span>
+                    </div>
                     <ol class="carousel-indicators">
                         <li data-target="#carouselExampleIndicators" data-slide-to="0" class="active"></li>
                         <li data-target="#carouselExampleIndicators" data-slide-to="1"></li>
@@ -768,6 +795,45 @@
                         <span class="carousel-control-next-icon" aria-hidden="true"></span>
                         <span class="sr-only">Next</span>
                     </a>
+                    <script>
+                    (function () {   // pausar/continuar, contador, barra de tempo e teclado no carrossel
+                        var $c = $('#carouselExampleIndicators'), el = $c[0], btn = document.getElementById('mcarPause');
+                        var bar = document.getElementById('mcarProgress'), cnt = document.getElementById('mcarCount');
+                        var EN = (document.documentElement.lang || 'pt').slice(0, 2) === 'en';
+                        var T = {pause: EN ? 'Pause' : 'Pausar', play: EN ? 'Play' : 'Continuar'};
+                        var n = el.querySelectorAll('.carousel-item').length, userPaused = false, hover = false;
+                        try { userPaused = localStorage.getItem('mctest.carousel.paused') === '1'; } catch (e) {}
+                        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) userPaused = true;
+                        function idx() { return [].indexOf.call(el.querySelectorAll('.carousel-item'), el.querySelector('.carousel-item.active')); }
+                        function restartBar() { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
+                        function apply() {
+                            var stop = userPaused || hover;
+                            $c.carousel(stop ? 'pause' : 'cycle');
+                            el.classList.toggle('mcar-paused', stop);
+                            btn.innerHTML = userPaused ? '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg>'
+                                                       : '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.2" y="1.5" width="2.6" height="9" rx=".8"/><rect x="7.2" y="1.5" width="2.6" height="9" rx=".8"/></svg>';
+                            btn.title = userPaused ? T.play : T.pause;
+                            btn.setAttribute('aria-label', btn.title);
+                            btn.setAttribute('aria-pressed', userPaused);
+                            cnt.textContent = (idx() + 1) + ' / ' + n;
+                        }
+                        btn.addEventListener('click', function (e) {
+                            e.stopPropagation(); userPaused = !userPaused;
+                            try { localStorage.setItem('mctest.carousel.paused', userPaused ? '1' : '0'); } catch (e2) {}
+                            restartBar(); apply();
+                        });
+                        el.addEventListener('mouseenter', function () { hover = true; apply(); });
+                        el.addEventListener('mouseleave', function () { hover = false; restartBar(); apply(); });
+                        $c.on('slid.bs.carousel', function () { restartBar(); apply(); });
+                        el.addEventListener('keydown', function (e) {
+                            if (e.target !== el && e.target !== btn) return;
+                            if (e.key === 'ArrowLeft') { e.preventDefault(); $c.carousel('prev'); }
+                            else if (e.key === 'ArrowRight') { e.preventDefault(); $c.carousel('next'); }
+                            else if (e.key === ' ' && e.target === el) { e.preventDefault(); btn.click(); }
+                        });
+                        $(function () { apply(); });
+                    })();
+                    </script>
 
                 </div>
 
@@ -993,9 +1059,7 @@
                             <div class="p-3 bg-light border-bottom sticky-top"><p class="section-subtitle m-0">
                                 <span id="pub-count" class="font-weight-bold text-primary"
                                       style="font-size: 1.1em;">--</span>
-                                publicações na área de ensino — com foco especial em Computação — muitas delas
-                                originadas do
-                                projeto <strong>MCTest</strong>.
+                                {% trans "publications on teaching — with a special focus on Computing — many of them originating from the <strong>MCTest</strong> project." %}
                             </p>
                             </div>
 

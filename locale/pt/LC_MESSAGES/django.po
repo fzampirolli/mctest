@@ -6585,3 +6585,15 @@ msgstr "Múltipla escolha com itens I, II, III"
 #: topic
 msgid "Simple multiple choice (no code)"
 msgstr "Múltipla escolha simples (sem código)"
+
+#: main/templates/index.html
+msgid "This is the <strong>stable version</strong> currently in <strong>production</strong>"
+msgstr "Esta é a <strong>versão estável</strong> atualmente em <strong>produção</strong>"
+
+#: main/templates/index.html
+msgid "See the development version and daily backup:"
+msgstr "Ver versão para desenvolvimento e backup diário:"
+
+#: main/templates/index.html
+msgid "publications on teaching — with a special focus on Computing — many of them originating from the <strong>MCTest</strong> project."
+msgstr "publicações na área de ensino — com foco especial em Computação — muitas delas originadas do projeto <strong>MCTest</strong>."

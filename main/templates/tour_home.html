@@ -1,0 +1,536 @@
+{% load static i18n %}{% get_current_language as TOUR_LANG %}
+{# Tour público "Conheça o MCTest" (página inicial, sem login). Imagens com dados fictícios (Instituto Exemplo). #}
+<style>
+    .mtt-launch {
+        display: inline-flex; align-items: center; gap: .55rem; margin: .35rem 0 .6rem;
+        padding: .7rem 1.5rem; border: 0; border-radius: 999px; cursor: pointer;
+        font-weight: 700; font-size: 1.05rem; color: #fff; letter-spacing: .01em;
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #db2777 100%);
+        box-shadow: 0 8px 22px -8px rgba(79, 70, 229, .7); transition: transform .18s, box-shadow .18s;
+    }
+    .mtt-launch:hover { transform: translateY(-2px); box-shadow: 0 12px 26px -8px rgba(79, 70, 229, .85); }
+    .mtt-launch:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 3px; }
+    .mtt-launch .mtt-play {
+        display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%;
+        background: rgba(255, 255, 255, .22); font-size: .8rem; padding-left: 2px;
+    }
+    .mtt-launch small { font-weight: 500; opacity: .85; font-size: .8rem; }
+
+    /* ---------- tema ---------- */
+    .mtt { --bg: #ffffff; --bg2: #f5f6fb; --ink: #1f2335; --ink2: #5b6178; --line: #e3e6f0;
+           --brand: #4f46e5; --brand2: #7c3aed; --ai: #db2777; --ok: #059669; --shade: rgba(15, 17, 35, .62); }
+    .mtt[data-theme="dark"] { --bg: #171a2b; --bg2: #20243a; --ink: #eceefa; --ink2: #a6abc6; --line: #2f3452;
+           --brand: #8b85ff; --brand2: #b18cff; --ai: #f472b6; --ok: #34d399; --shade: rgba(3, 4, 12, .78); }
+
+    .mtt { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center;
+           background: var(--shade); backdrop-filter: blur(4px); padding: 2vh 2vw;
+           font-family: inherit; color: var(--ink); text-align: left; }
+    .mtt.open { display: flex; animation: mttFade .22s ease-out; }
+    @keyframes mttFade { from { opacity: 0 } to { opacity: 1 } }
+    .mtt-box { position: relative; width: min(1440px, 100%); height: auto; max-height: 96vh; max-height: 96dvh; background: var(--bg);
+               border-radius: 18px; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .55); display: flex; flex-direction: column; overflow: hidden; }
+
+    .mtt-top { display: flex; align-items: center; gap: .8rem; padding: .8rem 1.1rem; border-bottom: 1px solid var(--line); }
+    .mtt-brand { font-weight: 800; font-size: 1.05rem; color: var(--brand); white-space: nowrap; }
+    .mtt-brand span { color: var(--ink2); font-weight: 500; }
+    .mtt-chapters { display: flex; gap: .3rem; flex: 1; overflow-x: auto; scrollbar-width: none; }
+    .mtt-chapters::-webkit-scrollbar { display: none; }
+    .mtt-chap { border: 1px solid var(--line); background: transparent; color: var(--ink2); border-radius: 999px;
+                padding: .22rem .7rem; font-size: .78rem; white-space: nowrap; cursor: pointer; transition: all .15s; }
+    .mtt-chap:hover { color: var(--ink); border-color: var(--brand); }
+    .mtt-chap.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .mtt-chap.ai.on { background: var(--ai); border-color: var(--ai); }
+    .mtt-tools { display: flex; gap: .35rem; align-items: center; }
+    .mtt-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+    .mtt-seg button { border: 0; background: transparent; color: var(--ink2); padding: .25rem .6rem; font-size: .78rem; font-weight: 700; cursor: pointer; }
+    .mtt-seg button.on { background: var(--bg2); color: var(--ink); }
+    .mtt-icon { border: 1px solid var(--line); background: transparent; color: var(--ink); width: 2rem; height: 2rem;
+                border-radius: 50%; cursor: pointer; font-size: .95rem; display: inline-grid; place-items: center; }
+    .mtt-icon:hover { background: var(--bg2); }
+    .mtt button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+    .mtt-stage { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(300px, 1fr); }
+    .mtt-shot { position: relative; background: var(--bg2); display: flex; align-items: center; justify-content: center;
+                padding: .8rem; min-height: 0; overflow: hidden; }
+    .mtt-shot img { max-width: 100%; max-height: calc(96vh - 150px); max-height: calc(96dvh - 150px); border-radius: 10px; box-shadow: 0 14px 34px -14px rgba(20, 20, 60, .45);
+                    border: 1px solid var(--line); cursor: zoom-in; background: #fff; transition: opacity .25s; }
+    .mtt-shot img.loading { opacity: .15; }
+    .mtt-shot .mtt-zoomhint { position: absolute; right: 1.4rem; bottom: 1.3rem; font-size: .72rem; color: #fff;
+                              background: rgba(20, 22, 40, .66); padding: .2rem .55rem; border-radius: 999px; pointer-events: none; }
+    .mtt-shot.zoom { overflow: auto; max-height: calc(96vh - 130px); align-items: flex-start; justify-content: flex-start; }
+    .mtt-shot.zoom img { max-width: none; max-height: none; width: 1280px; cursor: zoom-out; }
+
+    .mtt-text { padding: 1.6rem 1.6rem 1rem; overflow-y: auto; min-height: 0; display: flex; flex-direction: column; }
+    .mtt-kicker { font-size: .74rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--brand); margin-bottom: .45rem; }
+    .mtt-kicker.ai { color: var(--ai); }
+    .mtt-text h3 { font-size: 1.5rem; font-weight: 800; line-height: 1.22; margin: 0 0 .8rem; color: var(--ink); }
+    .mtt-text p { color: var(--ink2); font-size: .98rem; line-height: 1.55; margin: 0 0 .9rem; }
+    .mtt-text ul { list-style: none; padding: 0; margin: 0 0 1rem; }
+    .mtt-text li { position: relative; padding: .38rem 0 .38rem 1.7rem; color: var(--ink); font-size: .93rem; line-height: 1.45; }
+    .mtt-text li::before { content: "✓"; position: absolute; left: 0; top: .36rem; width: 1.2rem; height: 1.2rem; border-radius: 50%;
+                           background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); font-size: .72rem; font-weight: 800;
+                           display: grid; place-items: center; }
+    .mtt-ai-note { margin-top: auto; border-left: 3px solid var(--ai); background: color-mix(in srgb, var(--ai) 9%, transparent);
+                   padding: .6rem .8rem; border-radius: 0 8px 8px 0; font-size: .84rem; color: var(--ink); }
+    .mtt-note { margin-top: auto; font-size: .8rem; color: var(--ink2); }
+
+    /* capa e chamada final (sem imagem) */
+    .mtt-stage.full { grid-template-columns: 1fr; }
+    .mtt-stage.full .mtt-shot { display: none; }
+    .mtt-stage.full .mtt-text { align-items: center; justify-content: safe center; text-align: center; padding: 1.2rem 4%; }
+    .mtt-stage.full .mtt-text h3 { font-size: 2.2rem; max-width: 820px; }
+    .mtt-stage.full .mtt-text p { max-width: 720px; font-size: 1.08rem; }
+    .mtt-graph { width: 100%; max-width: 980px; margin: .4rem auto 0; overflow-x: auto; }
+    .mtt-graph svg { width: 100%; min-width: 620px; height: auto; max-height: calc(96vh - 330px); display: block; font-family: inherit; }
+    .mtt-gdisc { fill: color-mix(in srgb, var(--brand) 6%, transparent); stroke: var(--brand); stroke-width: 1.5; stroke-dasharray: 6 5; opacity: .8; }
+    .mtt-gdisc-t { fill: var(--brand); font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .mtt-gedge line { stroke: var(--ink2); stroke-width: 1.6; opacity: .75; }
+    .mtt-gedge rect { fill: var(--bg); stroke: var(--line); }
+    .mtt-gedge text { fill: var(--ink2); font-size: 12px; font-style: italic; }
+    .mtt-gedge.ai line { stroke: var(--ai); stroke-dasharray: 5 4; opacity: 1; }
+    .mtt-gedge.ai text { fill: var(--ai); font-weight: 700; }
+    .mtt-arrhead { fill: var(--ink2); } .mtt-arrhead.ai { fill: var(--ai); }
+    .mtt-gnode { cursor: pointer; }
+    .mtt-gnode rect { fill: var(--bg2); stroke: var(--line); stroke-width: 1.5; transition: all .15s; }
+    .mtt-gnode text { fill: var(--ink); font-size: 15px; font-weight: 700; pointer-events: none; }
+    .mtt-gnode:hover rect, .mtt-gnode:focus rect { stroke: var(--brand); stroke-width: 2.5; fill: color-mix(in srgb, var(--brand) 10%, var(--bg)); }
+    .mtt-gnode:focus { outline: none; }
+    .mtt-gnode.ai rect { stroke: var(--ai); fill: color-mix(in srgb, var(--ai) 10%, var(--bg)); }
+    .mtt-gnode.ai text { fill: var(--ai); }
+    .mtt-gnode, .mtt-gedge { animation: mttPop .45s ease-out both; }
+    @keyframes mttPop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .mtt-cta { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; width: 100%; max-width: 880px; margin-top: .6rem; text-align: left; }
+    .mtt-card { border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.2rem; background: var(--bg2); }
+    .mtt-card h4 { font-size: 1.05rem; font-weight: 800; margin: 0 0 .45rem; color: var(--ink); }
+    .mtt-card p { font-size: .9rem !important; margin: 0 0 .7rem !important; }
+    .mtt-card a.btnl { display: inline-block; margin: .15rem .35rem .15rem 0; padding: .38rem .85rem; border-radius: 999px; font-size: .84rem; font-weight: 700;
+                       background: var(--brand); color: #fff; text-decoration: none; }
+    .mtt-card a.btnl.ghost { background: transparent; color: var(--brand); border: 1px solid var(--brand); }
+
+    .mtt-foot { display: flex; align-items: center; gap: .8rem; padding: .7rem 1.1rem; border-top: 1px solid var(--line); }
+    .mtt-dots { flex: 1; display: flex; justify-content: center; gap: .3rem; flex-wrap: wrap; }
+    .mtt-dot { width: .55rem; height: .55rem; border-radius: 999px; border: 0; padding: 0; background: var(--line); cursor: pointer; transition: all .2s; }
+    .mtt-dot.ai { background: color-mix(in srgb, var(--ai) 35%, var(--line)); }
+    .mtt-dot.on { width: 1.6rem; background: var(--brand); }
+    .mtt-dot.ai.on { background: var(--ai); }
+    .mtt-nav { border: 0; border-radius: 999px; padding: .5rem 1.1rem; font-weight: 700; font-size: .9rem; cursor: pointer; }
+    .mtt-prev { background: transparent; color: var(--ink2); border: 1px solid var(--line); }
+    .mtt-next { background: var(--brand); color: #fff; min-width: 7.5rem; }
+    .mtt-nav:disabled { opacity: .35; cursor: default; }
+    .mtt-count { font-size: .78rem; color: var(--ink2); min-width: 3.2rem; }
+    .mtt-keys { font-size: .72rem; color: var(--ink2); }
+    .mtt-keys kbd { background: var(--bg2); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 0 .3rem; font-size: .7rem; box-shadow: none; }
+
+    @media (max-width: 860px) {
+        .mtt { padding: 0; }
+        .mtt-box { height: 100vh; height: 100dvh; max-height: none; border-radius: 0; }
+        .mtt-stage { grid-template-columns: 1fr; grid-template-rows: minmax(0, 46%) minmax(0, 1fr); }
+        .mtt-shot img { max-height: 100%; }
+        .mtt-stage.full { grid-template-rows: minmax(0, 1fr); }
+        .mtt-graph svg { max-height: none; min-width: 640px; }
+        .mtt-brand span, .mtt-keys { display: none; }
+        .mtt-text { padding: 1rem 1.1rem; }
+        .mtt-text h3 { font-size: 1.22rem; }
+        .mtt-stage.full .mtt-text h3 { font-size: 1.55rem; }
+        .mtt-dot { width: .42rem; height: .42rem; }
+        .mtt-dot.on { width: 1rem; }
+    }
+    @media (max-height: 780px) and (min-width: 861px) {
+        .mtt-stage.full .mtt-text { padding-top: .6rem; padding-bottom: .4rem; }
+        .mtt-stage.full .mtt-text h3 { font-size: 1.45rem; margin-bottom: .4rem; }
+        .mtt-stage.full .mtt-text p { font-size: .92rem; margin-bottom: .3rem; }
+        .mtt-kicker { margin-bottom: .2rem; }
+        .mtt-graph svg { max-height: calc(96vh - 290px); max-height: calc(96dvh - 290px); }
+        .mtt-text h3 { font-size: 1.25rem; }
+        .mtt-text p, .mtt-text li { font-size: .88rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { .mtt.open, .mtt-launch, .mtt-dot, .mtt-gnode, .mtt-gedge { animation: none; transition: none; } }
+</style>
+
+<button type="button" class="mtt-launch mt-keep-colors" id="mttLaunch" aria-haspopup="dialog">
+    <span class="mtt-play" aria-hidden="true">▶</span>
+    <span id="mttLaunchTxt">{% if TOUR_LANG == 'pt' or TOUR_LANG == 'pt-br' %}Conheça o MCTest{% else %}Discover MCTest{% endif %}</span>
+    <small id="mttLaunchSub">{% if TOUR_LANG == 'pt' or TOUR_LANG == 'pt-br' %}· tour de 2 min{% else %}· 2-min tour{% endif %}</small>
+</button>
+
+<div class="mtt mt-keep-colors" id="mtt" role="dialog" aria-modal="true" aria-labelledby="mttTitle" data-theme="light">
+    <div class="mtt-box">
+        <div class="mtt-top">
+            <div class="mtt-brand">MCTest <span>5.4</span></div>
+            <nav class="mtt-chapters" id="mttChapters" aria-label="chapters"></nav>
+            <div class="mtt-tools">
+                <div class="mtt-seg" role="group" aria-label="Idioma / Language">
+                    <button type="button" data-lang="pt">PT</button><button type="button" data-lang="en">EN</button>
+                </div>
+                <button type="button" class="mtt-icon" id="mttTheme" aria-label="tema"></button>
+                <button type="button" class="mtt-icon" id="mttClose" aria-label="fechar">✕</button>
+            </div>
+        </div>
+        <div class="mtt-stage" id="mttStage">
+            <div class="mtt-shot" id="mttShot">
+                <img id="mttImg" alt="">
+                <span class="mtt-zoomhint" id="mttZoomHint"></span>
+            </div>
+            <div class="mtt-text" id="mttText" aria-live="polite"></div>
+        </div>
+        <div class="mtt-foot">
+            <span class="mtt-count" id="mttCount"></span>
+            <button type="button" class="mtt-nav mtt-prev" id="mttPrev"></button>
+            <div class="mtt-dots" id="mttDots"></div>
+            <span class="mtt-keys" id="mttKeys"></span>
+            <button type="button" class="mtt-nav mtt-next" id="mttNext"></button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var IMG = '{% static "website/images/tour/" %}';
+    var GH = 'https://github.com/fzampirolli/mctest';
+    var BOOK = 'https://github.com/fzampirolli/mctest/tree/master/book/';
+
+    var UI = {
+        pt: { launch: 'Conheça o MCTest', sub: '· tour de 2 min', prev: '← Voltar', next: 'Próximo →', start: 'Começar →', end: 'Concluir ✓',
+              keys: '<kbd>←</kbd> <kbd>→</kbd> navegar · <kbd>Esc</kbd> sair', zoom: '🔍 clique para ampliar', zoomOut: 'clique para reduzir',
+              dark: 'Fundo escuro', light: 'Fundo claro', close: 'Fechar', of: 'de', shotNote: '' },
+        en: { launch: 'Discover MCTest', sub: '· 2-min tour', prev: '← Back', next: 'Next →', start: 'Start →', end: 'Finish ✓',
+              keys: '<kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>Esc</kbd> close', zoom: '🔍 click to enlarge', zoomOut: 'click to shrink',
+              dark: 'Dark background', light: 'Light background', close: 'Close', of: 'of',
+              shotNote: 'Screens shown in Portuguese, with fictitious data; the interface is also available in English.' }
+    };
+    var CH = {
+        pt: { start: 'Início', setup: 'Cadastro', q: 'Questões', ai: 'IA', exam: 'Provas', more: 'Mais', go: 'Começar' },
+        en: { start: 'Start', setup: 'Setup', q: 'Questions', ai: 'AI', exam: 'Exams', more: 'More', go: 'Get started' }
+    };
+
+    var S = [
+        { ch: 'start', full: true,
+          pt: { k: 'Bem-vindo', t: 'Uma prova diferente para cada estudante, corrigida automaticamente',
+                p: 'Cada estudante recebe valores, figuras e ordem próprios, e a correção sai do PDF escaneado ou é feita no Moodle + VPL. Veja quem faz o quê (clique num bloco para ir direto à tela):', graph: true },
+          en: { k: 'Welcome', t: 'A different exam for every student, graded automatically',
+                p: 'Each student gets their own values, figures and order, and grading comes from the scanned PDF or is done in Moodle + VPL. See who does what (click a box to jump to its screen):', graph: true } },
+        { ch: 'setup', img: '01-coordenador.webp',
+          pt: { k: 'Passo 1 · Coordenador', t: 'O coordenador cadastra professores e tópicos na disciplina',
+                p: 'Cada disciplina tem um ou mais coordenadores. Eles incluem os professores — inclusive vários de uma só vez, por CSV — e criam os tópicos da disciplina, sem depender do administrador do sistema.',
+                li: ['Professores por CSV: nome, sobrenome e e-mail', 'Tópicos da disciplina: cada um guarda as suas questões', 'Os professores da disciplina compartilham os tópicos e as questões'] },
+          en: { k: 'Step 1 · Coordinator', t: 'The coordinator registers professors and topics in the course',
+                p: 'Each course has one or more coordinators. They add the professors — even many at once, by CSV — and create the course topics, without waiting for the system administrator.',
+                li: ['Professors by CSV: first name, last name and e-mail', 'Course topics: each one holds its questions', 'The course professors share its topics and questions'] } },
+        { ch: 'setup', img: '02-turma.webp',
+          pt: { k: 'Passo 2 · Turma', t: 'O professor cria a turma e cadastra os estudantes',
+                p: 'Numa disciplina em que foi cadastrado, o professor cria a turma e importa a lista de estudantes (ID; Nome; E-mail). O ID é o que vai impresso no QR code de cada prova.',
+                li: ['Separadores ; ou , — UTF-8 ou Latin-1', 'Vários professores podem dividir a mesma turma', 'A mesma turma serve para todas as provas do período'] },
+          en: { k: 'Step 2 · Class', t: 'The professor creates the class and enrolls the students',
+                p: 'The professor creates the class and imports the students (ID; Name; E-mail). The ID is what goes into the QR code on each exam.',
+                li: ['Separators ; or , — UTF-8 or Latin-1', 'Several professors can share the same class', 'One class serves every exam of the term'] } },
+        { ch: 'q', img: '03-questao.webp',
+          pt: { k: 'Passo 3 · Questões', t: 'Questões paramétricas: LaTeX para o texto, Python para os valores',
+                p: 'Cada questão pertence a um tópico. O enunciado é LaTeX; um bloco [[def:]] em Python sorteia os valores e até gera figuras. Ao lado, a prévia mostra exatamente como o estudante vê.',
+                li: ['Editor com cores, atalhos e ajuda de sintaxe', 'Modelos prontos: múltipla escolha, com figura, itens, VPL…', 'Botão “Testar código” roda dezenas de sorteios e aponta erros'] },
+          en: { k: 'Step 3 · Questions', t: 'Parametric questions: LaTeX for the text, Python for the values',
+                p: 'Each question belongs to a topic. The statement is LaTeX; a Python [[def:]] block draws the values and can even plot figures. Next to it, the preview shows exactly what the student sees.',
+                li: ['Editor with syntax colors, shortcuts and help', 'Ready-made templates: multiple choice, with figure, items, VPL…', '“Test code” runs dozens of draws and points out errors'] } },
+        { ch: 'q', img: '04-tres-versoes.webp',
+          pt: { k: 'Passo 3 · Questões', t: 'Veja três estudantes lado a lado antes de imprimir',
+                p: 'Com um clique, o MCTest sorteia três versões da questão: valores, figura e alternativas mudam, e ele confere se nenhuma versão repete.',
+                li: ['Detecta alternativas iguais e versões repetidas', 'Mostra a alternativa correta de cada sorteio', 'Tudo antes de salvar — nada vai para a prova sem você ver'] },
+          en: { k: 'Step 3 · Questions', t: 'See three students side by side before printing',
+                p: 'One click draws three versions of the question: values, figure and options change, and MCTest checks that no version repeats.',
+                li: ['Detects duplicate options and repeated versions', 'Shows the correct option of each draw', 'All before saving — nothing reaches the exam unseen'] } },
+        { ch: 'ai', img: '05-ia-melhorar.webp', ai: true,
+          pt: { k: '🤖 Assistente de IA · Melhorar', t: 'Do rascunho ao enunciado claro, em segundos',
+                p: 'Escreveu às pressas? A IA revisa português, pontuação e notação matemática (LaTeX), deixando a pergunta clara e objetiva — sem mudar o problema, os valores nem a resposta correta.',
+                li: ['Compare “mudanças” (palavra a palavra) e “texto final”', 'Aplique só a descrição, se quiser manter suas alternativas', 'Ou peça uma questão nova do zero, a partir do tópico'],
+                n: 'A IA só propõe: nada muda até você clicar em Salvar. O prompt é editável e pode ser copiado para outro chat de sua preferência.' },
+          en: { k: '🤖 AI assistant · Improve', t: 'From rough draft to a clear statement, in seconds',
+                p: 'Wrote it in a hurry? The AI revises spelling, punctuation and math notation (LaTeX), making the question clear and direct — without changing the problem, the values or the correct answer.',
+                li: ['Compare “changes” (word by word) and “final text”', 'Apply only the statement to keep your own options', 'Or ask for a brand-new question from the topic'],
+                n: 'The AI only proposes: nothing changes until you click Save. The prompt is editable and can be copied to any other chat you prefer.' } },
+        { ch: 'ai', img: '05b-ia-distratores.webp', ai: true,
+          pt: { k: '🤖 Assistente de IA · Novos distratores', t: 'Distratores novos, cada um com o erro que ele representa',
+                p: 'Mantendo o enunciado e a alternativa correta, a IA escreve distratores plausíveis e homogêneos — e explica, para cada um, qual erro típico de estudante ele captura.',
+                li: ['Ideal para questões com alternativas fracas ou óbvias', 'Feedback pronto para devolver aos estudantes', 'Peça mais ou menos alternativas nas instruções'],
+                n: 'Bons distratores tornam a prova mais justa: quem erra revela exatamente o que não entendeu.' },
+          en: { k: '🤖 AI assistant · New distractors', t: 'New distractors, each tied to the mistake it represents',
+                p: 'Keeping the statement and the correct option, the AI writes plausible, homogeneous distractors — and explains, for each one, which typical student mistake it captures.',
+                li: ['Ideal for questions with weak or obvious options', 'Feedback ready to give back to students', 'Ask for more or fewer options in the instructions'],
+                n: 'Good distractors make exams fairer: a wrong answer reveals exactly what was misunderstood.' } },
+        { ch: 'ai', img: '05c-erro-codigo.webp', ai: true,
+          pt: { k: '🤖 Assistente de IA · Erro no código', t: 'Errou no Python? A prévia mostra o erro e a linha',
+                p: 'Enquanto você digita, a prévia sorteia a questão. Se o código falha, aparece a mensagem, um atalho para a linha do erro e o botão “Tentar corrigir com IA”.',
+                li: ['Erro detectado antes de salvar e de gerar a prova', 'Clique em “ir para a linha” e o editor vai direto ao ponto', 'Um clique abre o assistente já no modo Corrigir código'] },
+          en: { k: '🤖 AI assistant · Code error', t: 'A bug in the Python? The preview shows the error and the line',
+                p: 'As you type, the preview draws the question. If the code fails you get the message, a shortcut to the failing line and a “Try to fix with AI” button.',
+                li: ['Error caught before saving and before building the exam', '“Go to line” jumps straight to the problem', 'One click opens the assistant already in Fix-code mode'] } },
+        { ch: 'ai', img: '05d-ia-processando.webp', ai: true,
+          pt: { k: '🤖 Assistente de IA · Processando', t: 'Você acompanha cada etapa enquanto a IA trabalha',
+                p: 'Um painel mostra o que está acontecendo: o MCTest roda o código e acha o erro, a IA escreve a proposta e o MCTest a testa em 10 sorteios. Um cronômetro mostra o tempo.',
+                li: ['Etapas marcadas conforme avançam', 'Continue editando os outros campos enquanto espera', 'Nada é aplicado sem a sua confirmação'] },
+          en: { k: '🤖 AI assistant · Working', t: 'Follow every step while the AI works',
+                p: 'A panel shows what is going on: MCTest runs the code and finds the error, the AI writes a proposal and MCTest tests it over 10 draws. A timer shows the elapsed time.',
+                li: ['Steps checked off as they complete', 'Keep editing other fields while you wait', 'Nothing is applied without your confirmation'] } },
+        { ch: 'ai', img: '06-ia-corrigir.webp', ai: true,
+          pt: { k: '🤖 Assistente de IA · Corrigir código', t: 'Código com erro? A IA corrige — e o MCTest testa antes de mostrar',
+                p: 'Quando o Python de uma questão falha, a IA recebe o erro exato e propõe a menor correção possível. O MCTest roda a proposta em 10 sorteios antes de exibi-la.',
+                li: ['Diferença linha a linha, só no que mudou', 'Proposta reprovada? Uma nova tentativa automática', 'Um painel lista as questões do banco que precisam de correção'],
+                n: 'Se o teste falhar, você vê o motivo — nunca uma correção “às cegas”.' },
+          en: { k: '🤖 AI assistant · Fix code', t: 'Broken code? AI fixes it — and MCTest tests it before showing',
+                p: 'When a question’s Python fails, the AI gets the exact error and proposes the smallest fix. MCTest runs the proposal over 10 draws before displaying it.',
+                li: ['Line-by-line diff of what changed', 'Proposal failed? One automatic retry', 'A panel lists the bank questions that need fixing'],
+                n: 'If the test fails you see why — never a “blind” fix.' } },
+        { ch: 'ai', img: '07-ia-modelo.webp', ai: true,
+          pt: { k: '🤖 Assistente de IA · Seguir modelo', t: 'Converta questões antigas para um modelo — por exemplo, VPL',
+                p: 'Escolha um modelo e a IA reescreve a questão na estrutura dele, mantendo o mesmo problema e a mesma resposta. Aqui, uma questão dissertativa virou um exercício de programação com 10 casos de teste.',
+                li: ['Mesmo assunto, mesma resposta correta', 'Testada pelo MCTest, inclusive a exportação para o Moodle', 'Observações apontam o que o professor deve conferir'],
+                n: 'Ideal para padronizar bancos de questões antigos.' },
+          en: { k: '🤖 AI assistant · Follow template', t: 'Convert old questions to a template — for example, VPL',
+                p: 'Pick a template and the AI rewrites the question in its structure, keeping the same problem and answer. Here an essay question became a programming exercise with 10 test cases.',
+                li: ['Same subject, same correct answer', 'Tested by MCTest, including the Moodle export', 'Notes tell the professor what to double-check'],
+                n: 'Ideal to standardize legacy question banks.' } },
+        { ch: 'exam', img: '08-exame.webp',
+          pt: { k: 'Passo 4 · Prova', t: 'O professor cria a prova com questões e turmas',
+                p: 'Escolha as turmas, os tópicos e quantas questões de cada nível de dificuldade o MCTest deve sortear do banco. O fluxo de trabalho aparece em três passos claros.',
+                li: ['Só folha de respostas, só questões ou ambos', 'Questões de múltipla escolha e dissertativas na mesma prova', 'Feedback por e-mail para cada estudante, se quiser'] },
+          en: { k: 'Step 4 · Exam', t: 'The professor builds the exam from questions and classes',
+                p: 'Choose the classes, the topics and how many questions of each difficulty level MCTest should draw from the bank. The workflow is laid out in three clear steps.',
+                li: ['Answer sheet only, questions only, or both', 'Multiple-choice and open questions in the same exam', 'Per-student e-mail feedback, if you want'] } },
+        { ch: 'exam', img: '09-variacoes.webp',
+          pt: { k: 'Passo 5 · Variações + PDF', t: 'Cada estudante recebe a sua própria prova',
+                p: '“Criar-Variações” sorteia as questões; “Criar-PDF” gera um PDF por estudante, com nome, QR code, valores e ordem próprios. Colar do colega não adianta.',
+                li: ['Números, figuras e alternativas diferentes', 'Gabarito individual guardado para a correção', 'Um PDF da turma inteira, pronto para imprimir'] },
+          en: { k: 'Step 5 · Variations + PDF', t: 'Every student gets their own exam',
+                p: '“Create-Variations” draws the questions; “Create-PDF” builds one PDF per student, with their name, QR code, values and order. Copying from a neighbour won’t help.',
+                li: ['Different numbers, figures and options', 'Individual answer key stored for grading', 'One PDF for the whole class, ready to print'] } },
+        { ch: 'exam', img: '10-correcao.webp',
+          pt: { k: 'Passo 6 · Correção', t: 'Escaneie as folhas e envie o PDF: a correção é automática',
+                p: 'O MCTest lê o QR code e as marcações de cada folha, confere com o gabarito daquele estudante e devolve as notas em CSV, com estatísticas da prova.',
+                li: ['Um único PDF com todas as folhas escaneadas', 'Notas em CSV e estatísticas por questão', 'Opcional: cada estudante recebe a prova corrigida por e-mail'] },
+          en: { k: 'Step 6 · Grading', t: 'Scan the sheets, upload the PDF: grading is automatic',
+                p: 'MCTest reads the QR code and the marks on each sheet, checks them against that student’s key and returns the grades as CSV, with exam statistics.',
+                li: ['A single PDF with all scanned sheets', 'Grades in CSV and per-question statistics', 'Optional: each student gets the graded exam by e-mail'] } },
+        { ch: 'exam', img: '10b-retorno-estudante.webp',
+          pt: { k: 'Passo 7 · Retorno ao estudante', t: 'Cada estudante recebe a própria prova corrigida, com feedback',
+                p: 'Se você ativar o retorno, após o Upload-PDF cada estudante recebe por e-mail um PDF com a nota, o enunciado de cada questão, a alternativa correta e a que marcou — com o feedback de cada uma — e a imagem do seu cartão escaneado.',
+                li: ['A correta e a marcada errada, uma abaixo da outra', 'Feedback por alternativa: o estudante entende o erro', 'Cartão digitalizado com a correta circulada'],
+                n: 'Um bom feedback por alternativa — escrito por você ou sugerido pela IA — transforma a prova em aprendizagem.' },
+          en: { k: 'Step 7 · Student feedback', t: 'Every student gets their own graded exam, with feedback',
+                p: 'If you turn it on, after Upload-PDF each student gets an e-mail with a PDF showing the grade, every question, the correct option and the one they marked — each with its feedback — plus the image of their scanned sheet.',
+                li: ['The correct option and the wrong one marked, one under the other', 'Per-option feedback: students understand the mistake', 'Scanned sheet with the correct option circled'],
+                n: 'Good per-option feedback — written by you or suggested by the AI — turns an exam into learning.' } },
+        { ch: 'more', img: '11-vpl.webp',
+          pt: { k: 'Além do papel', t: 'Moodle e VPL: as mesmas questões, on-line',
+                p: 'Exporte questões para o Moodle (XML ou Aiken). Questões de programação geram casos de teste para o VPL, com entradas e saídas sorteadas para cada estudante.',
+                li: ['Casos de teste visíveis na prévia', 'Exemplo de entrada e saída no próprio enunciado', 'Banco único para prova impressa e atividade on-line'] },
+          en: { k: 'Beyond paper', t: 'Moodle and VPL: the same questions, online',
+                p: 'Export questions to Moodle (XML or Aiken). Programming questions produce VPL test cases, with inputs and outputs drawn for each student.',
+                li: ['Test cases visible in the preview', 'Sample input and output inside the statement', 'One bank for printed exams and online activities'] } },
+        { ch: 'go', full: true, cta: true,
+          pt: { k: 'Pronto para começar?', t: 'Software livre, feito na universidade pública',
+                p: 'O MCTest é de código aberto (AGPL) e qualquer instituição pode instalá-lo no seu próprio servidor.',
+                c1: ['Sou professor da UFABC', 'Peça ao coordenador da sua disciplina para cadastrá-lo — ele pode incluir vários professores de uma vez, por CSV. Depois, é só entrar no MCTest e criar a sua primeira prova.'],
+                c2: ['Sou de outra instituição', 'Baixe o código no GitHub e instale com o script de instalação. O livro explica todo o processo, passo a passo.'],
+                gh: 'Código no GitHub', book: 'Livro' },
+          en: { k: 'Ready to start?', t: 'Free software, made at a public university',
+                p: 'MCTest is open source (AGPL) and any institution can install it on its own server.',
+                c1: ['I teach at UFABC', 'Ask your course coordinator to register you — they can add many professors at once by CSV. Then just sign in and build your first exam.'],
+                c2: ['I am from another institution', 'Get the code on GitHub and install it with the setup script. The book walks through the whole process, step by step.'],
+                gh: 'Code on GitHub', book: 'Book' } }
+    ];
+
+    var $ = function (id) { return document.getElementById(id); };
+    var root = $('mtt'), i = 0, lastFocus = null;
+    var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                  set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+    // idioma e tema são os do site (botões no topo de todas as páginas: window.MCTestUI)
+    var docLang = (document.documentElement.lang || '{{ TOUR_LANG|escapejs }}' || 'pt').toLowerCase();
+    var lang = docLang.indexOf('pt') === 0 ? 'pt' : 'en';
+    function siteTheme() { return window.MCTestUI ? window.MCTestUI.theme() : (document.documentElement.classList.contains('mt-dark') ? 'dark' : 'light'); }
+    var theme = siteTheme();
+
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+    var G = {
+        pt: { coord: ['👩‍🏫', 'Coordenador'], disc: 'Disciplina', prof: ['🧑‍🏫', 'Professor'], top: ['🗂️', 'Tópico'], q: ['🧩', 'Questões'],
+              turma: ['📚', 'Turma'], al: ['🎓', 'Estudantes'], prova: ['📝', 'Prova'], pdf: ['🖨️', 'Variações + PDF'], corr: ['✅', 'Correção + notas'], ia: ['🤖', 'Assistente de IA'], vpl: ['💻', 'Moodle + VPL'],
+              e: { cp: 'cadastra', ct: 'cadastra', tq: 'contém', pt: 'cria', ta: 'cadastra (CSV)', pp: 'cria', pq: 'sorteia', pr: 'é aplicada à', pg: 'gera', gc: 'imprime e aplica|escaneia e corrige', iq: 'escreve e corrige', qv: 'exporta', vc: 'corrige on-line' } },
+        en: { coord: ['👩‍🏫', 'Coordinator'], disc: 'Course', prof: ['🧑‍🏫', 'Professor'], top: ['🗂️', 'Topic'], q: ['🧩', 'Questions'],
+              turma: ['📚', 'Class'], al: ['🎓', 'Students'], prova: ['📝', 'Exam'], pdf: ['🖨️', 'Variations + PDF'], corr: ['✅', 'Grading + grades'], ia: ['🤖', 'AI assistant'], vpl: ['💻', 'Moodle + VPL'],
+              e: { cp: 'registers', ct: 'creates', tq: 'holds', pt: 'creates', ta: 'enrolls (CSV)', pp: 'creates', pq: 'draws', pr: 'is given to', pg: 'generates', gc: 'print & give|scan & grade', iq: 'writes & fixes', qv: 'exports', vc: 'grades online' } }
+    };
+    function graph() {
+        var L = G[lang], H = 46, WD = {};
+        var N = {   // x, y (centro), tela do tour
+            coord: [95, 225, 1], prof: [365, 115, 2], top: [365, 345, 1], q: [625, 345, 3], ia: [625, 470, 5], vpl: [900, 470, 15],
+            turma: [625, 60, 2], al: [900, 60, 2], prova: [625, 200, 11], pdf: [900, 200, 12], corr: [900, 345, 13]
+        };
+        var E = [['coord', 'prof', 'cp'], ['coord', 'top', 'ct'], ['top', 'q', 'tq'], ['prof', 'turma', 'pt'], ['turma', 'al', 'ta'],
+                 ['prof', 'prova', 'pp'], ['prova', 'q', 'pq'], ['prova', 'turma', 'pr'], ['prova', 'pdf', 'pg'], ['pdf', 'corr', 'gc'], ['ia', 'q', 'iq'], ['q', 'vpl', 'qv'], ['vpl', 'corr', 'vc']];
+        Object.keys(N).forEach(function (k) { WD[k] = Math.max(140, Math.round(L[k][1].length * 9.2 + 46)); });
+        function cut(ka, kb) {   // ponto na borda do retângulo de ka, na direção de kb
+            var a = N[ka], b = N[kb], W = WD[ka];
+            var dx = b[0] - a[0], dy = b[1] - a[1], t = Math.min((W / 2 + 4) / Math.abs(dx || 1e-9), (H / 2 + 4) / Math.abs(dy || 1e-9));
+            return [a[0] + dx * t, a[1] + dy * t];
+        }
+        var h = '<div class="mtt-graph"><svg viewBox="0 0 1000 510" role="img" aria-label="' + esc(L.disc) + '">' +
+            '<defs><marker id="mttArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
+            '<path d="M0,0 L10,5 L0,10 z" class="mtt-arrhead"/></marker>' +
+            '<marker id="mttArrAI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
+            '<path d="M0,0 L10,5 L0,10 z" class="mtt-arrhead ai"/></marker></defs>' +
+            '<rect class="mtt-gdisc" x="262" y="18" width="210" height="370" rx="18"/>' +
+            '<text class="mtt-gdisc-t" x="367" y="44" text-anchor="middle">' + esc(L.disc) + '</text>';
+        E.forEach(function (e, k) {
+            var p = cut(e[0], e[1]), q = cut(e[1], e[0]), ai = e[0] === 'ia';
+            var mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, ls = L.e[e[2]].split('|'), n = ls.length;
+            var lw = Math.max.apply(null, ls.map(function (x) { return x.length; })) * 6.6 + 14, lh = 22 + (n - 1) * 15;
+            h += '<g class="mtt-gedge' + (ai ? ' ai' : '') + '" style="animation-delay:' + (0.15 + k * 0.06) + 's">' +
+                 '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" marker-end="url(#' + (ai ? 'mttArrAI' : 'mttArr') + ')"/>' +
+                 '<rect x="' + (mx - lw / 2) + '" y="' + (my - lh / 2) + '" width="' + lw + '" height="' + lh + '" rx="11"/>' +
+                 ls.map(function (x, r) { return '<text x="' + mx + '" y="' + (my + 4.5 + (r - (n - 1) / 2) * 15) + '" text-anchor="middle">' + esc(x) + '</text>'; }).join('') + '</g>';
+        });
+        Object.keys(N).forEach(function (k, j) {
+            var n = N[k], t = L[k], W = WD[k];
+            h += '<g class="mtt-gnode' + (k === 'ia' ? ' ai' : '') + '" data-go="' + n[2] + '" tabindex="0" role="button" style="animation-delay:' + (j * 0.05) + 's">' +
+                 '<title>' + esc(t[1]) + '</title>' +
+                 '<rect x="' + (n[0] - W / 2) + '" y="' + (n[1] - H / 2) + '" width="' + W + '" height="' + H + '" rx="12"/>' +
+                 '<text x="' + n[0] + '" y="' + (n[1] + 5.5) + '" text-anchor="middle">' + t[0] + ' ' + esc(t[1]) + '</text></g>';
+        });
+        return h + '</svg></div>';
+    }
+
+    function chapters() {
+        var seen = {}, h = '';
+        S.forEach(function (s, k) {
+            if (seen[s.ch] !== undefined) return;
+            seen[s.ch] = k;
+            h += '<button type="button" class="mtt-chap' + (s.ch === 'ai' ? ' ai' : '') + '" data-go="' + k + '" data-ch="' + s.ch + '">' +
+                 (s.ch === 'ai' ? '🤖 ' : '') + esc(CH[lang][s.ch]) + '</button>';
+        });
+        $('mttChapters').innerHTML = h;
+        var d = '';
+        S.forEach(function (s, k) { d += '<button type="button" class="mtt-dot' + (s.ai ? ' ai' : '') + '" data-go="' + k + '" aria-label="' + (k + 1) + '"></button>'; });
+        $('mttDots').innerHTML = d;
+    }
+
+    function preload(k) { if (S[k] && S[k].img && !S[k]._pre) { S[k]._pre = new Image(); S[k]._pre.src = IMG + S[k].img; } }
+
+    function render() {
+        var s = S[i], t = s[lang], u = UI[lang], h = '';
+        $('mttStage').className = 'mtt-stage' + (s.full ? ' full' : '');
+        $('mttShot').classList.remove('zoom');
+        h += '<div class="mtt-kicker' + (s.ai ? ' ai' : '') + '">' + esc(t.k) + '</div>';
+        h += '<h3 id="mttTitle">' + esc(t.t) + '</h3><p>' + esc(t.p) + '</p>';
+        if (t.graph) h += graph();
+        if (t.li) h += '<ul>' + t.li.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+        if (t.n) h += '<div class="mtt-ai-note">' + esc(t.n) + '</div>';
+        else if (s.img && u.shotNote) h += '<div class="mtt-note">' + esc(u.shotNote) + '</div>';
+        if (s.cta) {
+            h += '<div class="mtt-cta">' +
+                 '<div class="mtt-card"><h4>🎓 ' + esc(t.c1[0]) + '</h4><p>' + esc(t.c1[1]) + '</p></div>' +
+                 '<div class="mtt-card"><h4>🌍 ' + esc(t.c2[0]) + '</h4><p>' + esc(t.c2[1]) + '</p>' +
+                 '<a class="btnl" href="' + GH + '" target="_blank" rel="noopener">' + esc(t.gh) + '</a>' +
+                 '<a class="btnl ghost" href="' + BOOK + '" target="_blank" rel="noopener">' + esc(t.book) + '</a></div></div>';
+        }
+        $('mttText').innerHTML = h;
+        $('mttText').scrollTop = 0;
+        if (s.img) {
+            var img = $('mttImg');
+            img.classList.add('loading');
+            img.onload = function () { img.classList.remove('loading'); };
+            img.src = IMG + s.img;
+            img.alt = t.t;
+            preload(i + 1);
+        }
+        $('mttZoomHint').textContent = u.zoom;
+        $('mttCount').textContent = (i + 1) + ' ' + u.of + ' ' + S.length;
+        $('mttPrev').textContent = u.prev;
+        $('mttPrev').disabled = i === 0;
+        $('mttNext').textContent = i === 0 ? u.start : (i === S.length - 1 ? u.end : u.next);
+        $('mttKeys').innerHTML = u.keys;
+        [].forEach.call(document.querySelectorAll('#mttDots .mtt-dot'), function (b, k) {
+            b.classList.toggle('on', k === i); b.setAttribute('aria-current', k === i ? 'step' : 'false');
+        });
+        [].forEach.call(document.querySelectorAll('#mttChapters .mtt-chap'), function (b) {
+            var on = b.getAttribute('data-ch') === s.ch;
+            b.classList.toggle('on', on);
+            if (on && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        });
+    }
+
+    function setLang(l) {
+        if (l !== lang && window.MCTestUI) {   // troca o idioma do site todo e reabre o tour neste slide
+            window.MCTestUI.setLang(l, function () { try { sessionStorage.setItem('mctest.tour.reopen', String(i)); } catch (e) {} });
+            return;
+        }
+        lang = l;
+        [].forEach.call(root.querySelectorAll('[data-lang]'), function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === l); });
+        $('mttClose').setAttribute('aria-label', UI[l].close);
+        chapters(); syncTheme(); render();
+    }
+    function syncTheme() {
+        root.setAttribute('data-theme', theme);
+        $('mttTheme').textContent = theme === 'dark' ? '☀' : '☾';
+        $('mttTheme').title = theme === 'dark' ? UI[lang].light : UI[lang].dark;
+        $('mttTheme').setAttribute('aria-label', $('mttTheme').title);
+    }
+    function go(k) { i = Math.max(0, Math.min(S.length - 1, k)); render(); }
+    function open(k) {
+        lastFocus = document.activeElement;
+        root.classList.add('open'); document.body.style.overflow = 'hidden';
+        go(k || 0); $('mttNext').focus();
+    }
+    function close() {
+        root.classList.remove('open'); document.body.style.overflow = '';
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    $('mttLaunch').addEventListener('click', function () { open(0); });
+    $('mttClose').addEventListener('click', close);
+    $('mttPrev').addEventListener('click', function () { go(i - 1); });
+    $('mttNext').addEventListener('click', function () { if (i === S.length - 1) close(); else go(i + 1); });
+    $('mttTheme').addEventListener('click', function () {
+        if (window.MCTestUI) window.MCTestUI.toggleTheme();
+        else { theme = theme === 'dark' ? 'light' : 'dark'; syncTheme(); }
+    });
+    document.addEventListener('mctest:theme', function (e) { theme = e.detail; syncTheme(); });
+    root.addEventListener('click', function (e) {
+        var g = e.target.closest('[data-go]');
+        if (g) { go(+g.getAttribute('data-go')); return; }
+        var l = e.target.closest('[data-lang]');
+        if (l) { setLang(l.getAttribute('data-lang')); return; }
+        if (e.target === root) close();
+    });
+    $('mttImg').addEventListener('click', function () {
+        var z = $('mttShot').classList.toggle('zoom');
+        $('mttZoomHint').textContent = z ? UI[lang].zoomOut : UI[lang].zoom;
+    });
+    document.addEventListener('keydown', function (e) {
+        if (!root.classList.contains('open')) return;
+        if (e.key === 'Escape') { e.preventDefault(); close(); }
+        else if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.mtt-gnode')) { e.preventDefault(); go(+e.target.closest('.mtt-gnode').getAttribute('data-go')); }
+        else if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(i + 1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(i - 1); }
+        else if (e.key === 'Home') { e.preventDefault(); go(0); }
+        else if (e.key === 'End') { e.preventDefault(); go(S.length - 1); }
+        else if (e.key === 'Tab') {   // mantém o foco dentro do diálogo
+            var f = [].filter.call(root.querySelectorAll('button:not([disabled]), a[href]'), function (x) { return x.offsetParent !== null; });
+            if (!f.length) return;
+            if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+            else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+        }
+    });
+    var x0 = null;   // deslizar no celular
+    $('mttStage').addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    $('mttStage').addEventListener('touchend', function (e) {
+        if (x0 === null || $('mttShot').classList.contains('zoom')) return;
+        var dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1));
+    });
+
+    setLang(lang);
+    $('mttLaunchTxt').textContent = UI[lang].launch; $('mttLaunchSub').textContent = UI[lang].sub;
+    var reopen = null;
+    try { reopen = sessionStorage.getItem('mctest.tour.reopen'); sessionStorage.removeItem('mctest.tour.reopen'); } catch (e) {}
+    if (reopen !== null) open(+reopen || 0);
+    else if (/[#&]tour\b/.test(location.hash)) open(0);   // link direto: https://.../#tour
+})();
+</script>

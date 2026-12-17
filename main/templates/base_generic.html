@@ -1,8 +1,8 @@
 {# base_generic.html it's the skeleton model #}
-{% load static %}
+{% load static %}{% load i18n %}{% get_current_language as MT_LANG %}
 
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="{{ MT_LANG|slice:':2' }}">
 
 <head>
     {% load i18n %}
@@ -26,6 +26,39 @@
 
 
     {% block styles %}{% endblock %}
+
+    {# fundo claro/escuro escolhido no topo (vale para todas as páginas; aplicado antes de desenhar, sem piscar) #}
+    <script>
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem('mctest.theme'); } catch (e) {}
+            if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
+            if (t === 'dark') document.documentElement.classList.add('mt-dark');
+        })();
+    </script>
+    <style>
+        /* Tema escuro geral: inverte a página e desfaz a inversão em fotos, vídeos, PDFs e figuras,
+           que mantêm as cores originais. Funciona em todas as telas sem estilos próprios. */
+        html.mt-dark { filter: invert(1) hue-rotate(180deg) contrast(.9); background: #fff; }
+        html.mt-dark img, html.mt-dark video, html.mt-dark iframe, html.mt-dark embed, html.mt-dark object,
+        html.mt-dark canvas, html.mt-dark picture, html.mt-dark .mt-keep-colors,
+        html.mt-dark .carousel, html.mt-dark .workflow-header, html.mt-dark .btn-primary, html.mt-dark .btn-success,
+        html.mt-dark .btn-danger, html.mt-dark .btn-info, html.mt-dark .btn-warning, html.mt-dark .badge, html.mt-dark .bg-primary {
+            filter: contrast(1.111) hue-rotate(180deg) invert(1);
+        }
+        /* dentro de um bloco que já manteve as cores, nada é invertido de novo */
+        html.mt-dark .mt-keep-colors :is(img, video, iframe, canvas, picture, .mt-keep-colors, .btn, .badge, .workflow-header),
+        html.mt-dark .carousel :is(img, video, iframe, canvas, picture, .btn, .badge),
+        html.mt-dark .workflow-header :is(img, .btn, .badge), html.mt-dark .btn :is(img, .badge) { filter: none; }
+        .mt-ui { display: flex; align-items: center; gap: 6px; margin-left: 8px; }
+        .mt-ui .mt-seg { display: inline-flex; border: 1px solid #ced4da; border-radius: 999px; overflow: hidden; background: #fff; }
+        .mt-ui .mt-seg button { border: 0; background: transparent; color: #6c757d; padding: 2px 9px; font-size: 12px; font-weight: 700; cursor: pointer; line-height: 22px; }
+        .mt-ui .mt-seg button.on { background: #4f46e5; color: #fff; }
+        .mt-ui .mt-theme { width: 30px; height: 30px; border-radius: 50%; border: 1px solid #ced4da; background: #fff;
+                           color: #343a40; cursor: pointer; font-size: 15px; line-height: 1; display: inline-grid; place-items: center; }
+        .mt-ui button:hover { filter: brightness(.95); }
+        .mt-ui button:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+    </style>
 
     <style>
         .carousel-caption {
@@ -225,7 +258,53 @@
                 <a class="nav-link" href="/signup">{% trans "Sign up" %}</a>
             </li>
 
+            <li class="nav-item mt-ui">
+                <span class="mt-seg" role="group" aria-label="Idioma / Language">
+                    <button type="button" data-mt-lang="pt" title="Português">PT</button><button type="button" data-mt-lang="en" title="English">EN</button>
+                </span>
+                <button type="button" class="mt-theme" id="mtThemeBtn"></button>
+            </li>
         </ul>
+        <script>
+        (function () {
+            var lang = (document.documentElement.lang || 'pt').slice(0, 2);
+            var UI = window.MCTestUI = {
+                lang: lang,
+                theme: function () { return document.documentElement.classList.contains('mt-dark') ? 'dark' : 'light'; },
+                setTheme: function (t) {
+                    document.documentElement.classList.toggle('mt-dark', t === 'dark');
+                    try { localStorage.setItem('mctest.theme', t); } catch (e) {}
+                    sync();
+                    document.dispatchEvent(new CustomEvent('mctest:theme', {detail: t}));
+                },
+                toggleTheme: function () { UI.setTheme(UI.theme() === 'dark' ? 'light' : 'dark'); },
+                setLang: function (l, beforeReload) {   // grava a escolha e recarrega a página no novo idioma
+                    if (l === lang) return;
+                    document.cookie = 'mctest_lang=' + l + '; path=/; max-age=31536000; SameSite=Lax';
+                    if (beforeReload) beforeReload();
+                    location.reload();
+                }
+            };
+            function sync() {
+                var dark = UI.theme() === 'dark', b = document.getElementById('mtThemeBtn');
+                if (b) {
+                    b.textContent = dark ? '☀' : '☾';
+                    b.title = dark ? (lang === 'en' ? 'Light background' : 'Fundo claro') : (lang === 'en' ? 'Dark background' : 'Fundo escuro');
+                    b.setAttribute('aria-label', b.title);
+                }
+                [].forEach.call(document.querySelectorAll('[data-mt-lang]'), function (x) {
+                    x.classList.toggle('on', x.getAttribute('data-mt-lang') === lang);
+                    x.setAttribute('aria-pressed', x.getAttribute('data-mt-lang') === lang);
+                });
+            }
+            document.addEventListener('click', function (e) {
+                var l = e.target.closest && e.target.closest('.mt-ui [data-mt-lang]');
+                if (l) { UI.setLang(l.getAttribute('data-mt-lang')); return; }
+                if (e.target.closest && e.target.closest('#mtThemeBtn')) UI.toggleTheme();
+            });
+            sync();
+        })();
+        </script>
 
     </div>
 </nav>
