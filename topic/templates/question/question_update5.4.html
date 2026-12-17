@@ -2591,7 +2591,22 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     if (isParam && !hasDef) w.push(T.warnParamNoDef);
                     if (!isParam && hasDef) w.push(T.warnDefNoParam);
                     // ignore LaTeX comments (% ... but not \%) so commented-out tags do not trigger warnings
-                    var nc = v.split('\n').map(function (l) { return l.replace(/(^|[^\\])%.*$/, '$1'); }).join('\n');
+                    // a % inside [[code:...]] is Python (e.g. [[code:"%7.2f"%(a0)]]), and the [[def:]] block is Python too
+                    function stripLine(l) {
+                        var spans = [], re2 = /\[\[code:.*?\]\]/g, mm, last = 0;
+                        while ((mm = re2.exec(l)) !== null) { spans.push([mm.index, mm.index + mm[0].length]); last = mm.index + mm[0].length; }
+                        var k = l.indexOf('[[code:', last);
+                        if (k > -1) spans.push([k, l.length]);
+                        for (var i = 0; i < l.length; i++) {
+                            if (l[i] === '%' && (i === 0 || l[i - 1] !== '\\') && !spans.some(function (sp) { return sp[0] <= i && i < sp[1]; })) return l.slice(0, i);
+                        }
+                        return l;
+                    }
+                    var dm = /(^|\n)([^%\n]*?)\[\[def:/.exec(v);
+                    var cut = dm ? dm.index + dm[1].length + dm[2].length : v.length;
+                    var tail = v.slice(cut), endDef = tail.lastIndexOf(']]');   // like the engine: up to the LAST ]]
+                    if (endDef > -1) tail = tail.slice(0, endDef + 2) + tail.slice(endDef + 2).split('\n').map(stripLine).join('\n');
+                    var nc = v.slice(0, cut).split('\n').map(stripLine).join('\n') + tail;
                     var unclosed = nc.split('\n').some(function (l) {
                         var i = l.indexOf('[[code:');
                         return i > -1 && l.indexOf(']]', i) < 0;
@@ -3619,7 +3634,12 @@ x0 = random.choice([3, 4, 5, 6, 7])
                         blocks.push('<code class="pv-verb">' + esc(body).replace(CODE_RE, function (mm, e) { return chip(e); }) + '</code>');
                         return '\u0003' + (blocks.length - 1) + '\u0004';
                     });
-                    t = t.replace(/(^|[^\\])%.*$/gm, '$1');                     // LaTeX comments (after verbatim: % is literal there)
+                    // LaTeX comments (after verbatim: % is literal there), but a % inside [[code:...]] is Python
+                    // (e.g. [[code:"%7.2f"%(a0)]]): protect those first
+                    var codes = [];
+                    t = t.replace(/\[\[code:.*?\]\](?!\])/g, function (m) { codes.push(m); return '\u0005' + (codes.length - 1) + '\u0006'; });
+                    t = t.replace(/(^|[^\\])%.*$/gm, '$1');
+                    t = t.replace(/\u0005(\d+)\u0006/g, function (m, i) { return codes[+i]; });
                     t = t.replace(/\\begin\{tabular\*?\}(\{[^}]*\})+([\s\S]*?)\\end\{tabular\*?\}/g, function (m, spec, body) {
                         blocks.push(tabularHtml(body));
                         return '\u0003' + (blocks.length - 1) + '\u0004';

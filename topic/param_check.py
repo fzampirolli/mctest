@@ -597,11 +597,41 @@ def missing_globals(code):
     return out
 
 
+_CODE_SPAN = re.compile(r'\[\[code:.*?\]\]')
+
+
+def _strip_line(line):
+    """Tira o comentário LaTeX (% até o fim da linha, mas não \\%) de uma linha, sem cortar
+    um [[code:...]]: lá dentro o % é Python (ex.: [[code:"%7.2f"%(a0)]])."""
+    spans = [(m.start(), m.end()) for m in _CODE_SPAN.finditer(line)]
+    k = line.find('[[code:', spans[-1][1] if spans else 0)
+    if k >= 0:
+        spans.append((k, len(line)))   # [[code: sem ]] nesta linha: não procurar comentário dentro
+    for i, ch in enumerate(line):
+        if ch == '%' and (i == 0 or line[i - 1] != '\\') and not any(a <= i < b for a, b in spans):
+            return line[:i]
+    return line
+
+
+def strip_latex_comments(text):
+    """Texto sem os comentários LaTeX. O bloco [[def: ... ]] é Python (% é formatação ou resto):
+    fica como está. O [[def: que vale é o primeiro fora de comentário."""
+    text = text or ''
+    m = re.search(r'(^|\n)([^%\n]*?)\[\[def:', text)
+    cut = m.start() + len(m.group(1)) + len(m.group(2)) if m else len(text)
+    head = '\n'.join(_strip_line(l) for l in text[:cut].split('\n'))
+    tail = text[cut:]
+    end = tail.rfind(']]')   # como o motor: o bloco vai até o ÚLTIMO ]]; depois dele é LaTeX de novo
+    if end >= 0:
+        tail = tail[:end + 2] + '\n'.join(_strip_line(l) for l in tail[end + 2:].split('\n'))
+    return head + tail
+
+
 def static_warnings(text, parametric_flag, qtype, n_answers):
     """Lista de (nível, mensagem) sem executar o código."""
     text = text or ''
     w = []
-    nc = '\n'.join(_re.sub(r'(^|[^\\])%.*$', r'\1', l) for l in text.split('\n'))
+    nc = strip_latex_comments(text)
     has_def = bool(_re.search(r'(^|\n)[^%\n]*\[\[def:', text))
     if parametric_flag == 'yes' and not has_def:
         w.append(('warn', _('Marked as parametric, but there is no [[def:]] code.')))
