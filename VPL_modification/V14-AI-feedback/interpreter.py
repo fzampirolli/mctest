@@ -95,6 +95,11 @@ def get_tag_value(in_file, tag):
     except:
         print("")
 
+def _print_utf8(text):
+    # o jail pode estar sem locale UTF-8: escreve os bytes direto
+    sys.stdout.buffer.write((str(text).rstrip('\n') + '\n').encode('utf-8'))
+    sys.stdout.flush()
+
 def get_tag_list(in_file, tag):
     '''
     signature:
@@ -106,7 +111,10 @@ def get_tag_list(in_file, tag):
     '''
     voorhees = json.load(open(in_file))
     try:
-        print(*voorhees[tag])
+        if isinstance(voorhees[tag], str):   # description em texto simples (enunciado)
+            _print_utf8(voorhees[tag])
+        else:
+            print(*voorhees[tag])
     except:
         print("")
         
@@ -122,6 +130,12 @@ def get_tag_list2(in_file, tag):
     '''
     tag1, tag2 = str(tag).split(';')
     voorhees = json.load(open(in_file))
+    if isinstance(voorhees.get(tag1), str):   # description em texto simples: é o próprio texto
+        if tag2 == 'text':
+            _print_utf8(voorhees[tag1])
+        else:
+            print("")
+        return
     try:
         if tag2=='func':
             import vpl_utils

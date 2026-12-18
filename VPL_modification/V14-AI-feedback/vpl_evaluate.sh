@@ -213,14 +213,12 @@ cat >> vpl_execution <<'EOF'
     AI_MAX_CHARS=2000
     AI_DEBUG=0
 
+    # Modelos atuais (de chat) em https://console.groq.com/docs/models
     ai_models=(
-        "gemma2-9b-it"
         "llama-3.3-70b-versatile"
         "llama-3.1-8b-instant"
-        "llama3-8b-8192"
-        "llama3-70b-8192"
-        "meta-llama/llama-4-maverick-17b-128e-instruct"
-        "meta-llama/llama-4-scout-17b-16e-instruct"
+        "openai/gpt-oss-120b"
+        "openai/gpt-oss-20b"
     )
 
 
@@ -343,6 +341,10 @@ e 80 caracteres por linha."
         exit 1
     fi
 
+    # Sem chave configurada (linha 210), não há feedback por IA: só a nota.
+    if [ -z "$GROQ_KEY" ] || [ "$GROQ_KEY" = "xxx" ]; then
+        exit 0
+    fi
 
     echo -e "\n-🚀 Feedback automático gerado por IA ⚠️ Revise com cuidado, pode conter erros!\n"
 

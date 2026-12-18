@@ -113,7 +113,7 @@ for i in $ALL_QUESTIONS ; do
 	echo ">Habilidades: $THIS_QUESTION_SKILLS" >> $BUFFER_FILE
 	if [ ! $(expr length "$THIS_QUESTION_DESCRIPTION") = 0 ] ; then
     	if [ ! $(expr length "$THIS_QUESTION_DESCRIPTION_TEXT") = 0 ] ; then
-	        echo "-Descrição resumida da questão:" >> $BUFFER_FILE
+	        echo "-Enunciado:" >> $BUFFER_FILE
 	        echo "$THIS_QUESTION_DESCRIPTION_TEXT" >> $BUFFER_FILE
 	    fi
     	if [ ! $(expr length "$THIS_QUESTION_DESCRIPTION_FUNC") = 0 ] ; then

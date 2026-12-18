@@ -161,8 +161,10 @@
                                     <a href="{% url 'exam:myexams' %}" class="btn btn-outline-secondary">
                                         <i class="fa fa-arrow-left"></i> {% trans "Back" %}
                                     </a>
-                                    <button type="submit" class="btn btn-success font-weight-bold">
+                                    <button type="submit" id="saveBtn" class="btn btn-success font-weight-bold"
+                                            title="{% trans "Save Changes" %} (Ctrl+S)">
                                         <i class="fa fa-save"></i> {% trans "Save Changes" %}
+                                        <small class="d-none d-md-inline ml-1" style="opacity:.8">Ctrl+S</small>
                                     </button>
 
                                     {% if user.groups.all.0.name == 'professor' %}
@@ -1224,6 +1226,14 @@
     <script>
         $(document).ready(function () {
             console.log('=== MCTest Exam Update Script Loaded ===');
+
+            // Ctrl+S (ou Cmd+S) salva a prova, como na tela da questão
+            $(document).on('keydown', function (e) {
+                if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+                    e.preventDefault();
+                    $('#saveBtn').trigger('click');
+                }
+            });
 
             // ===== WORKFLOW DISPLAY LOGIC =====
             function updateWorkflowDisplay() {

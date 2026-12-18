@@ -62,6 +62,7 @@ from pdf2image import convert_from_path
 
 from exam.CVMCTest import cvMCTest
 from exam.UtilsLatex import Utils, ParametricQuestionError
+from exam import vpl_mbz
 from mctest.settings import webMCTest_FROM
 from mctest.settings import webMCTest_PASS
 from mctest.settings import webMCTest_SERVER
@@ -220,6 +221,26 @@ def get_professor_final_email_content(user_name, exam_name, date_str, attachment
         'VARIATIONS': {
             'en': "\n- Variations Tables (.csv): Mapping of variations and student assignments.",
             'pt': "\n- Tabelas de Variações (.csv): Mapeamento das variações e atribuição aos alunos."
+        },
+        'MBZ': {
+            'en': (
+                "\n- '*_vpl.mbz': Moodle VPL activity, ready to import, with linker.json, students_variations.csv "
+                "and the MCTest+VPL (V14) scripts.\n"
+                "  In the Moodle course: Restore -> upload this file -> 'Restore into this course'. The activity arrives "
+                "hidden and without dates: set the period and show it to students.\n"
+                "  AI feedback (optional): in Execution files, put your key in GROQ_KEY (line 210 of vpl_evaluate.sh) "
+                "and check the current models at https://console.groq.com/docs/models (keys: https://console.groq.com/keys).\n"
+                "  Requires 'Send user name and email to execution servers' allowed by the Moodle administrator (VPL 5)."
+            ),
+            'pt': (
+                "\n- '*_vpl.mbz': Atividade VPL do Moodle, pronta para importar, com o linker.json, o students_variations.csv "
+                "e os scripts MCTest+VPL (V14).\n"
+                "  No curso do Moodle: Restaurar -> envie este arquivo -> 'Restaurar neste curso'. A atividade chega "
+                "oculta e sem datas: defina o período e mostre aos estudantes.\n"
+                "  Feedback por IA (opcional): em Arquivos de execução, ponha a sua chave em GROQ_KEY (linha 210 de "
+                "vpl_evaluate.sh) e confira os modelos atuais em https://console.groq.com/docs/models (chaves: https://console.groq.com/keys).\n"
+                "  Requer que o administrador do Moodle permita 'Enviar nome e e-mail do usuário aos servidores de execução' (VPL 5)."
+            ),
         },
         'ADAPTIVE': {
             'en': "\n- Adaptive Test Data: Statistics and parameters for MLE/CAT/WPC.",
@@ -2881,6 +2902,18 @@ def _generate_page_impl(request, pk):
                 generated_types.append('VARIATIONS')
             except Exception as e:
                 print(f"Erro ao gerar CSV de variações: {e}")
+
+        # Atividade VPL pronta para restaurar no Moodle (.mbz), com linker.json + students_variations.csv
+        if 'JSON' in generated_types and os.path.exists(path_to_file_LINKER_JSON):
+            try:
+                path_to_file_MBZ = path_aux0 + "_vpl.mbz"
+                is_en = getattr(settings, 'LANGUAGE_CODE', 'pt-br').lower().startswith('en')
+                if vpl_mbz.build_vpl_mbz(path_to_file_MBZ, str(exam.exam_name), path_to_file_LINKER_JSON,
+                                         path_to_file_VARIATIONS_VPL, request.build_absolute_uri('/compare'), is_en):
+                    anexos.append(path_to_file_MBZ)
+                    generated_types.append('MBZ')
+            except Exception as e:
+                print(f"Aviso: Não foi possível gerar o .mbz do VPL: {e}")
 
         # Arquivos de Teste Adaptativo
         if exam.exam_print != 'answ' and int(choice_adaptive_test_number) and Utils.getNumMCQuestions(exam):

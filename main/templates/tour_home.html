@@ -272,19 +272,21 @@ window.MCTestTourDemo = (function () {
         pt: { h: 'Abra esta tela no MCTest', tag: 'dados fictícios', disc: 'Disciplina', cls: 'Turma', top: 'Tópico', q: 'Questão', ex: 'Prova',
               open: 'abrir', inTxt: '✓ Você está conectado: abre numa nova aba, com os mesmos dados fictícios.',
               outTxt: '🔒 Visível para professores cadastrados no MCTest, depois de entrar.', login: 'Entrar', signup: 'Cadastrar-se',
-              moodle: '<b>Tela do Moodle</b> de demonstração (não público). A parte do MCTest você pode abrir:',
-              moodleOnly: '<b>Tela do Moodle</b> de demonstração (não público): para ver ao vivo, use o Moodle da sua instituição com o plugin VPL.' },
+              hm: 'Tela do Moodle',
+              moodle: 'O Moodle de demonstração não é público. A parte do MCTest você pode abrir:',
+              moodleOnly: 'O Moodle de demonstração não é público: para ver ao vivo, use o Moodle da sua instituição com o plugin VPL.' },
         en: { h: 'Open this screen in MCTest', tag: 'fictitious data', disc: 'Discipline', cls: 'Class', top: 'Topic', q: 'Question', ex: 'Exam',
               open: 'open', inTxt: '✓ You are signed in: it opens in a new tab, with the same fictitious data.',
               outTxt: '🔒 Visible to professors registered in MCTest, after signing in.', login: 'Sign in', signup: 'Sign up',
-              moodle: '<b>Moodle screen</b> from a demo server (not public). You can open the MCTest side:',
-              moodleOnly: '<b>Moodle screen</b> from a demo server (not public): to see it live, use your institution’s Moodle with the VPL plugin.' }
+              hm: 'Moodle screen',
+              moodle: 'The demo Moodle is not public. You can open the MCTest side:',
+              moodleOnly: 'The demo Moodle is not public: to see it live, use your institution’s Moodle with the VPL plugin.' }
     };
     function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     function box(e, lang, back) {
         if (!e) return '';
         var t = T[lang] || T.pt, go = e.go || [], h = '<div class="mtt-try">';
-        h += '<div class="mtt-try-h">🔎 ' + esc(t.h) + '<em>' + esc(t.tag) + '</em></div>';
+        h += '<div class="mtt-try-h">' + (e.moodle ? '🖥️ ' + esc(t.hm) : '🔎 ' + esc(t.h)) + '<em>' + esc(t.tag) + '</em></div>';
         if (e.moodle) h += '<div class="mtt-try-moodle">' + (go.length ? t.moodle : t.moodleOnly) + '</div>';
         if (go.length) {
             h += '<div class="mtt-try-links">';
