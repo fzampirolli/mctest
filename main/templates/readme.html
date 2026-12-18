@@ -216,6 +216,16 @@ source /home/yourUsername/PycharmProjects/runDjango.sh</pre></li>
             <li>Default language and time zone in <code>_settings.env</code> (<code>LANGUAGE_CODE = 'pt-br'</code>,
                 <code>TIME_ZONE = 'America/Sao_Paulo'</code>); translations are in <code>locale/</code>
                 (<code>django-admin makemessages -l pt</code> and <code>compilemessages</code>).</li>
+            <li><b>AI assistant (optional).</b> Each GPU machine with <a href="https://ollama.com">Ollama</a> becomes a node in
+                <i>Edit question</i>. Run the two scripts in
+                <a href="https://github.com/fzampirolli/mctest/tree/master/ia_nos">ia_nos/</a>; both are dry-runs without <code>--apply</code>:
+<pre># on the GPU node (token proxy in front of Ollama)
+sudo bash ia_nos/instalar-no-ia.sh --nome lab2 --apply
+# on the MCTest server (SSH tunnel + MCTEST_AI_NODES in _settings.env)
+sudo bash ia_nos/incluir-no-ia-servidor.sh --nome lab2 --host &lt;node IP&gt; \
+     --label "RTX 4090 24 GB" --token-file ~/ollama-node-token-lab2.txt --apply --reiniciar</pre>
+                Ollama stays on 127.0.0.1 behind a token; the tunnel user can only forward one port, one way.
+                Use <code>--modo reverso</code> when the node is behind NAT and <code>--help</code> for all steps.</li>
         </ol>
         <p class="muted mb-0">More details in <a href="https://raw.githubusercontent.com/fzampirolli/mctest/master/_setup-all.sh">_setup-all.sh</a> and in the book.</p>
     </div></div>
@@ -382,6 +392,16 @@ source /home/seuUsuario/PycharmProjects/runDjango.sh</pre></li>
             <li>Idioma e fuso padrão no <code>_settings.env</code> (<code>LANGUAGE_CODE = 'pt-br'</code>,
                 <code>TIME_ZONE = 'America/Sao_Paulo'</code>); as traduções ficam em <code>locale/</code>
                 (<code>django-admin makemessages -l pt</code> e <code>compilemessages</code>).</li>
+            <li><b>Assistente de IA (opcional).</b> Cada máquina com GPU e <a href="https://ollama.com">Ollama</a> vira um nó em
+                <i>Editar questão</i>. Use os dois scripts de
+                <a href="https://github.com/fzampirolli/mctest/tree/master/ia_nos">ia_nos/</a>; sem <code>--apply</code>, os dois só mostram o que fariam:
+<pre># no nó de GPU (proxy com token na frente do Ollama)
+sudo bash ia_nos/instalar-no-ia.sh --nome lab2 --apply
+# no servidor MCTest (túnel SSH + MCTEST_AI_NODES no _settings.env)
+sudo bash ia_nos/incluir-no-ia-servidor.sh --nome lab2 --host &lt;IP do nó&gt; \
+     --label "RTX 4090 24 GB" --token-file ~/ollama-node-token-lab2.txt --apply --reiniciar</pre>
+                O Ollama fica em 127.0.0.1 atrás de um token, e o usuário do túnel só encaminha uma porta, num único sentido.
+                Use <code>--modo reverso</code> se o nó estiver atrás de NAT e <code>--help</code> para todos os passos.</li>
         </ol>
         <p class="muted mb-0">Mais detalhes no <a href="https://raw.githubusercontent.com/fzampirolli/mctest/master/_setup-all.sh">_setup-all.sh</a> e no livro.</p>
     </div></div>
