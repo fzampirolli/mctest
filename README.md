@@ -21,7 +21,7 @@ for some [examples](http://vision.ufabc.edu.br/MCTest/MCTest5-Experiments/).
  
 2) Install [_setup-all.sh](_setup-all.sh) (including other operating systems);
 
-3) The time to generate PDF from an exam with many students.
+3) Parallelize the two slowest steps for large classes, using processes (Python threads do not help): *Create Variations* (one variation per process, each running its parametric code) and *Upload PDF* (one answer sheet per process).
 
 4) Site and DB in different languages. For example, 
    edit the [locale/pt/LC_MESSAGES/django.po](locale/pt/LC_MESSAGES/django.po) 
