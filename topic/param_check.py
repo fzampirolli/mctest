@@ -293,8 +293,9 @@ def _child_main(conn, fn, args):
         os._exit(0)   # sem atexit/finalizadores: não fecha a conexão do banco do processo pai
 
 
-def run_isolated(fn, args, timeout):
-    """Roda fn(*args) num processo filho; devolve o resultado ou None se passou de timeout s."""
+def _run_forked(fn, args, timeout):
+    """Caminho antigo: fork do Django. Só para o código do PROFESSOR, enquanto o
+    sandbox não está configurado (ver ia_nos/instalar-sandbox-servidor.sh)."""
     recv, send = _FORK.Pipe(duplex=False)
     p = _FORK.Process(target=_child_main, args=(send, fn, args), daemon=True)
     p.start()
@@ -312,18 +313,118 @@ def run_isolated(fn, args, timeout):
         recv.close()
 
 
+# ---------------------------------------------------------------------------
+# Sandbox: processo NOVO (topic/sandbox_runner.py), não um fork. Veja o motivo
+# no cabeçalho do runner. Com o servidor rodando como root (produção):
+#   unshare --net            sem rede (nem para fora, nem para o MySQL por TCP);
+#   setpriv --reuid U        usuário sem privilégios, sem grupos, no_new_privs;
+#   prlimit                  memória, CPU, processos, tamanho de arquivo, arquivos abertos.
+# O usuário U (MCTEST_SANDBOX_USER, padrão mctest-sbx) só grava em tmp/ (sticky:
+# não apaga arquivos de outros) e não lê o _settings.env.
+import shutil as _shutil
+import signal as _signal
+import subprocess as _subprocess
+import tempfile as _tempfile
+
+SANDBOX_USER = os.getenv('MCTEST_SANDBOX_USER', 'mctest-sbx').strip() or 'mctest-sbx'
+SANDBOX_MEM_MB = int(os.getenv('MCTEST_SANDBOX_MEM_MB', '3072') or 3072)
+SANDBOX_OUT_MAX = 64 * 1024 * 1024   # bytes: também é o limite de arquivo (prlimit --fsize)
+_RUNNER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sandbox_runner.py')
+_PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_SBX_ENV = {'PATH': '/usr/bin:/bin', 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', 'HOME': '/tmp',
+            'MPLBACKEND': 'Agg', 'OPENBLAS_NUM_THREADS': '1', 'OMP_NUM_THREADS': '1',
+            'MKL_NUM_THREADS': '1', 'PYTHONDONTWRITEBYTECODE': '1'}
+
+
+def sandbox_mode():
+    """'root': isolamento completo; 'dev': servidor sem root (desenvolvimento): processo
+    novo e limites, sem troca de usuário nem rede isolada; None: root, mas falta o
+    usuário do sandbox ou unshare/setpriv/prlimit -- o sandbox não está configurado."""
+    if not os.path.isfile(_RUNNER) or not _shutil.which('prlimit'):
+        return None
+    if os.geteuid() != 0:
+        return 'dev'
+    try:
+        import pwd
+        pwd.getpwnam(SANDBOX_USER)
+    except KeyError:
+        return None
+    if not (_shutil.which('unshare') and _shutil.which('setpriv')):
+        return None
+    return 'root'
+
+
+def _run_sandboxed(fn_name, args, timeout, mode):
+    from django.utils import translation
+    work = _tempfile.mkdtemp(prefix='mctest-sbx-')
+    try:
+        with open(os.path.join(work, 'in.json'), 'w', encoding='utf-8') as f:
+            json.dump({'fn': fn_name, 'args': list(args), 'lang': translation.get_language() or 'en',
+                       'project': _PROJECT}, f, default=str)
+        limits = ['prlimit', '--as=%d' % (SANDBOX_MEM_MB * 1024 * 1024), '--cpu=%d' % (int(timeout) + 2),
+                  '--fsize=%d' % SANDBOX_OUT_MAX, '--nofile=256', '--core=0']
+        cmd = []
+        if mode == 'root':
+            import pwd
+            pw = pwd.getpwnam(SANDBOX_USER)
+            os.chown(work, pw.pw_uid, pw.pw_gid)
+            os.chmod(work, 0o700)
+            cmd = ['unshare', '--net', '--',
+                   'setpriv', '--reuid=%d' % pw.pw_uid, '--regid=%d' % pw.pw_gid, '--clear-groups',
+                   '--no-new-privs', '--inh-caps=-all', '--bounding-set=-all', '--']
+            limits.append('--nproc=256')   # por usuário: conta só os processos do sandbox
+        cmd += limits + ['--', _sys.executable, '-I', _RUNNER, work]
+        p = _subprocess.Popen(cmd, cwd=os.getcwd(), env=_SBX_ENV, stdin=_subprocess.DEVNULL,
+                              stdout=_subprocess.DEVNULL, stderr=_subprocess.DEVNULL,
+                              close_fds=True, start_new_session=True)
+        try:
+            p.wait(timeout)
+        except _subprocess.TimeoutExpired:
+            return None
+        finally:
+            try:
+                os.killpg(p.pid, _signal.SIGKILL)   # o grupo inteiro: o código pode ter criado processos
+            except OSError:
+                pass
+            p.wait()
+        out = os.path.join(work, 'out.json')
+        if not os.path.isfile(out) or os.path.islink(out):
+            return {'__error__': _('The code stopped the test process (it crashed).')}
+        if os.path.getsize(out) > SANDBOX_OUT_MAX:
+            return {'__error__': 'result too large'}
+        with open(out, encoding='utf-8') as f:
+            res = json.load(f)
+        return res if isinstance(res, dict) else {'__error__': 'invalid result'}
+    except (OSError, ValueError) as e:
+        return {'__error__': 'sandbox: %s' % e.__class__.__name__}
+    finally:
+        _shutil.rmtree(work, ignore_errors=True)
+
+
+def run_isolated(fn, args, timeout, untrusted=False):
+    """Roda fn(*args) isolado; devolve o resultado ou None se passou de timeout s.
+    untrusted=True (código proposto pela IA): sem sandbox configurado, NÃO roda."""
+    mode = sandbox_mode()
+    if mode:
+        return _run_sandboxed(fn.__name__, args, timeout, mode)
+    if untrusted:
+        return {'__error__': _('The server sandbox is not configured, so the code proposed by the AI was not run. '
+                               'Review it and use "Test code".')}
+    return _run_forked(fn, args, timeout)
+
+
 def _timeout_msg(secs):
     return _('The code took more than %(s)d s and was stopped (possible infinite loop: check the while/for).') % {'s': secs}
 
 
-def sample(text, raw_answers, qtype):
+def sample(text, raw_answers, qtype, untrusted=False):
     if not is_parametric(text):
         return {'ok': True, 'parametric': False}
     if not _SAMPLES.acquire(timeout=20):
         return {'ok': True, 'parametric': True, 'error': _('The server is busy with other previews. Try again in a few seconds.')}
     try:
         t = RUN_TIMEOUT + ISOLATION_MARGIN
-        r = run_isolated(_sample_impl, (text, raw_answers, qtype), t)
+        r = run_isolated(_sample_impl, (text, raw_answers, qtype), t, untrusted=untrusted)
     finally:
         _SAMPLES.release()
     if r is None:
@@ -384,11 +485,11 @@ def find_error(text, raw_answers, qtype, draws=10):
 def check_proposal(user_id, text, raw_answers, qtype, draws=10):
     """Testa o código proposto pela IA antes de mostrar (mesmo teste do botão Testar código)
     e confere se a figura gerada não sai em branco."""
-    r = test(user_id, text, raw_answers, qtype, draws=draws, batch=True)
+    r = test(user_id, text, raw_answers, qtype, draws=draws, batch=True, untrusted=True)
     items = [{'level': it['level'], 'msg': it['msg']} for it in r.get('items', [])][:6]
     errors = r.get('errors', 0)
     if not errors and '\\includegraphics' in (text or ''):
-        s = sample(text, raw_answers, qtype)
+        s = sample(text, raw_answers, qtype, untrusted=True)
         if s.get('figure_warning'):
             errors += 1
             items.insert(0, {'level': 'error', 'msg': str(s['figure_warning'])})
@@ -401,10 +502,11 @@ def _item(level, msg):
     return {'level': level, 'msg': msg}
 
 
-def test(user_id, text, raw_answers, qtype, draws=TEST_DRAWS, batch=False):
+def test(user_id, text, raw_answers, qtype, draws=TEST_DRAWS, batch=False, untrusted=False):
     if batch:
         with _BATCH:
-            return _isolated_test(text, raw_answers, qtype, max(1, min(int(draws or 5), TEST_DRAWS)), BATCH_BUDGET)
+            return _isolated_test(text, raw_answers, qtype, max(1, min(int(draws or 5), TEST_DRAWS)), BATCH_BUDGET,
+                                  untrusted=untrusted)
     with _BUSY_LOCK:
         if _BUSY.get(user_id):
             return {'ok': False, 'error': _('A test is already running. Please wait.')}
@@ -421,9 +523,9 @@ def test(user_id, text, raw_answers, qtype, draws=TEST_DRAWS, batch=False):
             _BUSY.pop(user_id, None)
 
 
-def _isolated_test(text, raw_answers, qtype, draws, budget):
+def _isolated_test(text, raw_answers, qtype, draws, budget, untrusted=False):
     t = budget + RUN_TIMEOUT + ISOLATION_MARGIN
-    r = run_isolated(_test, (text, raw_answers, qtype, draws, budget), t)
+    r = run_isolated(_test, (text, raw_answers, qtype, draws, budget), t, untrusted=untrusted)
     if r is None:
         return {'ok': True, 'draws': 0, 'requested': draws, 'errors': 1, 'ms_avg': 0, 'ms_max': 0,
                 'items': [_item('error', _timeout_msg(t))]}

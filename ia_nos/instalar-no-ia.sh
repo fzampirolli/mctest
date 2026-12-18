@@ -27,7 +27,8 @@
 #   1. no nó:      sudo bash instalar-no-ia.sh --nome lab2 --apply
 #   2. no MCTest:  sudo bash incluir-no-ia-servidor.sh --nome lab2 --host <ip> ...
 #                  (gera a chave do MCTest e mostra a .pub)
-#   3. no nó:      sudo bash instalar-no-ia.sh --nome lab2 --chave-servidor mctest-lab2.pub --apply
+#   3. no nó:      sudo bash instalar-no-ia.sh --nome lab2 --chave-servidor mctest-lab2.pub \
+#                     --ip-servidor <IP do MCTest> --apply
 #   4. copie /root/ollama-node-token-lab2.txt para o MCTest (scp) e repita o passo 2
 #
 # Passos, modo reverso:
@@ -43,6 +44,8 @@
 #   --baixar-modelo      faz "ollama pull" do modelo se ele faltar
 #   --ollama-port 11434  --proxy-port 11500
 #   --chave-servidor F   (direto) autoriza a chave pública do MCTest
+#   --ip-servidor IPs    (direto) só aceita a chave vindo destes IPs (from="..."): o IP
+#                        do MCTest como este nó o vê. Recomendado; vírgulas para vários.
 #   --modo direto|reverso
 #   --servidor HOST      (reverso) endereço ssh do MCTest
 #   --porta-servidor P   (reverso) porta em 127.0.0.1 no MCTest (11436–11499)
@@ -61,6 +64,7 @@ OLLAMA_PORT=11434
 PROXY_PORT=11500
 MODE=direto
 SERVER_KEY=""
+SERVER_IPS=""
 SERVER_HOST=""
 SERVER_PORT=""
 SERVER_USER=ollama-node
@@ -70,6 +74,21 @@ SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 die() { echo "ERRO: $*" >&2; exit 1; }
 say() { echo "  $*"; }
 plan() { echo "  + $*"; }
+
+# Acrescenta ou substitui (mesma chave) uma linha em authorized_keys, com backup.
+ak_upsert() {  # ak_upsert <arquivo> <linha> <blob da chave> <dono> <descrição>
+  local ak="$1" line="$2" blob="$3" owner="$4" what="$5" verb=acrescentar shown
+  shown=$(printf '%s' "$line" | sed -E 's/ ([a-z0-9-]+) ([A-Za-z0-9+\/=]{12})[A-Za-z0-9+\/=]*/ \1 \2…/')
+  if [ -f "$ak" ] && grep -qxF "$line" "$ak"; then say "$what: já autorizada exatamente assim"; return 0; fi
+  [ -f "$ak" ] && grep -qF "$blob" "$ak" && verb=substituir
+  if [ "$APPLY" -eq 1 ]; then
+    cp -p "$ak" "$ak.bak-$(date +%Y%m%d%H%M%S)"
+    { grep -vF "$blob" "$ak" || true; printf '%s\n' "$line"; } > "$ak.tmp"
+    chown "$owner:$owner" "$ak.tmp"; chmod 600 "$ak.tmp"; mv "$ak.tmp" "$ak"
+    say "$what: linha gravada ($verb): $shown"
+  else plan "$verb em $ak: $shown"; fi
+}
+valid_ips() { case "$1" in *[!0-9A-Fa-f.:/,]*) die "lista de IPs inválida: $1 (ex.: 177.104.60.18 ou 10.0.0.0/24,10.0.1.5)" ;; esac; }
 
 # Restringe no sshd o usuário do túnel a UM sentido de encaminhamento
 # (a opção port-forwarding das authorized_keys libera -L e -R juntos).
@@ -104,6 +123,7 @@ while [ $# -gt 0 ]; do
     --ollama-port) OLLAMA_PORT="${2:?}"; shift 2 ;;
     --proxy-port) PROXY_PORT="${2:?}"; shift 2 ;;
     --chave-servidor) SERVER_KEY="${2:?}"; shift 2 ;;
+    --ip-servidor) SERVER_IPS="${2:?}"; shift 2 ;;
     --modo) MODE="${2:?}"; shift 2 ;;
     --servidor) SERVER_HOST="${2:?}"; shift 2 ;;
     --porta-servidor) SERVER_PORT="${2:?}"; shift 2 ;;
@@ -117,6 +137,7 @@ done
 case "$NAME" in ''|*[!a-z0-9_-]*) die "informe --nome com letras minúsculas, números, - ou _" ;; esac
 case "$OLLAMA_PORT$PROXY_PORT" in *[!0-9]*) die "portas inválidas" ;; esac
 case "$MODE" in direto|reverso) ;; *) die "--modo deve ser direto ou reverso" ;; esac
+[ -z "$SERVER_IPS" ] || valid_ips "$SERVER_IPS"
 case "$MODEL" in ''|*[!A-Za-z0-9._:/-]*) die "--modelo inválido" ;; esac
 if [ "$MODE" = reverso ]; then
   case "$SERVER_HOST" in ''|*[!A-Za-z0-9.:-]*) die "--servidor obrigatório no modo reverso" ;; esac
@@ -242,16 +263,11 @@ if [ "$MODE" = direto ]; then
     case "$KTYPE" in ssh-ed25519|ecdsa-sha2-nistp256|ssh-rsa) ;; *) die "tipo de chave inesperado: $KTYPE (use só a .pub)" ;; esac
     ssh-keygen -l -f "$SERVER_KEY" >/dev/null 2>&1 || die "a chave não é válida"
     say "impressão digital: $(ssh-keygen -l -f "$SERVER_KEY")"
-    LINE="restrict,port-forwarding,permitopen=\"127.0.0.1:$PROXY_PORT\" $KTYPE $KBLOB mctest-ia-$NAME"
-    if [ -f "$AK" ] && grep -qF "$KBLOB" "$AK"; then
-      say "esta chave já está autorizada"
-    elif [ "$APPLY" -eq 1 ]; then
-      cp -p "$AK" "$AK.bak-$(date +%Y%m%d%H%M%S)"
-      printf '%s\n' "$LINE" >> "$AK"
-      say "chave autorizada (só abre 127.0.0.1:$PROXY_PORT). Confira a impressão digital com o MCTest."
-    else
-      plan "acrescentar a $AK: restrict,port-forwarding,permitopen=\"127.0.0.1:$PROXY_PORT\" $KTYPE ${KBLOB:0:12}… mctest-ia-$NAME"
-    fi
+    FROM=""
+    if [ -n "$SERVER_IPS" ]; then FROM="from=\"$SERVER_IPS\","
+    else echo "  AVISO: sem --ip-servidor, a chave vale vinda de qualquer IP. Recomendado: --ip-servidor <IP do MCTest>" >&2; fi
+    LINE="${FROM}restrict,port-forwarding,permitopen=\"127.0.0.1:$PROXY_PORT\" $KTYPE $KBLOB mctest-ia-$NAME"
+    ak_upsert "$AK" "$LINE" "$KBLOB" "$TUN_USER" "chave do MCTest (só abre 127.0.0.1:$PROXY_PORT)"
   fi
 else
   echo "== 3. Túnel reverso: MCTest 127.0.0.1:$SERVER_PORT -> este nó 127.0.0.1:$PROXY_PORT =="
@@ -337,7 +353,7 @@ if [ "$MODE" = direto ]; then
   echo "  2. sudo bash ia_nos/incluir-no-ia-servidor.sh --nome $NAME --host ${IP:-<ip do nó>} \\"
   echo "        --label \"<GPU> <memória> GB\" --modelo $MODEL --token-file ~operador/$(basename "$TOKEN_OUT") --apply"
   if [ -z "$SERVER_KEY" ]; then
-    echo "  3. traga a .pub que ele mostrar e rode aqui: --chave-servidor <arquivo.pub> --apply"
+    echo "  3. traga a .pub que ele mostrar e rode aqui: --chave-servidor <arquivo.pub> --ip-servidor <IP do MCTest> --apply"
   fi
 else
   echo "  1. copie para o MCTest a chave pública $REV_KEY.pub e o token $TOKEN_OUT"

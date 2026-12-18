@@ -39,6 +39,8 @@
 #   --porta P          porta local 127.0.0.1:P (direto: automática a partir de 11436;
 #                      reverso: obrigatória, a mesma dada ao nó)
 #   --chave-no F       (reverso) chave pública do nó
+#   --ip-no IPs        (reverso) só aceita a chave do nó vindo destes IPs (from="...");
+#                      use se o IP de saída do nó for fixo
 #   --primeiro         põe o nó no início da lista (vira o padrão da página)
 #   --env F            padrão /home/operador/PycharmProjects/_settings.env
 #   --reiniciar        reinicia o Django ao final (só com --apply)
@@ -49,7 +51,7 @@ set -euo pipefail
 APPLY=0; ACTION=add
 NAME=""; LABEL=""; MODEL="gemma4:12b"; TOKEN_FILE=""
 MODE=direto; HOST=""; NODE_USER=ollama-tunnel; NODE_PORT=11500; KNOWN_HOSTS_SRC=""
-LOCAL_PORT=""; NODE_PUB=""; FIRST=0; RESTART=0
+LOCAL_PORT=""; NODE_PUB=""; NODE_IPS=""; FIRST=0; RESTART=0
 ENV_FILE=/home/operador/PycharmProjects/_settings.env
 DJANGO_PORT=8080
 REV_USER=ollama-node; REV_HOME=/var/lib/ollama-node
@@ -57,6 +59,21 @@ REV_USER=ollama-node; REV_HOME=/var/lib/ollama-node
 die() { echo "ERRO: $*" >&2; exit 1; }
 say() { echo "  $*"; }
 plan() { echo "  + $*"; }
+
+# Acrescenta ou substitui (mesma chave) uma linha em authorized_keys, com backup.
+ak_upsert() {  # ak_upsert <arquivo> <linha> <blob da chave> <dono> <descrição>
+  local ak="$1" line="$2" blob="$3" owner="$4" what="$5" verb=acrescentar shown
+  shown=$(printf '%s' "$line" | sed -E 's/ ([a-z0-9-]+) ([A-Za-z0-9+\/=]{12})[A-Za-z0-9+\/=]*/ \1 \2…/')
+  if [ -f "$ak" ] && grep -qxF "$line" "$ak"; then say "$what: já autorizada exatamente assim"; return 0; fi
+  [ -f "$ak" ] && grep -qF "$blob" "$ak" && verb=substituir
+  if [ "$APPLY" -eq 1 ]; then
+    cp -p "$ak" "$ak.bak-$(date +%Y%m%d%H%M%S)"
+    { grep -vF "$blob" "$ak" || true; printf '%s\n' "$line"; } > "$ak.tmp"
+    chown "$owner:$owner" "$ak.tmp"; chmod 600 "$ak.tmp"; mv "$ak.tmp" "$ak"
+    say "$what: linha gravada ($verb): $shown"
+  else plan "$verb em $ak: $shown"; fi
+}
+valid_ips() { case "$1" in *[!0-9A-Fa-f.:/,]*) die "lista de IPs inválida: $1 (ex.: 177.104.60.18 ou 10.0.0.0/24,10.0.1.5)" ;; esac; }
 
 # Restringe no sshd o usuário do túnel a UM sentido de encaminhamento
 # (a opção port-forwarding das authorized_keys libera -L e -R juntos).
@@ -96,6 +113,7 @@ while [ $# -gt 0 ]; do
     --known-hosts) KNOWN_HOSTS_SRC="${2:?}"; shift 2 ;;
     --porta) LOCAL_PORT="${2:?}"; shift 2 ;;
     --chave-no) NODE_PUB="${2:?}"; shift 2 ;;
+    --ip-no) NODE_IPS="${2:?}"; shift 2 ;;
     --primeiro) FIRST=1; shift ;;
     --env) ENV_FILE="${2:?}"; shift 2 ;;
     --reiniciar) RESTART=1; shift ;;
@@ -255,6 +273,7 @@ esac
 # ------------------------------------------------------------------ incluir
 case "$NAME" in ''|*[!a-z0-9_-]*) die "informe --nome com letras minúsculas, números, - ou _" ;; esac
 case "$MODE" in direto|reverso) ;; *) die "--modo deve ser direto ou reverso" ;; esac
+[ -z "$NODE_IPS" ] || valid_ips "$NODE_IPS"
 case "$MODEL" in ''|*[!A-Za-z0-9._:/-]*) die "--modelo inválido" ;; esac
 [ -n "$LABEL" ] || LABEL="$NAME"
 case "$LABEL" in *\'*|*\"*|*\\*) die "--label sem aspas nem barra invertida" ;; esac
@@ -295,6 +314,10 @@ fi
 case "$LOCAL_PORT" in *[!0-9]*) die "--porta inválida" ;; esac
 URL="http://127.0.0.1:$LOCAL_PORT"
 echo "== Nó $NAME ($MODE): $URL, label \"$LABEL\", modelo $MODEL =="
+if ! getent passwd "${MCTEST_SANDBOX_USER:-mctest-sbx}" >/dev/null; then
+  echo "  AVISO: o sandbox não está configurado: o código proposto pela IA não será testado no servidor" >&2
+  echo "  (a página avisa). Configure-o com: sudo bash ia_nos/instalar-sandbox-servidor.sh --apply" >&2
+fi
 if envtool has "$NAME"; then say "$NAME já está em MCTEST_AI_NODES: será atualizado"; fi
 
 # ------------------------------------------------------------------ 1. túnel
@@ -388,7 +411,9 @@ WantedBy=multi-user.target"
     echo "O túnel não subiu (HTTP $code). Na primeira vez, autorize esta chave no nó:"
     echo; cat "$KEY.pub"; echo
     echo "No nó, salve a linha acima em mctest-$NAME.pub e rode:"
-    echo "  sudo bash instalar-no-ia.sh --nome $NAME --chave-servidor mctest-$NAME.pub --apply"
+    SRC_IP=$(ip route get "$HOST" 2>/dev/null | grep -o 'src [0-9a-fA-F.:]*' | cut -d' ' -f2 || true)
+    echo "  sudo bash instalar-no-ia.sh --nome $NAME --chave-servidor mctest-$NAME.pub --ip-servidor ${SRC_IP:-<IP do MCTest>} --apply"
+    echo "(${SRC_IP:+$SRC_IP é o IP de saída deste servidor; }se houver NAT no caminho, use o IP que o nó vê)"
     echo "Depois repita este comando. Diagnóstico: journalctl -u ollama-tunnel-$NAME -n 20"
     exit 1
   fi
@@ -424,20 +449,15 @@ else
     case "$KTYPE" in ssh-ed25519|ecdsa-sha2-nistp256|ssh-rsa) ;; *) die "tipo de chave inesperado: $KTYPE" ;; esac
     ssh-keygen -l -f "$NODE_PUB" >/dev/null 2>&1 || die "a chave não é válida"
     say "impressão digital: $(ssh-keygen -l -f "$NODE_PUB")"
-    if [ -f "$AKR" ] && grep -qF "$KBLOB" "$AKR"; then
-      say "esta chave já está autorizada"
-    else
+    if ! { [ -f "$AKR" ] && grep -qF "$KBLOB" "$AKR"; }; then
       [ -f "$AKR" ] && grep -q "permitlisten=\"127.0.0.1:$LOCAL_PORT\"" "$AKR" && die "a porta $LOCAL_PORT já é de outro nó"
       [ -f "$AKR" ] && grep -q " mctest-ia-$NAME\$" "$AKR" && die "já há outra chave para $NAME (use --remover $NAME antes)"
-      LINE="restrict,port-forwarding,permitlisten=\"127.0.0.1:$LOCAL_PORT\" $KTYPE $KBLOB mctest-ia-$NAME"
-      if [ "$APPLY" -eq 1 ]; then
-        cp -p "$AKR" "$AKR.bak-$(date +%Y%m%d%H%M%S)"
-        printf '%s\n' "$LINE" >> "$AKR"
-        say "chave do nó autorizada (só escuta em 127.0.0.1:$LOCAL_PORT)"
-      else
-        plan "acrescentar a $AKR: restrict,port-forwarding,permitlisten=\"127.0.0.1:$LOCAL_PORT\" $KTYPE ${KBLOB:0:12}… mctest-ia-$NAME"
-      fi
     fi
+    FROM=""
+    if [ -n "$NODE_IPS" ]; then FROM="from=\"$NODE_IPS\","
+    else say "(sem --ip-no: a chave do nó vale vinda de qualquer IP; use se o IP do nó for fixo)"; fi
+    LINE="${FROM}restrict,port-forwarding,permitlisten=\"127.0.0.1:$LOCAL_PORT\" $KTYPE $KBLOB mctest-ia-$NAME"
+    ak_upsert "$AKR" "$LINE" "$KBLOB" "$REV_USER" "chave do nó (só escuta em 127.0.0.1:$LOCAL_PORT)"
   elif ! { [ -f "$AKR" ] && grep -q " mctest-ia-$NAME\$" "$AKR"; }; then
     die "informe --chave-no (a .pub mostrada por instalar-no-ia.sh no nó)"
   fi

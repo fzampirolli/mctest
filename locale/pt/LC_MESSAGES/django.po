@@ -6609,3 +6609,11 @@ msgstr "Usou o MCTest em pesquisa, numa dissertação ou num relato de ensino? A
 #: main/templates
 msgid "How to cite"
 msgstr "Como citar"
+
+#: topic/param_check.py
+msgid ""
+"The server sandbox is not configured, so the code proposed by the AI was not "
+"run. Review it and use \"Test code\"."
+msgstr ""
+"O sandbox do servidor não está configurado: o código proposto pela IA não foi "
+"executado. Revise-o e use \"Testar código\"."
