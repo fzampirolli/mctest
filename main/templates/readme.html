@@ -43,6 +43,12 @@
     .rd .idea { font-size: .92rem; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: .65rem .9rem; color: #5b4a1a; }
     .rd .idea .fa { color: #d97706; margin-right: .25rem; }
     .rd .muted { color: #8b90a8; font-size: .86rem; }
+    .rd .thanks { display: flex; gap: .9rem; align-items: center; margin-top: 1.4rem; padding: 1rem 1.2rem; border-radius: 12px;
+                  background: linear-gradient(135deg, #fdf2f8, #eef2ff); border: 1px solid #f5c2dc; border-left: 5px solid #db2777;
+                  color: #3d4257; font-size: 1rem; line-height: 1.55; }
+    .rd .thanks .fa { font-size: 1.9rem; color: #db2777; flex-shrink: 0; }
+    .rd .thanks h5 { margin: 0 0 .2rem; font-weight: 700; color: #9d174d; font-size: 1.05rem; }
+    .rd .thanks p { margin: 0; }
     .rd code { color: #b4235a; }
 </style>
 
@@ -63,6 +69,9 @@
             <a href="{% url 'main:license' %}"><i class="fa fa-balance-scale"></i> License (AGPL)</a>
         </div>
         <p class="muted mb-0">mctest.ufabc.edu.br is for UFABC professors. Any institution can install its own MCTest — see <a href="#install">Install</a>.</p>
+        <div class="thanks"><i class="fa fa-heart" aria-hidden="true"></i><div><h5>Acknowledgments</h5>
+            <p>The AI assistant in the questions runs on the <b><i>guiou-Dell</i></b> server (NVIDIA RTX 2000 Ada GPU, 16 GB), kindly provided by
+            <a href="https://www.ufabc.edu.br/ensino/docentes/guiou-kobayashi"><b>Prof. Guiou Kobayashi</b></a> (CMCC/UFABC). Thank you for your generosity.</p></div></div>
     </div></div>
 
     <div class="card mb-3 shadow-sm border-0">
@@ -120,8 +129,6 @@
                 <li>“How to cite” and DOI on Zenodo
                     (<a href="https://doi.org/10.5281/zenodo.25255867">10.5281/zenodo.25255867</a>).</li></ul></div>
         </div>
-        <p class="muted mt-3 mb-0"><i class="fa fa-heart-o"></i> <b>Acknowledgments.</b> The AI assistant in the questions runs on the <i>guiou-Dell</i> server (NVIDIA RTX 2000 Ada GPU, 16 GB), kindly provided by
-            <a href="https://www.ufabc.edu.br/ensino/docentes/guiou-kobayashi">Prof. Guiou Kobayashi</a> (CMCC/UFABC). Thank you for your generosity.</p>
     </div></div>
     </div>
 
@@ -226,6 +233,9 @@ source /home/yourUsername/PycharmProjects/runDjango.sh</pre></li>
             <a href="{% url 'main:license' %}"><i class="fa fa-balance-scale"></i> Licença (AGPL)</a>
         </div>
         <p class="muted mb-0">O mctest.ufabc.edu.br é para professores da UFABC. Qualquer instituição pode instalar o seu próprio MCTest: veja <a href="#install">Instalação</a>.</p>
+        <div class="thanks"><i class="fa fa-heart" aria-hidden="true"></i><div><h5>Agradecimentos</h5>
+            <p>O assistente de IA nas questões roda no servidor <b><i>guiou-Dell</i></b> (GPU NVIDIA RTX 2000 Ada, 16 GB), cedido pelo
+            <a href="https://www.ufabc.edu.br/ensino/docentes/guiou-kobayashi"><b>Prof. Guiou Kobayashi</b></a> (CMCC/UFABC), a quem agradecemos a generosidade.</p></div></div>
     </div></div>
 
     <div class="card mb-3 shadow-sm border-0">
@@ -283,8 +293,6 @@ source /home/yourUsername/PycharmProjects/runDjango.sh</pre></li>
                 <li>“Como citar” e DOI no Zenodo
                     (<a href="https://doi.org/10.5281/zenodo.25255867">10.5281/zenodo.25255867</a>).</li></ul></div>
         </div>
-        <p class="muted mt-3 mb-0"><i class="fa fa-heart-o"></i> <b>Agradecimentos.</b> O assistente de IA nas questões roda no servidor <i>guiou-Dell</i> (GPU NVIDIA RTX 2000 Ada, 16 GB), cedido pelo
-            <a href="https://www.ufabc.edu.br/ensino/docentes/guiou-kobayashi">Prof. Guiou Kobayashi</a> (CMCC/UFABC), a quem agradecemos a generosidade.</p>
     </div></div>
     </div>
 
