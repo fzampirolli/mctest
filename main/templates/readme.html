@@ -1,261 +1,384 @@
 {% extends "base_generic.html" %}
 {% load i18n %}
-{% load widget_tweaks %}
 {% load static %}
 {% block content %}
-    <div class="container mt-5">
-        <div class="card">
-            <div class="card-body">
+{% get_current_language as RL %}
+<style>
+    .rd { max-width: 1080px; margin: 2rem auto 3rem; color: #2d3142; }
+    .rd .card { border: 0; border-radius: 12px; }
+    .rd > .card:first-child { box-shadow: 0 2px 14px -6px rgba(30, 35, 70, .18); margin-bottom: 1.4rem; }
+    .rd .card-header h4 { font-weight: 600; letter-spacing: .5px; }
+    .rd .card-header:hover { background-color: #f7fafc !important; }
+    .rd .card-body { padding: 1.6rem 1.8rem; }
+    .rd h1 { font-size: 2rem; font-weight: 800; color: #3730a3; margin: 0; }
+    .rd h1 small { font-size: .95rem; font-weight: 600; color: #8b90a8; margin-left: .4rem; }
+    .rd .lead { font-size: 1.08rem; color: #4b5068; margin: .6rem 0 1.1rem; }
+    .rd h2 { font-size: 1.25rem; font-weight: 700; margin: 0 0 1rem; letter-spacing: .3px; }
+    .rd h2 .fa { color: #6366f1; width: 1.6rem; }
+    .rd h3 { font-size: 1rem; font-weight: 700; margin: 0 0 .45rem; }
+    .rd .links a { display: inline-block; margin: 0 .4rem .45rem 0; padding: .38rem .9rem; border-radius: 999px; font-size: .86rem; font-weight: 600;
+                   border: 1px solid #d9dbf3; color: #4338ca; text-decoration: none; }
+    .rd .links a:hover { background: #eef0ff; }
+    .rd .links a.main { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+    .rd .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1rem; }
+    .rd .tile { border: 1px solid #edeef5; border-radius: 12px; padding: 1rem 1.1rem; background: #fafbfe; }
+    .rd .tile p, .rd .tile li { font-size: .9rem; line-height: 1.55; margin: 0; color: #3d4257; }
+    .rd .tile ul { padding-left: 1.1rem; margin: 0; }
+    .rd .tile li { margin: .2rem 0; }
+    .rd .tile .fa { color: #6366f1; margin-right: .45rem; }
+    .rd .new { font-size: .66rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #047857; background: #d1fae5;
+               border-radius: 999px; padding: .1rem .5rem; margin-left: .35rem; vertical-align: .15em; }
+    .rd ol.next { padding-left: 1.3rem; margin: 0; columns: 2; column-gap: 2.2rem; }
+    @media (max-width: 760px) { .rd ol.next { columns: 1; } .rd .card-body { padding: 1.2rem; } }
+    .rd ol.next li { font-size: .92rem; margin: 0 0 .45rem; break-inside: avoid; }
+    .rd .tl { border-left: 2px solid #e0e2f0; margin-left: .4rem; padding-left: 1.2rem; }
+    .rd .tl > div { position: relative; margin-bottom: 1rem; }
+    .rd .tl > div::before { content: ""; position: absolute; left: -1.6rem; top: .35rem; width: .7rem; height: .7rem; border-radius: 50%;
+                            background: #fff; border: 2px solid #a5a8d6; }
+    .rd .tl > div.cur::before { background: #4f46e5; border-color: #4f46e5; }
+    .rd .tl b { color: #3730a3; }
+    .rd .tl span { font-size: .8rem; color: #8b90a8; margin-left: .4rem; }
+    .rd .tl p { font-size: .9rem; margin: .15rem 0 0; color: #3d4257; }
+    .rd pre { background: #1f2335; color: #e7e9f5; border-radius: 10px; padding: .9rem 1.1rem; font-size: .84rem; margin: .5rem 0 .8rem; }
+    .rd .muted { color: #8b90a8; font-size: .86rem; }
+    .rd code { color: #b4235a; }
+</style>
 
-                <h4 class="card-title">{% trans "README" %} - MCTest v.5.4</h4>
+<div class="rd">
+{% if RL|slice:':2' == 'en' %}
+    {# ============================== ENGLISH ============================== #}
+    <div class="card"><div class="card-body">
+        <h1>MCTest <small>v.5.4 · README</small></h1>
+        <p class="lead">Free software to create, print, apply and grade <b>individualized exams</b> — every student gets a different
+            version, generated from <b>parametric questions</b> written in LaTeX and Python, and grading is automatic: by scanning the
+            answer sheets or online with <b>Moodle + VPL</b>.</p>
+        <div class="links">
+            <a class="main" href="/#tour"><i class="fa fa-play-circle"></i> Take the tour (2 min)</a>
+            <a href="https://github.com/fzampirolli/mctest/tree/master/book"><i class="fa fa-book"></i> Book</a>
+            <a href="https://youtube.com/playlist?list=PL5rrrH7S583Ad6iQ_neu0F7JwpPqyxNEh&si=PYf6PLBuPfTdZg41"><i class="fa fa-youtube-play"></i> Videos</a>
+            <a href="https://github.com/fzampirolli/mctest"><i class="fa fa-github"></i> GitHub</a>
+            <a href="/#citar"><i class="fa fa-quote-left"></i> How to cite</a>
+            <a href="{% url 'main:license' %}"><i class="fa fa-balance-scale"></i> License (AGPL)</a>
+        </div>
+        <p class="muted mb-0">mctest.ufabc.edu.br is for UFABC professors. Any institution can install its own MCTest — see <a href="#install">Install</a>.</p>
+    </div></div>
 
-                <hr>
+    <div class="card mb-3 shadow-sm border-0">
+        <div class="card-header bg-white" style="cursor: pointer;" data-toggle="collapse" data-target="#rd1">
+            <h4 class="m-0"><i class="fa fa-cubes mr-3"></i>What MCTest does</h4>
+        </div>
+        <div id="rd1" class="collapse"><div class="card-body">
+        <div class="grid">
+            <div class="tile"><h3><i class="fa fa-random"></i>Parametric questions</h3>
+                <p>LaTeX + Python (<code>[[def: …]]</code>): one question, endless variations.</p></div>
+            <div class="tile"><h3><i class="fa fa-qrcode"></i>Individualized exams</h3>
+                <p>One version per student, with a QR code; drawing by topic and adaptive tests.</p></div>
+            <div class="tile"><h3><i class="fa fa-camera"></i>Automatic grading</h3>
+                <p>Print, apply and scan: grades, statistics and IRT.</p></div>
+            <div class="tile"><h3><i class="fa fa-code"></i>Moodle + VPL</h3>
+                <p>Programming exercises in Moodle VPL, with AI feedback.</p></div>
+            <div class="tile"><h3><i class="fa fa-envelope-o"></i>Feedback to students</h3>
+                <p>PDF by e-mail with right and wrong answers and feedback.</p></div>
+            <div class="tile"><h3><i class="fa fa-users"></i>Institutions and classes</h3>
+                <p>Coordinators register professors (CSV) and topics; professors create classes and exams.</p></div>
+        </div>
+    </div></div>
+    </div>
 
-                <p>{% trans "Welcome to MCTest, a website dedicated to assisting in exam preparation and grading." %}</p>
+    <div class="card mb-3 shadow-sm border-0">
+        <div class="card-header bg-white" style="cursor: pointer;" data-toggle="collapse" data-target="#rd2">
+            <h4 class="m-0"><i class="fa fa-star mr-3"></i>New in version 5.4</h4>
+        </div>
+        <div id="rd2" class="collapse"><div class="card-body">
+        <div class="grid">
+            <div class="tile"><h3><i class="fa fa-magic"></i>AI assistant for questions <span class="new">new</span></h3><ul>
+                <li><b>Improve</b> the statement;</li>
+                <li><b>Suggest distractors</b>;</li>
+                <li><b>Fix the code</b> (and test it);</li>
+                <li><b>Follow a model</b> (e.g. VPL).</li></ul></div>
+            <div class="tile"><h3><i class="fa fa-pencil-square-o"></i>New question editor <span class="new">new</span></h3><ul>
+                <li>Colors, models and live preview;</li>
+                <li>Three drawn versions and <b>Test code</b>;</li>
+                <li>Statistics per alternative and IRT;</li>
+                <li><b>To fix (N)</b> and <b>Alt+G</b> (PDF).</li></ul></div>
+            <div class="tile"><h3><i class="fa fa-file-text-o"></i>Exam screen</h3><ul>
+                <li>Flows 1, 2 and 3 with automatic selection;</li>
+                <li>v5.3 and v5.4 layouts;</li>
+                <li>Conflict resolution.</li></ul></div>
+            <div class="tile"><h3><i class="fa fa-tachometer"></i>Speed and robustness</h3><ul>
+                <li>Create-PDF and Upload-PDF in the background, with an e-mail when done;</li>
+                <li>Clear errors, with a link to the faulty question;</li>
+                <li>Reading of pale scans.</li></ul></div>
+            <div class="tile"><h3><i class="fa fa-graduation-cap"></i>Moodle VPL 14</h3><ul>
+                <li>AI feedback ⇒
+                    <a href="https://doi.org/10.1002/cae.70132">Zampirolli et al., 2026</a>.</li></ul></div>
+            <div class="tile"><h3><i class="fa fa-globe"></i>Site <span class="new">new</span></h3><ul>
+                <li>Public tour “Get to know MCTest”;</li>
+                <li>PT/EN and light/dark theme on every page;</li>
+                <li>“How to cite” and DOI on Zenodo
+                    (<a href="https://doi.org/10.5281/zenodo.25255867">10.5281/zenodo.25255867</a>).</li></ul></div>
+        </div>
+    </div></div>
+    </div>
 
-                <p>
-                    {% trans "MCTest is free and open-source software (see" %}
-                    <a href="{% url 'main:license' %}">{% trans "License" %}</a>),
-                    {% trans "with its most notable feature being the ability to handle parametric questions using LaTeX and Python. This allows for numerous variations of the same question." %}
-                </p>
+    <div class="card mb-3 shadow-sm border-0">
+        <div class="card-header bg-white" style="cursor: pointer;" data-toggle="collapse" data-target="#rd3">
+            <h4 class="m-0"><i class="fa fa-road mr-3"></i>Next steps</h4>
+        </div>
+        <div id="rd3" class="collapse"><div class="card-body">
+        <ol class="next">
+            <li>Second edition of the book (in progress) — a complete tutorial to install and use MCTest;</li>
+            <li>Installer <a href="https://github.com/fzampirolli/mctest/blob/master/_setup-all.sh">_setup-all.sh</a> for other operating systems;</li>
+            <li>AI exams module: individual exams based on each student's and the class history;</li>
+            <li>AI students module: skills and abilities of each student from the weights of the questions;</li>
+            <li>More Item Response Theory analyses;</li>
+            <li>Markdown to describe questions and send activities to students;</li>
+            <li>Blockchain to validate exams and history;</li>
+            <li>Facial recognition in the QR code of the exams;</li>
+            <li>Android app for this version [<a href="http://www.lbd.dcc.ufmg.br/colecoes/wvc/2015/018.pdf">ref15</a>,
+                <a href="https://itp.ifsp.edu.br/ojs/index.php/IC/article/viewFile/221/394">ref16b</a>];</li>
+            <li>Integration with other systems (e.g. SIGAA) and with <a href="https://github.com/fernandoteubl/MakeTests">MakeTests</a>;</li>
+            <li>Run parametric code on separate servers, as in the Moodle VPL plug-in.</li>
+        </ol>
+    </div></div>
+    </div>
 
-                <p>
-                    <a href="https://github.com/fzampirolli/mctest/tree/master/book">{% trans "Books" %}</a> {% trans "and" %}
-                    <a href="https://youtube.com/playlist?list=PL5rrrH7S583Ad6iQ_neu0F7JwpPqyxNEh&si=PYf6PLBuPfTdZg41">{% trans "Playlist" %}</a>.
-                </p>
+    <div class="card mb-3 shadow-sm border-0">
+        <div class="card-header bg-white" style="cursor: pointer;" data-toggle="collapse" data-target="#rd4">
+            <h4 class="m-0"><i class="fa fa-handshake-o mr-3"></i>Let's write together</h4>
+        </div>
+        <div id="rd4" class="collapse"><div class="card-body">
+        <p>I would like to collaborate with experts on articles or technical reports (up to 5 authors; author order proportional to the
+            pages written). I already have data or implementations for:</p>
+        <ol class="next">
+            <li>Security in exams using QR codes;</li>
+            <li>Multiple-choice questions with different weights in the answers;</li>
+            <li>Comparison of answer-sheet designs;</li>
+            <li>A case study with Item Response Theory;</li>
+            <li>Individualized online activities with parametric multiple-choice questions;</li>
+            <li>LLM assistants for writing and fixing parametric questions;</li>
+            <li>MCTest: requirements, interface, database, architecture and deployment.</li>
+        </ol>
+        <p class="muted mt-2 mb-0">Help us spread MCTest: the more people use it, the faster it improves.</p>
+    </div></div>
+    </div>
 
-{#                <p>#}
-{#                    {% trans "Please access " %}#}
-{#                    <a href="http://vision.ufabc.edu.br">vision.ufabc.edu.br</a>#}
-{#                    {% trans "for some " %}#}
-{#                    <a href="http://vision.ufabc.edu.br/MCTest/MCTest5-Experiments/">examples</a>.#}
-{#                </p>#}
+    <div class="card mb-3 shadow-sm border-0">
+        <div class="card-header bg-white" style="cursor: pointer;" data-toggle="collapse" data-target="#rd5">
+            <h4 class="m-0"><i class="fa fa-history mr-3"></i>Versions</h4>
+        </div>
+        <div id="rd5" class="collapse"><div class="card-body">
+        <div class="tl">
+            <div class="cur"><b>5.4</b><span>2025–2026</span><p>AI assistant and new question editor, VPL 14 with AI feedback, background PDF jobs, public tour, PT/EN and dark theme. Second edition of the <a href="https://github.com/fzampirolli/mctest/tree/master/book">book</a> in progress.</p></div>
+            <div><b>5.3</b><p>Skills in <code>linker.json</code>; trace tables (<a href="https://sol.sbc.org.br/index.php/sbie/article/view/26777">Teubl et al.</a>); e-mail-based hashing; exams by topic and adaptive tests; VPL 13 for Moodle 4.1; first edition of the <a href="https://github.com/fzampirolli/mctest/tree/master/book">book</a> (2023).</p></div>
+            <div><b>5.2</b><span>2019–2021</span><p>FAPESP grant <a href="https://bv.fapesp.br/pt/auxilios/105047/um-sistema-universal-para-geracao-e-correcao-automatica-de-questoes-parametrizadas/">#2018/23561-1</a>: a universal system for automatic generation and grading of parametric questions.</p></div>
+            <div><b>5.1</b><span>Aug 2019</span><p>New interfaces; the answer key is stored on the server.</p></div>
+            <div><b>5.0</b><span>Aug 2018</span><p>Answer key inside the exam's own QR code.</p></div>
+        </div>
+    </div></div>
+    </div>
 
-                <div class="alert alert-info">
-                    <h6>{% trans "Help us spread MCTest. The more people use it, the faster we can make improvements." %}</h6>
-                </div>
-
-                <hr>
-
-                <h5>{% trans "Future Improvements" %}</h5>
-                <ol>
-                    <li>
-                        <p>{% trans "Error messages and graphical interfaces" %};</p>
-                    </li>
-                    <li>
-                        <p>{% trans "Install" %} <a
-                                href="https://github.com/fzampirolli/mctest/blob/master/_setup-all.sh">_setup-all.sh</a>
-                            ({% trans "including other operating systems" %});</p>
-                    </li>
-                    <li>
-                        <p>{% trans "The time to generate PDF from an exam with many students" %}.</p>
-                    </li>
-                    <li>
-                        <p>{% trans "Site and DB in different languages. For example, edit the " %}
-                            locale/pt/LC_MESSAGES/django.po {% trans "for Portuguese and use the commands" %}:
-                        <pre class="bg-light p-2 border rounded">
-django-admin.py makemessages -l pt
-django-admin.py compilemessages</pre>
-                        </p>
-
-                        <p>{% trans "Afterwards make the following changes in " %}
-                            <a href="{% static '_settings.env' %}">_settings.env</a>:
-                        <pre class="bg-light p-2 border rounded">
-LANGUAGE_CODE = 'pt-br'
-TIME_ZONE = 'America/Sao_Paulo'</pre>
-                        {% trans "Please see 'locale' folder for other languages" %};
-                        </p>
-                    </li>
-                    <li>
-                        <p>{% trans "AI Exams Module: individual exams based on the students and the class history" %};</p>
-                    </li>
-                    <li>
-                        <p>{% trans "AI Students Module: evaluation of how the weigh questions in order to show the skills and abilities of each student" %};</p>
-                    </li>
-                    <li>
-                        <p>{% trans "Use of blockchain to validate exams, history and other features" %};</p>
-                    </li>
-                    <li>
-                        <p>{% trans "Inclusion of facial recognition in the QR Code of the exams" %};</p>
-                    </li>
-                    <li>
-                        <p>{% trans "Improve of Item Response Theory" %};</p>
-                    </li>
-                    <li>
-                        <p>{% trans "Use Markdown to describe questions and send exams or activities to students" %};</p>
-                    </li>
-                    <li>
-                        <p>{% trans "Adapt the Android application to this version of MCTest" %} [<a
-                                href="http://www.lbd.dcc.ufmg.br/colecoes/wvc/2015/018.pdf">ref15</a>, <a
-                                href="https://itp.ifsp.edu.br/ojs/index.php/IC/article/viewFile/221/394">ref16b</a>];
-                        </p>
-                    </li>
-                    <li>
-                        <p>{% trans "Study the integration of MCTest with other systems, for example, SIGAA and Moodle, sharing different databases" %};</p>
-                    </li>
-                    <li>
-                        <p>{% trans "Run the parametric question codes on other servers, similar to those used in the Moodle VPL plug-in" %};</p>
-                    </li>
-                    <li>
-                        <p>{% trans "Integrate with MakeTests" %}: <a href="https://github.com/fernandoteubl/MakeTests">link</a>;</p>
-                    </li>
-                    <li>
-                        <p>{% trans "Write a complete tutorial to install and use MCTest" %}.</p>
-                    </li>
-                </ol>
-
-                <hr>
-
-                <h5>{% trans "I would like to collaborate with experts to write articles or technical reports" %}</h5>
-                <p>
-                    {% trans "A maximum of 5 authors per article" %};
-                    {% trans "Authors' order proportional to the number of pages written" %};
-                    {% trans "I already have data/implementations for some topics" %}:
-                </p>
-
-                <ol>
-                    <li>
-                        <p>{% trans "Security in exams using QRcode" %};</p>
-                    </li>
-                    <li>
-                        <p>{% trans "Exams with multiple-choice questions and different weights in the answers" %};</p>
-                    </li>
-                    <li>
-                        <p>{% trans "Answer sheet design comparisons" %};</p>
-                    </li>
-                    <li>
-                        <p>{% trans "A case study using Item Response Theory" %};</p>
-                    </li>
-                    <li>
-                        <p>{% trans "Individualized online activities with multiple-choice parametric questions" %};</p>
-                    </li>
-                    <li>
-                        <p>{% trans "MCTest: Software Requirements Specification" %};</p>
-                    </li>
-                    <li>
-                        <p>{% trans "MCTest: graphic interface" %};</p>
-                    </li>
-                    <li>
-                        <p>{% trans "MCTest: data base" %};</p>
-                    </li>
-                    <li>
-                        <p>{% trans "MCTest: software architecture" %};</p>
-                    </li>
-                    <li>
-                        <p>{% trans "MCTest: software deployment" %}.</p>
-                    </li>
-                </ol>
-
-                <hr>
-
-                <h5>{% trans "Versions" %}</h5>
-
-                <ul>
-                    <li>
-                        <p><strong>MCTest 5.0</strong></p>
-                        <ul>
-                            <li>{% trans "August 2018" %}</li>
-                            <li>{% trans "Multiple choice test model in QR Code itself" %}</li>
-                        </ul>
-                    </li>
-                    <p></p>
-                    <li>
-                        <p><strong>MCTest 5.1</strong></p>
-                        <ul>
-                            <li>{% trans "August 2019" %}</li>
-                            <li>{% trans "New graphical interfaces" %}</li>
-                            <li>{% trans "The multiple-choice test template is now stored on the server" %}</li>
-                        </ul>
-                    </li>
-                    <p></p>
-                    <li>
-                        <p><strong>MCTest 5.2</strong></p>
-                        <ul>
-                            <li>{% trans "Grant: #2018/23561-1, São Paulo Research Foundation: " %} <a
-                                    href="https://bv.fapesp.br/pt/auxilios/105047/um-sistema-universal-para-geracao-e-correcao-automatica-de-questoes-parametrizadas/">FAPESP</a>
-                            </li>
-                            <li>{% trans "Title: A universal system for generation and correction automatic of parametrized questions" %}</li>
-                            <li>01/09/2019 - 31/08/2021</li>
-                        </ul>
-                    </li>
-                    <p></p>
-                    <li>
-                        <p><strong>MCTest 5.3</strong></p>
-                        <ul>
-                            <li>{% trans "Questions with skills defined in" %} <code>linker.json</code>.</li>
-                            <li>{% trans "Trace Tables" %} ⇒ <a
-                                    href="https://sol.sbc.org.br/index.php/sbie/article/view/26777">Teubl et al.</a>
-                            </li>
-                            <li>{% trans "Email-based hashing." %}</li>
-                            <li>{% trans "Exams with topics and adaptive tests." %}</li>
-                            <li><strong>VPL 13</strong> {% trans "for Moodle 4.1." %}</li>
-                            <li><strong>{% trans "First Edition of the Book" %}</strong> ⇒ <a
-                                    href="https://github.com/fzampirolli/mctest/tree/master/book">MCTest v.5.3</a></li>
-                        </ul>
-                    </li>
-                    <p></p>
-                    <li>
-                        <p><strong>MCTest 5.4 – {% trans "Currently in Progress" %}</strong></p>
-                        <ul>
-                            <li><strong>VPL 14:</strong> {% trans "AI-based feedback" %} ⇒ <a
-                                    href="https://doi.org/10.1002/cae.70132">Zampirolli et al.</a></li>
-                            <li><strong>{% trans "Interface & Usability" %}:</strong> {% trans "Main and Exam screens" %}.
-                            </li>
-                            <li><strong>{% trans "Version Control" %}:</strong> {% trans "Fast switching on the Exam Screen between layouts v5.3 and v5.4" %}.
-                            </li>
-                            <li><strong>{% trans "Organized Workflows" %}:</strong> {% trans "Automatic selection on the Exam Screen" %}
-                                (📋 {% trans "Flow 1" %}, 📑 {% trans "Flow 2" %}, ✍️ {% trans "Flow 3" %}).
-                            </li>
-                            <li><strong>{% trans "Security" %}:</strong> {% trans "Conflict validation and resolution" %}.
-                            </li>
-                            <li><strong>{% trans "Second Edition of the Book (in construction)" %}</strong> ⇒ <a
-                                    href="https://github.com/fzampirolli/mctest/tree/master/book">MCTest v.5.4</a></li></ul>
-                    </li>
-                </ul>
-
-                <hr>
-
-                <h5>{% trans "Install MCTest" %}</h5>
-                <p>{% trans "To install MCTest, follow the steps below:" %}</p>
-
-                <ol>
-                    <li><strong>{% trans "Install" %} <a href="https://www.virtualbox.org/">VirtualBox</a></strong></li>
-                    <li><strong>{% trans "Install Ubuntu 24.04 on VirtualBox" %}</strong></li>
-                    <li>
-                        <strong>{% trans "In Ubuntu, run the following commands in the terminal:" %}</strong>
-                        <pre class="bg-dark text-white p-3 rounded mt-2">
-sudo su
+    <div class="card mb-3 shadow-sm border-0" id="install">
+        <div class="card-header bg-white" style="cursor: pointer;" data-toggle="collapse" data-target="#rd6">
+            <h4 class="m-0"><i class="fa fa-download mr-3"></i>Install MCTest</h4>
+        </div>
+        <div id="rd6" class="collapse"><div class="card-body">
+        <ol>
+            <li>Install <a href="https://www.virtualbox.org/">VirtualBox</a> and Ubuntu 24.04 on it (or use an Ubuntu server);</li>
+            <li>In a terminal, run (change <code>yourUsername</code>):
+<pre>sudo su
 wget https://raw.githubusercontent.com/fzampirolli/mctest/master/_setup-all.sh
 sed -i 's/\/home\/fz\//\/home\/yourUsername\//g' _setup-all.sh
 source _setup-all.sh
-pip install mysqlclient</pre>
-                        <small class="text-muted">{% trans "Change 'yourUsername' above before running the script." %}</small>
-                        <p class="mt-2">{% trans "This will download the installation script and perform the necessary configurations." %}</p>
-                        <p>{% trans "Please wait for completion: After a few minutes, the process will be finished, and MCTest will be set up." %}</p>
-                    </li>
-                </ol>
-
-                <p>{% trans "In the same terminal, run MCTest with the following command, changing 'yourUsername':" %}</p>
-                <pre class="bg-dark text-white p-3 rounded">
-source /home/yourUsername/PycharmProjects/runDjango.sh</pre>
-
-                <p>{% trans "Access MCTest: After completion, open a web browser with the URL" %} <a
-                        href="http://127.0.0.1:8000">http://127.0.0.1:8000</a>.</p>
-
-                <p>{% trans "For new terminals, run MCTest with the following commands, changing 'yourUsername':" %}</p>
-                <pre class="bg-dark text-white p-3 rounded">
-sudo su
+pip install mysqlclient</pre></li>
+            <li>Start MCTest and open <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a>:
+<pre>source /home/yourUsername/PycharmProjects/runDjango.sh</pre>
+                In a new terminal:
+<pre>sudo su
 source /home/yourUsername/PycharmProjects/AmbientePython3/bin/activate
 source /home/yourUsername/PycharmProjects/_settings.env
-source /home/yourUsername/PycharmProjects/runDjango.sh</pre>
-
-                <p class="mt-3">
-                    {% trans "For more details and configuration options, refer to the" %}
-                    <a href="https://raw.githubusercontent.com/fzampirolli/mctest/master/_setup-all.sh">_setup-all.sh</a>
-                    {% trans "file" %}.
-                </p>
-
-            </div>
-        </div>
+source /home/yourUsername/PycharmProjects/runDjango.sh</pre></li>
+            <li>Default language and time zone in <code>_settings.env</code> (<code>LANGUAGE_CODE = 'pt-br'</code>,
+                <code>TIME_ZONE = 'America/Sao_Paulo'</code>); translations are in <code>locale/</code>
+                (<code>django-admin makemessages -l pt</code> and <code>compilemessages</code>).</li>
+        </ol>
+        <p class="muted mb-0">More details in <a href="https://raw.githubusercontent.com/fzampirolli/mctest/master/_setup-all.sh">_setup-all.sh</a> and in the book.</p>
+    </div></div>
     </div>
+
+{% else %}
+    {# ============================== PORTUGUÊS ============================== #}
+    <div class="card"><div class="card-body">
+        <h1>MCTest <small>v.5.4 · LEIA-ME</small></h1>
+        <p class="lead">Software livre para criar, imprimir, aplicar e corrigir <b>provas individualizadas</b>: cada estudante recebe uma
+            versão diferente, gerada a partir de <b>questões paramétricas</b> escritas em LaTeX e Python, e a correção é automática,
+            escaneando as folhas de respostas ou on-line com <b>Moodle + VPL</b>.</p>
+        <div class="links">
+            <a class="main" href="/#tour"><i class="fa fa-play-circle"></i> Fazer o tour (2 min)</a>
+            <a href="https://github.com/fzampirolli/mctest/tree/master/book"><i class="fa fa-book"></i> Livro</a>
+            <a href="https://youtube.com/playlist?list=PL5rrrH7S583Ad6iQ_neu0F7JwpPqyxNEh&si=PYf6PLBuPfTdZg41"><i class="fa fa-youtube-play"></i> Vídeos</a>
+            <a href="https://github.com/fzampirolli/mctest"><i class="fa fa-github"></i> GitHub</a>
+            <a href="/#citar"><i class="fa fa-quote-left"></i> Como citar</a>
+            <a href="{% url 'main:license' %}"><i class="fa fa-balance-scale"></i> Licença (AGPL)</a>
+        </div>
+        <p class="muted mb-0">O mctest.ufabc.edu.br é para professores da UFABC. Qualquer instituição pode instalar o seu próprio MCTest: veja <a href="#install">Instalação</a>.</p>
+    </div></div>
+
+    <div class="card mb-3 shadow-sm border-0">
+        <div class="card-header bg-white" style="cursor: pointer;" data-toggle="collapse" data-target="#rd7">
+            <h4 class="m-0"><i class="fa fa-cubes mr-3"></i>O que o MCTest faz</h4>
+        </div>
+        <div id="rd7" class="collapse"><div class="card-body">
+        <div class="grid">
+            <div class="tile"><h3><i class="fa fa-random"></i>Questões paramétricas</h3>
+                <p>LaTeX + Python (<code>[[def: …]]</code>): uma questão, inúmeras variações.</p></div>
+            <div class="tile"><h3><i class="fa fa-qrcode"></i>Provas individualizadas</h3>
+                <p>Uma versão por estudante, com QR code; sorteio por tópico e testes adaptativos.</p></div>
+            <div class="tile"><h3><i class="fa fa-camera"></i>Correção automática</h3>
+                <p>Imprime, aplica e escaneia: notas, estatísticas e TRI.</p></div>
+            <div class="tile"><h3><i class="fa fa-code"></i>Moodle + VPL</h3>
+                <p>Exercícios de programação no Moodle VPL, com feedback por IA.</p></div>
+            <div class="tile"><h3><i class="fa fa-envelope-o"></i>Retorno aos estudantes</h3>
+                <p>PDF por e-mail com acertos, erros e feedback.</p></div>
+            <div class="tile"><h3><i class="fa fa-users"></i>Instituições e turmas</h3>
+                <p>Coordenador cadastra professores (CSV) e tópicos; professor cria turmas e provas.</p></div>
+        </div>
+    </div></div>
+    </div>
+
+    <div class="card mb-3 shadow-sm border-0">
+        <div class="card-header bg-white" style="cursor: pointer;" data-toggle="collapse" data-target="#rd8">
+            <h4 class="m-0"><i class="fa fa-star mr-3"></i>Novidades da versão 5.4</h4>
+        </div>
+        <div id="rd8" class="collapse"><div class="card-body">
+        <div class="grid">
+            <div class="tile"><h3><i class="fa fa-magic"></i>Assistente de IA nas questões <span class="new">novo</span></h3><ul>
+                <li><b>Melhorar</b> o enunciado;</li>
+                <li><b>Sugerir distratores</b>;</li>
+                <li><b>Corrigir o código</b> (e testar);</li>
+                <li><b>Seguir modelo</b> (ex.: VPL).</li></ul></div>
+            <div class="tile"><h3><i class="fa fa-pencil-square-o"></i>Novo editor de questões <span class="new">novo</span></h3><ul>
+                <li>Cores, modelos e prévia ao vivo;</li>
+                <li>Três versões sorteadas e <b>Testar código</b>;</li>
+                <li>Estatísticas por alternativa e TRI;</li>
+                <li><b>Para corrigir (N)</b> e <b>Alt+G</b> (PDF).</li></ul></div>
+            <div class="tile"><h3><i class="fa fa-file-text-o"></i>Tela do exame</h3><ul>
+                <li>Fluxos 1, 2 e 3 com seleção automática;</li>
+                <li>Layouts v5.3 e v5.4;</li>
+                <li>Resolução de conflitos.</li></ul></div>
+            <div class="tile"><h3><i class="fa fa-tachometer"></i>Rapidez e robustez</h3><ul>
+                <li>Criar-PDF e Upload-PDF em segundo plano, com aviso por e-mail;</li>
+                <li>Erros claros, com link para a questão com problema;</li>
+                <li>Leitura de folhas escaneadas claras.</li></ul></div>
+            <div class="tile"><h3><i class="fa fa-graduation-cap"></i>Moodle VPL 14</h3><ul>
+                <li>Feedback por IA ⇒
+                    <a href="https://doi.org/10.1002/cae.70132">Zampirolli et al., 2026</a>.</li></ul></div>
+            <div class="tile"><h3><i class="fa fa-globe"></i>Site <span class="new">novo</span></h3><ul>
+                <li>Tour público “Conheça o MCTest”;</li>
+                <li>PT/EN e tema claro/escuro em todas as páginas;</li>
+                <li>“Como citar” e DOI no Zenodo
+                    (<a href="https://doi.org/10.5281/zenodo.25255867">10.5281/zenodo.25255867</a>).</li></ul></div>
+        </div>
+    </div></div>
+    </div>
+
+    <div class="card mb-3 shadow-sm border-0">
+        <div class="card-header bg-white" style="cursor: pointer;" data-toggle="collapse" data-target="#rd9">
+            <h4 class="m-0"><i class="fa fa-road mr-3"></i>Próximos passos</h4>
+        </div>
+        <div id="rd9" class="collapse"><div class="card-body">
+        <ol class="next">
+            <li>Segunda edição do livro (em construção): um tutorial completo para instalar e usar o MCTest;</li>
+            <li>Instalador <a href="https://github.com/fzampirolli/mctest/blob/master/_setup-all.sh">_setup-all.sh</a> para outros sistemas operacionais;</li>
+            <li>Módulo de IA para provas: provas individuais a partir do histórico de cada estudante e da turma;</li>
+            <li>Módulo de IA para estudantes: competências e habilidades de cada estudante a partir dos pesos das questões;</li>
+            <li>Mais análises de Teoria de Resposta ao Item;</li>
+            <li>Markdown para descrever questões e enviar atividades aos estudantes;</li>
+            <li>Blockchain para validar provas e históricos;</li>
+            <li>Reconhecimento facial no QR code das provas;</li>
+            <li>Aplicativo Android para esta versão [<a href="http://www.lbd.dcc.ufmg.br/colecoes/wvc/2015/018.pdf">ref15</a>,
+                <a href="https://itp.ifsp.edu.br/ojs/index.php/IC/article/viewFile/221/394">ref16b</a>];</li>
+            <li>Integração com outros sistemas (ex.: SIGAA) e com o <a href="https://github.com/fernandoteubl/MakeTests">MakeTests</a>;</li>
+            <li>Executar o código paramétrico em servidores separados, como no plug-in VPL do Moodle.</li>
+        </ol>
+    </div></div>
+    </div>
+
+    <div class="card mb-3 shadow-sm border-0">
+        <div class="card-header bg-white" style="cursor: pointer;" data-toggle="collapse" data-target="#rd10">
+            <h4 class="m-0"><i class="fa fa-handshake-o mr-3"></i>Vamos escrever juntos</h4>
+        </div>
+        <div id="rd10" class="collapse"><div class="card-body">
+        <p>Gostaria de colaborar com especialistas em artigos ou relatórios técnicos (até 5 autores; ordem dos autores proporcional às
+            páginas escritas). Já tenho dados ou implementações para:</p>
+        <ol class="next">
+            <li>Segurança em provas com QR code;</li>
+            <li>Questões de múltipla escolha com pesos diferentes nas respostas;</li>
+            <li>Comparação de modelos de folha de respostas;</li>
+            <li>Um estudo de caso com Teoria de Resposta ao Item;</li>
+            <li>Atividades on-line individualizadas com questões paramétricas de múltipla escolha;</li>
+            <li>Assistentes de IA (LLM) para escrever e corrigir questões paramétricas;</li>
+            <li>MCTest: requisitos, interface, banco de dados, arquitetura e implantação.</li>
+        </ol>
+        <p class="muted mt-2 mb-0">Ajude a divulgar o MCTest: quanto mais gente usa, mais rápido ele melhora.</p>
+    </div></div>
+    </div>
+
+    <div class="card mb-3 shadow-sm border-0">
+        <div class="card-header bg-white" style="cursor: pointer;" data-toggle="collapse" data-target="#rd11">
+            <h4 class="m-0"><i class="fa fa-history mr-3"></i>Versões</h4>
+        </div>
+        <div id="rd11" class="collapse"><div class="card-body">
+        <div class="tl">
+            <div class="cur"><b>5.4</b><span>2025–2026</span><p>Assistente de IA e novo editor de questões, VPL 14 com feedback por IA, PDFs em segundo plano, tour público, PT/EN e tema escuro. Segunda edição do <a href="https://github.com/fzampirolli/mctest/tree/master/book">livro</a> em construção.</p></div>
+            <div><b>5.3</b><p>Habilidades no <code>linker.json</code>; testes de mesa (<a href="https://sol.sbc.org.br/index.php/sbie/article/view/26777">Teubl et al.</a>); hash baseado no e-mail; provas por tópico e testes adaptativos; VPL 13 para Moodle 4.1; primeira edição do <a href="https://github.com/fzampirolli/mctest/tree/master/book">livro</a> (2023).</p></div>
+            <div><b>5.2</b><span>2019–2021</span><p>Auxílio FAPESP <a href="https://bv.fapesp.br/pt/auxilios/105047/um-sistema-universal-para-geracao-e-correcao-automatica-de-questoes-parametrizadas/">#2018/23561-1</a>: um sistema universal para geração e correção automática de questões parametrizadas.</p></div>
+            <div><b>5.1</b><span>ago. 2019</span><p>Novas interfaces; o gabarito passa a ficar no servidor.</p></div>
+            <div><b>5.0</b><span>ago. 2018</span><p>Gabarito no próprio QR code da prova.</p></div>
+        </div>
+    </div></div>
+    </div>
+
+    <div class="card mb-3 shadow-sm border-0" id="install">
+        <div class="card-header bg-white" style="cursor: pointer;" data-toggle="collapse" data-target="#rd12">
+            <h4 class="m-0"><i class="fa fa-download mr-3"></i>Instalação</h4>
+        </div>
+        <div id="rd12" class="collapse"><div class="card-body">
+        <ol>
+            <li>Instale o <a href="https://www.virtualbox.org/">VirtualBox</a> e, nele, o Ubuntu 24.04 (ou use um servidor Ubuntu);</li>
+            <li>No terminal, rode (troque <code>seuUsuario</code>):
+<pre>sudo su
+wget https://raw.githubusercontent.com/fzampirolli/mctest/master/_setup-all.sh
+sed -i 's/\/home\/fz\//\/home\/seuUsuario\//g' _setup-all.sh
+source _setup-all.sh
+pip install mysqlclient</pre></li>
+            <li>Inicie o MCTest e abra <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a>:
+<pre>source /home/seuUsuario/PycharmProjects/runDjango.sh</pre>
+                Num terminal novo:
+<pre>sudo su
+source /home/seuUsuario/PycharmProjects/AmbientePython3/bin/activate
+source /home/seuUsuario/PycharmProjects/_settings.env
+source /home/seuUsuario/PycharmProjects/runDjango.sh</pre></li>
+            <li>Idioma e fuso padrão no <code>_settings.env</code> (<code>LANGUAGE_CODE = 'pt-br'</code>,
+                <code>TIME_ZONE = 'America/Sao_Paulo'</code>); as traduções ficam em <code>locale/</code>
+                (<code>django-admin makemessages -l pt</code> e <code>compilemessages</code>).</li>
+        </ol>
+        <p class="muted mb-0">Mais detalhes no <a href="https://raw.githubusercontent.com/fzampirolli/mctest/master/_setup-all.sh">_setup-all.sh</a> e no livro.</p>
+    </div></div>
+    </div>
+{% endif %}
+</div>
+<script>
+    (function () {
+        function openHash() {
+            var h = location.hash, el = h && document.querySelector(h);
+            if (!el) return;
+            var c = el.querySelector('.collapse'), hd = el.querySelector('[data-toggle="collapse"]');
+            if (c && hd && !c.classList.contains('show') && !c.classList.contains('collapsing')) hd.click();
+            el.scrollIntoView({block: 'start'});
+        }
+        window.addEventListener('hashchange', openHash);
+        document.addEventListener('DOMContentLoaded', openHash);
+    })();
+</script>
 {% endblock %}
