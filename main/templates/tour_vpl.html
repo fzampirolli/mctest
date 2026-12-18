@@ -12,6 +12,10 @@
     .mtt-gnode.pkg rect { fill: color-mix(in srgb, #f59e0b 14%, var(--bg2)); stroke: color-mix(in srgb, #f59e0b 55%, var(--line)); stroke-dasharray: 4 3; }
     .mtt-gnode.pkg text { font-size: 14px; }
     .mtt-gnode.pkg:hover rect, a:focus .mtt-gnode.pkg rect { stroke: #f59e0b; stroke-width: 2.2; fill: color-mix(in srgb, #f59e0b 24%, var(--bg2)); }
+    .mtv-files > rect:first-of-type { fill: var(--bg); stroke: color-mix(in srgb, #f98012 45%, var(--line)); stroke-width: 1.3; }
+    .mtv-files > text:first-of-type { fill: var(--ink); font-size: 13px; font-weight: 700; font-style: normal; }
+    .mtv-files rect.mtv-ext { fill: color-mix(in srgb, #f98012 16%, var(--bg2)); stroke: none; }
+    .mtv-files text.mtv-ext { fill: color-mix(in srgb, #f98012 80%, var(--ink)); font-size: 10px; font-weight: 700; font-style: normal; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     .mtv-pack { fill: color-mix(in srgb, #f59e0b 9%, transparent); stroke: #f59e0b; stroke-width: 2; stroke-dasharray: 7 5; }
     .mtt-gnode.mbz rect { fill: #f59e0b; stroke: #d97706; stroke-width: 1.5; filter: drop-shadow(0 4px 8px rgba(245, 158, 11, .4)); }
     .mtt-gnode.mbz text { fill: #1f2335; font-size: 13px; font-weight: 800; }
@@ -153,12 +157,12 @@
     var S = [
         { ch: 'start', full: true,
           pt: { k: 'Prova de programação', t: 'Cada estudante resolve a sua própria prova no Moodle, com nota automática',
-                p: 'O MCTest sorteia uma prova diferente para cada estudante e gera os casos de teste de cada versão; o VPL do Moodle executa o código e dá a nota. O Criar-PDF ainda envia um pacote .mbz com tudo (scripts, linker.json e CSV): restaurado no Moodle, ele cria a atividade VPL do zero. O e-mail do estudante liga os dois sistemas, e o SEB (Safe Exam Browser, no Windows) tranca a prova no laboratório. Clique num bloco para ir direto à tela:', graph: true,
+                p: 'O MCTest sorteia uma prova diferente para cada estudante e gera os casos de teste de cada versão; o VPL do Moodle executa o código e dá a nota. O Criar-PDF ainda envia um **pacote .mbz** com tudo (scripts, linker.json e CSV): restaurado no Moodle, ele **cria a atividade VPL completa do zero**. O e-mail do estudante liga os dois sistemas, e o SEB (Safe Exam Browser, no Windows) tranca a prova no laboratório. Clique num bloco para ir direto à tela:', graph: true,
                 ai: ['Na avaliação, feedback por IA: dicas, sem entregar o código',
                      'Além da nota, os scripts da V14 pedem a uma IA um comentário para o estudante: o que está errado e por onde seguir, sem mostrar a solução — ele continua escrevendo o próprio código.',
                      'Ler o artigo ↗'] },
           en: { k: 'Programming exam', t: 'Every student solves their own exam in Moodle, graded automatically',
-                p: 'MCTest draws a different exam for each student and builds the test cases of every version; Moodle’s VPL runs the code and grades it. Create-PDF also sends a .mbz package with everything (scripts, linker.json and CSV): restored in Moodle, it builds the VPL activity from scratch. The student’s e-mail links both systems, and SEB (Safe Exam Browser, on Windows) locks the exam in the lab. Click a box to jump to its screen:', graph: true,
+                p: 'MCTest draws a different exam for each student and builds the test cases of every version; Moodle’s VPL runs the code and grades it. Create-PDF also sends a **.mbz package** with everything (scripts, linker.json and CSV): restored in Moodle, it **builds the complete VPL activity from scratch**. The student’s e-mail links both systems, and SEB (Safe Exam Browser, on Windows) locks the exam in the lab. Click a box to jump to its screen:', graph: true,
                 ai: ['While grading, AI feedback: hints, never the code',
                      'Besides the grade, the V14 scripts ask an AI for a comment to the student: what is wrong and where to go next, without showing the solution — they keep writing their own code.',
                      'Read the article ↗'] } },
@@ -312,13 +316,13 @@
               linker: ['{ }', 'linker.json'], csv: ['📇', 'variations.csv'], pdf: ['📄', 'PDF de cada um'],
               aluno: ['🎓', 'Estudante'], vpl: ['💻', 'Atividade VPL'], nota: ['✅', 'Nota + similaridade'],
               scripts: ['⚙️', 'scripts V14 ↗'], scriptsT: 'Scripts da V14 (zip no GitHub): abre em nova aba', mbz: '📦 *_vpl.mbz', mbzT: 'O Criar-PDF envia um .mbz com scripts, linker.json e CSV: restaure-o no Moodle e a atividade VPL nasce pronta',
-              e: { qp: 'entra na', pv: 'passo 1', vc: 'passo 2', vl: 'e-mail', cc: 'e-mail', cp: 'gera', pa: 'recebe', lv: 'restaurar', sv: 'e-mail = chave', av: 'Q1.py, Q2.py', vn: 'avalia', ai: '🤖 avalia + feedback IA ↗', aiT: 'Feedback por IA: dicas sem código (artigo CAE 2026)' } },
+              e: { qp: 'entra na', pv: 'passo 1', vc: 'passo 2', vl: 'e-mail', cc: 'e-mail', cp: 'gera', pa: 'recebe', lv: 'restaurar', sv: 'e-mail = chave', av: 'Q1.*, Q2.*, …', avT: 'Um arquivo por questão: Python, C, C++, Java, JavaScript ou R', vn: 'avalia', ai: '🤖 avalia + feedback IA ↗', aiT: 'Feedback por IA: dicas sem código (artigo CAE 2026)' } },
         en: { mc: 'MCTest', fi: 'files', mo: 'Moodle + VPL',
               q: ['🧩', 'Question + cases'], prova: ['📝', 'Exam (Flow 3)'], vari: ['🔄', 'Create-Variations'], cpdf: ['🖨️', 'Create-PDF'],
               linker: ['{ }', 'linker.json'], csv: ['📇', 'variations.csv'], pdf: ['📄', 'PDF for each'],
               aluno: ['🎓', 'Student'], vpl: ['💻', 'VPL activity'], nota: ['✅', 'Grade + similarity'],
               scripts: ['⚙️', 'V14 scripts ↗'], scriptsT: 'V14 scripts (zip on GitHub): opens in a new tab', mbz: '📦 *_vpl.mbz', mbzT: 'Create-PDF sends a .mbz with the scripts, linker.json and CSV: restore it in Moodle and the VPL activity is born ready',
-              e: { qp: 'goes into', pv: 'step 1', vc: 'step 2', vl: 'e-mail', cc: 'e-mail', cp: 'builds', pa: 'gets', lv: 'restore', sv: 'e-mail = key', av: 'Q1.py, Q2.py', vn: 'grades', ai: '🤖 grades + AI feedback ↗', aiT: 'AI feedback: hints without code (CAE 2026 article)' } }
+              e: { qp: 'goes into', pv: 'step 1', vc: 'step 2', vl: 'e-mail', cc: 'e-mail', cp: 'builds', pa: 'gets', lv: 'restore', sv: 'e-mail = key', av: 'Q1.*, Q2.*, …', avT: 'One file per question: Python, C, C++, Java, JavaScript or R', vn: 'grades', ai: '🤖 grades + AI feedback ↗', aiT: 'AI feedback: hints without code (CAE 2026 article)' } }
     };
     function graph() {
         var L = G[lang], H = 44, WD = {};
@@ -357,6 +361,21 @@
                      '<a href="' + CAE + '" target="_blank" rel="noopener" aria-label="' + esc(L.e.aiT) + '"><title>' + esc(L.e.aiT) + '</title>' +
                      '<rect x="' + (ax - aw / 2) + '" y="' + (ay - ah / 2) + '" width="' + aw + '" height="' + ah + '" rx="13"/>' +
                      '<text x="' + ax + '" y="' + (ay + 4.3) + '" text-anchor="middle">' + esc(L.e.ai) + '</text></a></g>';
+                return;
+            }
+            if (e[2] === 'av') {   // arquivos do estudante: Q1.*, Q2.*… e as extensões aceitas
+                var cx = (p[0] + q[0]) / 2, cy = (p[1] + q[1]) / 2, bw = 212, bh = 54, ex = ['.py', '.c', '.cpp', '.java', '.js', '.r'];
+                h += '<g class="mtt-gedge mtv-files" style="animation-delay:' + (0.15 + k * 0.06) + 's">' +
+                     '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" marker-end="url(#mtvArr)"/>' +
+                     '<rect x="' + (cx - bw / 2) + '" y="' + (cy - bh / 2) + '" width="' + bw + '" height="' + bh + '" rx="12"/>' +
+                     '<text x="' + cx + '" y="' + (cy - 7) + '" text-anchor="middle">' + esc(L.e.av) + '</text>';
+                var cw = [26, 20, 32, 38, 26, 20], gap = 4, tot = cw.reduce(function (s, w) { return s + w; }, 0) + gap * (cw.length - 1), x0 = cx - tot / 2;
+                ex.forEach(function (s, i) {
+                    h += '<rect class="mtv-ext" x="' + x0 + '" y="' + (cy + 2) + '" width="' + cw[i] + '" height="16" rx="8"/>' +
+                         '<text class="mtv-ext" x="' + (x0 + cw[i] / 2) + '" y="' + (cy + 13.5) + '" text-anchor="middle">' + s + '</text>';
+                    x0 += cw[i] + gap;
+                });
+                h += '<title>' + esc(L.e.avT) + '</title></g>';
                 return;
             }
             var f = e[3] || 0.5, mx = p[0] + (q[0] - p[0]) * f, my = p[1] + (q[1] - p[1]) * f, lab = L.e[e[2]];
