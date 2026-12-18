@@ -4,7 +4,7 @@
 {% block content %}
 {% get_current_language as RL %}
 <style>
-    .rd { max-width: 1080px; margin: 2rem auto 3rem; color: #2d3142; }
+    .rd { margin-bottom: 3rem; color: #2d3142; }
     .rd .card { border: 0; border-radius: 12px; }
     .rd > .card:first-child { box-shadow: 0 2px 14px -6px rgba(30, 35, 70, .18); margin-bottom: 1.4rem; }
     .rd .card-header h4 { font-weight: 600; letter-spacing: .5px; }
@@ -46,7 +46,7 @@
     .rd code { color: #b4235a; }
 </style>
 
-<div class="rd">
+<div class="container mt-5 rd">
 {% if RL|slice:':2' == 'en' %}
     {# ============================== ENGLISH ============================== #}
     <div class="card"><div class="card-body">
