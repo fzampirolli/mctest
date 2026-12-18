@@ -9,10 +9,17 @@
     .mtt-gdisc.files { fill: transparent; stroke: var(--line); stroke-dasharray: 3 4; }
     .mtt-gdisc-t.files { fill: var(--ink2); }
     .mtt-gnode.key rect { stroke: var(--ai); stroke-width: 2.2; }
+    .mtt-gnode.pkg rect { fill: color-mix(in srgb, #f59e0b 14%, var(--bg2)); stroke: color-mix(in srgb, #f59e0b 55%, var(--line)); stroke-dasharray: 4 3; }
+    .mtt-gnode.pkg text { font-size: 14px; }
+    .mtt-gnode.pkg:hover rect, a:focus .mtt-gnode.pkg rect { stroke: #f59e0b; stroke-width: 2.2; fill: color-mix(in srgb, #f59e0b 24%, var(--bg2)); }
+    .mtv-pack { fill: color-mix(in srgb, #f59e0b 9%, transparent); stroke: #f59e0b; stroke-width: 2; stroke-dasharray: 7 5; }
+    .mtt-gnode.mbz rect { fill: #f59e0b; stroke: #d97706; stroke-width: 1.5; filter: drop-shadow(0 4px 8px rgba(245, 158, 11, .4)); }
+    .mtt-gnode.mbz text { fill: #1f2335; font-size: 13px; font-weight: 800; }
+    .mtt-gnode.mbz:hover rect, .mtt-gnode.mbz:focus rect { fill: #fbbf24; stroke: #b45309; stroke-width: 2.2; }
     .mtt-gedge.key line { stroke: var(--ai); stroke-dasharray: 5 4; opacity: 1; }
     .mtt-gedge.key text { fill: var(--ai); font-weight: 700; }
     /* "avalia" com feedback por IA (artigo CAE 2026) */
-    .mtv-aiedge line { stroke: url(#mtvAIg); stroke-width: 2.4; stroke-dasharray: 5 4; }
+    .mtv-aiedge line { stroke: var(--ai); stroke-width: 2.2; stroke-dasharray: 5 4; opacity: 1; }
     .mtv-aiedge a { cursor: pointer; }
     .mtv-aiedge rect { fill: url(#mtvAIg); stroke: none; filter: drop-shadow(0 4px 8px rgba(219, 39, 119, .35)); transition: transform .15s; }
     .mtv-aiedge text { fill: #fff !important; font-weight: 800; font-size: 12.5px; font-style: normal !important; }
@@ -146,12 +153,12 @@
     var S = [
         { ch: 'start', full: true,
           pt: { k: 'Prova de programação', t: 'Cada estudante resolve a sua própria prova no Moodle, com nota automática',
-                p: 'O MCTest sorteia uma prova diferente para cada estudante e gera os casos de teste de cada versão; o VPL do Moodle executa o código e dá a nota. O e-mail do estudante liga os dois sistemas, e o SEB (Safe Exam Browser, no Windows) tranca a prova no laboratório. Clique num bloco para ir direto à tela:', graph: true,
+                p: 'O MCTest sorteia uma prova diferente para cada estudante e gera os casos de teste de cada versão; o VPL do Moodle executa o código e dá a nota. O Criar-PDF ainda envia um pacote .mbz com tudo (scripts, linker.json e CSV): restaurado no Moodle, ele cria a atividade VPL do zero. O e-mail do estudante liga os dois sistemas, e o SEB (Safe Exam Browser, no Windows) tranca a prova no laboratório. Clique num bloco para ir direto à tela:', graph: true,
                 ai: ['Na avaliação, feedback por IA: dicas, sem entregar o código',
                      'Além da nota, os scripts da V14 pedem a uma IA um comentário para o estudante: o que está errado e por onde seguir, sem mostrar a solução — ele continua escrevendo o próprio código.',
                      'Ler o artigo ↗'] },
           en: { k: 'Programming exam', t: 'Every student solves their own exam in Moodle, graded automatically',
-                p: 'MCTest draws a different exam for each student and builds the test cases of every version; Moodle’s VPL runs the code and grades it. The student’s e-mail links both systems, and SEB (Safe Exam Browser, on Windows) locks the exam in the lab. Click a box to jump to its screen:', graph: true,
+                p: 'MCTest draws a different exam for each student and builds the test cases of every version; Moodle’s VPL runs the code and grades it. Create-PDF also sends a .mbz package with everything (scripts, linker.json and CSV): restored in Moodle, it builds the VPL activity from scratch. The student’s e-mail links both systems, and SEB (Safe Exam Browser, on Windows) locks the exam in the lab. Click a box to jump to its screen:', graph: true,
                 ai: ['While grading, AI feedback: hints, never the code',
                      'Besides the grade, the V14 scripts ask an AI for a comment to the student: what is wrong and where to go next, without showing the solution — they keep writing their own code.',
                      'Read the article ↗'] } },
@@ -304,19 +311,21 @@
               q: ['🧩', 'Questão + casos'], prova: ['📝', 'Prova (Fluxo 3)'], vari: ['🔄', 'Criar-Variações'], cpdf: ['🖨️', 'Criar-PDF'],
               linker: ['{ }', 'linker.json'], csv: ['📇', 'variations.csv'], pdf: ['📄', 'PDF de cada um'],
               aluno: ['🎓', 'Estudante'], vpl: ['💻', 'Atividade VPL'], nota: ['✅', 'Nota + similaridade'],
-              e: { qp: 'entra na', pv: 'passo 1', vc: 'passo 2', vl: 'e-mail', cc: 'e-mail', cp: 'gera', pa: 'recebe', lv: 'arquivos de execução', sv: 'e-mail = chave', av: 'Q1.py, Q2.py', vn: 'avalia', ai: '🤖 avalia + feedback IA ↗', aiT: 'Feedback por IA: dicas sem código (artigo CAE 2026)' } },
+              scripts: ['⚙️', 'scripts V14 ↗'], scriptsT: 'Scripts da V14 (zip no GitHub): abre em nova aba', mbz: '📦 *_vpl.mbz', mbzT: 'O Criar-PDF envia um .mbz com scripts, linker.json e CSV: restaure-o no Moodle e a atividade VPL nasce pronta',
+              e: { qp: 'entra na', pv: 'passo 1', vc: 'passo 2', vl: 'e-mail', cc: 'e-mail', cp: 'gera', pa: 'recebe', lv: 'restaurar', sv: 'e-mail = chave', av: 'Q1.py, Q2.py', vn: 'avalia', ai: '🤖 avalia + feedback IA ↗', aiT: 'Feedback por IA: dicas sem código (artigo CAE 2026)' } },
         en: { mc: 'MCTest', fi: 'files', mo: 'Moodle + VPL',
               q: ['🧩', 'Question + cases'], prova: ['📝', 'Exam (Flow 3)'], vari: ['🔄', 'Create-Variations'], cpdf: ['🖨️', 'Create-PDF'],
               linker: ['{ }', 'linker.json'], csv: ['📇', 'variations.csv'], pdf: ['📄', 'PDF for each'],
               aluno: ['🎓', 'Student'], vpl: ['💻', 'VPL activity'], nota: ['✅', 'Grade + similarity'],
-              e: { qp: 'goes into', pv: 'step 1', vc: 'step 2', vl: 'e-mail', cc: 'e-mail', cp: 'builds', pa: 'gets', lv: 'execution files', sv: 'e-mail = key', av: 'Q1.py, Q2.py', vn: 'grades', ai: '🤖 grades + AI feedback ↗', aiT: 'AI feedback: hints without code (CAE 2026 article)' } }
+              scripts: ['⚙️', 'V14 scripts ↗'], scriptsT: 'V14 scripts (zip on GitHub): opens in a new tab', mbz: '📦 *_vpl.mbz', mbzT: 'Create-PDF sends a .mbz with the scripts, linker.json and CSV: restore it in Moodle and the VPL activity is born ready',
+              e: { qp: 'goes into', pv: 'step 1', vc: 'step 2', vl: 'e-mail', cc: 'e-mail', cp: 'builds', pa: 'gets', lv: 'restore', sv: 'e-mail = key', av: 'Q1.py, Q2.py', vn: 'grades', ai: '🤖 grades + AI feedback ↗', aiT: 'AI feedback: hints without code (CAE 2026 article)' } }
     };
     function graph() {
         var L = G[lang], H = 44, WD = {};
         var N = {   // x, y (centro), slide
-            q: [170, 70, 1], prova: [170, 175, 2], vari: [170, 285, 3], cpdf: [170, 395, 4],
-            pdf: [500, 175, 4], linker: [500, 285, 3], csv: [500, 395, 7],
-            aluno: [835, 70, 11], vpl: [835, 285, 5], nota: [835, 395, 14]
+            q: [170, 70, 1], prova: [170, 175, 2], vari: [170, 285, 3], cpdf: [170, 420, 4],
+            pdf: [500, 70, 4], linker: [500, 285, 3], scripts: [500, 352, 6], csv: [500, 420, 7],
+            aluno: [835, 70, 11], vpl: [835, 285, 6], nota: [835, 420, 14]
         };
         var E = [['q', 'prova', 'qp'], ['prova', 'vari', 'pv'], ['vari', 'cpdf', 'vc'], ['vari', 'linker', 'vl'], ['cpdf', 'csv', 'cc'],
                  ['cpdf', 'pdf', 'cp', 0.74], ['pdf', 'aluno', 'pa'], ['linker', 'vpl', 'lv'], ['csv', 'vpl', 'sv'], ['aluno', 'vpl', 'av'], ['vpl', 'nota', 'vn']];
@@ -326,27 +335,28 @@
             var dx = b[0] - a[0], dy = b[1] - a[1], t = Math.min((W / 2 + 4) / Math.abs(dx || 1e-9), (H / 2 + 4) / Math.abs(dy || 1e-9));
             return [a[0] + dx * t, a[1] + dy * t];
         }
-        var h = '<div class="mtt-graph"><svg viewBox="0 0 1000 440" role="img" aria-label="MCTest + Moodle VPL + SEB">' +
+        var h = '<div class="mtt-graph"><svg viewBox="0 0 1000 470" role="img" aria-label="MCTest + Moodle VPL + SEB">' +
             '<defs><marker id="mtvArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
             '<path d="M0,0 L10,5 L0,10 z" class="mtt-arrhead"/></marker>' +
-            '<marker id="mtvArrK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
+            '<marker id="mtvArrK" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse">' +
             '<path d="M0,0 L10,5 L0,10 z" class="mtt-arrhead ai"/></marker>' +
             '<linearGradient id="mtvAIg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#db2777"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>' +
-            '<rect class="mtt-gdisc" x="55" y="22" width="230" height="405" rx="18"/>' +
+            '<rect class="mtt-gdisc" x="55" y="22" width="230" height="435" rx="18"/>' +
             '<text class="mtt-gdisc-t" x="170" y="17" text-anchor="middle">' + esc(L.mc) + '</text>' +
-            '<rect class="mtt-gdisc files" x="395" y="140" width="210" height="287" rx="18"/>' +
-            '<text class="mtt-gdisc-t files" x="500" y="135" text-anchor="middle">' + esc(L.fi) + '</text>' +
-            '<rect class="mtt-gdisc moodle" x="720" y="22" width="230" height="405" rx="18"/>' +
-            '<text class="mtt-gdisc-t moodle" x="835" y="17" text-anchor="middle">' + esc(L.mo) + '</text>';
+            '<rect class="mtt-gdisc files" x="395" y="22" width="210" height="435" rx="18"/>' +
+            '<text class="mtt-gdisc-t files" x="500" y="17" text-anchor="middle">' + esc(L.fi) + '</text>' +
+            '<rect class="mtt-gdisc moodle" x="720" y="22" width="230" height="435" rx="18"/>' +
+            '<text class="mtt-gdisc-t moodle" x="835" y="17" text-anchor="middle">' + esc(L.mo) + '</text>' +
+            '<rect class="mtv-pack" x="407" y="240" width="186" height="207" rx="14"/>';
         E.forEach(function (e, k) {
             var p = cut(e[0], e[1]), q = cut(e[1], e[0]), key = e[2] === 'sv';
             if (e[2] === 'vn') {   // avalia: pílula clicável para o artigo do feedback por IA
-                var ax = (p[0] + q[0]) / 2, ay = (p[1] + q[1]) / 2, aw = 196, ah = 26;
+                var ax = (p[0] + q[0]) / 2, ay = (p[1] + q[1]) / 2 - 4, aw = 196, ah = 24;
                 h += '<g class="mtt-gedge mtv-aiedge" style="animation-delay:' + (0.15 + k * 0.06) + 's">' +
                      '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" marker-end="url(#mtvArrK)"/>' +
                      '<a href="' + CAE + '" target="_blank" rel="noopener" aria-label="' + esc(L.e.aiT) + '"><title>' + esc(L.e.aiT) + '</title>' +
                      '<rect x="' + (ax - aw / 2) + '" y="' + (ay - ah / 2) + '" width="' + aw + '" height="' + ah + '" rx="13"/>' +
-                     '<text x="' + ax + '" y="' + (ay + 4.5) + '" text-anchor="middle">' + esc(L.e.ai) + '</text></a></g>';
+                     '<text x="' + ax + '" y="' + (ay + 4.3) + '" text-anchor="middle">' + esc(L.e.ai) + '</text></a></g>';
                 return;
             }
             var f = e[3] || 0.5, mx = p[0] + (q[0] - p[0]) * f, my = p[1] + (q[1] - p[1]) * f, lab = L.e[e[2]];
@@ -358,11 +368,22 @@
         });
         Object.keys(N).forEach(function (k, j) {
             var n = N[k], t = L[k], W = WD[k];
-            h += '<g class="mtt-gnode' + (k === 'csv' ? ' key' : '') + '" data-go="' + n[2] + '" tabindex="0" role="button" style="animation-delay:' + (j * 0.05) + 's">' +
+            if (k === 'scripts') {   // scripts da V14: link para o zip no GitHub
+                h += '<a href="' + GH_VPL + '" target="_blank" rel="noopener" aria-label="' + esc(L.scriptsT) + '">' +
+                     '<g class="mtt-gnode pkg" style="animation-delay:' + (j * 0.05) + 's"><title>' + esc(L.scriptsT) + '</title>' +
+                     '<rect x="' + (n[0] - W / 2) + '" y="' + (n[1] - H / 2) + '" width="' + W + '" height="' + H + '" rx="12"/>' +
+                     '<text x="' + n[0] + '" y="' + (n[1] + 5.5) + '" text-anchor="middle">' + esc(t[0]) + ' ' + esc(t[1]) + '</text></g></a>';
+                return;
+            }
+            h += '<g class="mtt-gnode' + (k === 'csv' ? ' key' : '') + (k === 'scripts' ? ' pkg' : '') + '" data-go="' + n[2] + '" tabindex="0" role="button" style="animation-delay:' + (j * 0.05) + 's">' +
                  '<title>' + esc(t[1]) + '</title>' +
                  '<rect x="' + (n[0] - W / 2) + '" y="' + (n[1] - H / 2) + '" width="' + W + '" height="' + H + '" rx="12"/>' +
                  '<text x="' + n[0] + '" y="' + (n[1] + 5.5) + '" text-anchor="middle">' + esc(t[0]) + ' ' + esc(t[1]) + '</text></g>';
         });
+        var mw = L.mbz.length * 7.4 + 30;   // pacote .mbz: leva ao slide de restaurar
+        h += '<g class="mtt-gnode mbz" data-go="5" tabindex="0" role="button" style="animation-delay:.6s"><title>' + esc(L.mbzT) + '</title>' +
+             '<rect x="' + (520 - mw / 2) + '" y="228" width="' + mw + '" height="26" rx="13"/>' +
+             '<text x="520" y="245.5" text-anchor="middle">' + esc(L.mbz) + '</text></g>';
         return h + '</svg></div>';
     }
 
