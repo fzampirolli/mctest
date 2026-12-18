@@ -43,11 +43,13 @@
     .rd .idea { font-size: .92rem; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: .65rem .9rem; color: #5b4a1a; }
     .rd .idea .fa { color: #d97706; margin-right: .25rem; }
     .rd .muted { color: #8b90a8; font-size: .86rem; }
-    .rd .thanks { display: flex; gap: .9rem; align-items: center; margin-top: 1.4rem; padding: 1rem 1.2rem; border-radius: 12px;
-                  background: linear-gradient(135deg, #fdf2f8, #eef2ff); border: 1px solid #f5c2dc; border-left: 5px solid #db2777;
-                  color: #3d4257; font-size: 1rem; line-height: 1.55; }
-    .rd .thanks .fa { font-size: 1.9rem; color: #db2777; flex-shrink: 0; }
-    .rd .thanks h5 { margin: 0 0 .2rem; font-weight: 700; color: #9d174d; font-size: 1.05rem; }
+    .rd .thanks { display: flex; gap: 1rem; align-items: center; margin-top: 1.4rem; padding: 1.05rem 1.25rem; border-radius: 14px;
+                  background: linear-gradient(120deg, #f5f3ff 0%, #eef2ff 55%, #f0f9ff 100%); border: 1px solid #ddd6fe;
+                  box-shadow: 0 6px 18px -10px rgba(79, 70, 229, .45); color: #3d4257; font-size: 1rem; line-height: 1.55; }
+    .rd .thanks .ico { flex-shrink: 0; width: 3rem; height: 3rem; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+                       background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; font-size: 1.35rem;
+                       box-shadow: 0 4px 12px -4px rgba(99, 102, 241, .7); }
+    .rd .thanks h5 { margin: 0 0 .2rem; font-weight: 700; color: #4338ca; font-size: 1.02rem; letter-spacing: .3px; }
     .rd .thanks p { margin: 0; }
     .rd code { color: #b4235a; }
 </style>
@@ -69,7 +71,7 @@
             <a href="{% url 'main:license' %}"><i class="fa fa-balance-scale"></i> License (AGPL)</a>
         </div>
         <p class="muted mb-0">mctest.ufabc.edu.br is for UFABC professors. Any institution can install its own MCTest — see <a href="#install">Install</a>.</p>
-        <div class="thanks"><i class="fa fa-heart" aria-hidden="true"></i><div><h5>Acknowledgments</h5>
+        <div class="thanks"><span class="ico mt-keep-colors"><i class="fa fa-microchip" aria-hidden="true"></i></span><div><h5>Acknowledgments</h5>
             <p>The AI assistant in the questions runs on the <b><i>guiou-Dell</i></b> server (NVIDIA RTX 2000 Ada GPU, 16 GB), kindly provided by
             <a href="https://www.ufabc.edu.br/ensino/docentes/guiou-kobayashi"><b>Prof. Guiou Kobayashi</b></a> (CMCC/UFABC). Thank you for your generosity.</p></div></div>
     </div></div>
@@ -233,8 +235,8 @@ source /home/yourUsername/PycharmProjects/runDjango.sh</pre></li>
             <a href="{% url 'main:license' %}"><i class="fa fa-balance-scale"></i> Licença (AGPL)</a>
         </div>
         <p class="muted mb-0">O mctest.ufabc.edu.br é para professores da UFABC. Qualquer instituição pode instalar o seu próprio MCTest: veja <a href="#install">Instalação</a>.</p>
-        <div class="thanks"><i class="fa fa-heart" aria-hidden="true"></i><div><h5>Agradecimentos</h5>
-            <p>O assistente de IA nas questões roda no servidor <b><i>guiou-Dell</i></b> (GPU NVIDIA RTX 2000 Ada, 16 GB), cedido pelo
+        <div class="thanks"><span class="ico mt-keep-colors"><i class="fa fa-microchip" aria-hidden="true"></i></span><div><h5>Agradecimentos</h5>
+            <p>O assistente de IA nas questões é executado no servidor <b><i>guiou-Dell</i></b> (GPU NVIDIA RTX 2000 Ada, 16 GB), cedido pelo
             <a href="https://www.ufabc.edu.br/ensino/docentes/guiou-kobayashi"><b>Prof. Guiou Kobayashi</b></a> (CMCC/UFABC), a quem agradecemos a generosidade.</p></div></div>
     </div></div>
 
