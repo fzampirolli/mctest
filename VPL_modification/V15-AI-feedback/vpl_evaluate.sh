@@ -280,6 +280,8 @@ Antes do código vêm, para cada questão, o enunciado da versão deste aluno e 
 (entrada, saída do programa e saída esperada), quando houver. Compare o que o código faz com o que o enunciado pede \
 e diga, em palavras, o que está diferente (por exemplo, um valor ou condição trocada). \
 Nunca escreva a correção nem o trecho corrigido: aponte a linha e o motivo e deixe o aluno corrigir. \
+Cada linha do código vem com o seu número (ex.: '  6| ...'): cite esse número. \
+Não use crases nem copie código: descreva em palavras (ex.: 'a condição do if'). \
 Questão marcada como correta: escreva só 'Correta.', sem outras observações. \
 Se uma questão não tiver enunciado, analise só o código e o teste que falhou. \
 Não sugira trechos de código, estruturas, funções (como min, max, sum, sort, append, join, map etc.), \
@@ -291,17 +293,15 @@ e 80 caracteres por linha."
         code_contents+=$(printf "\n# === INÍCIO '${user_filename}' ===\n ")
 
         if [ $AI_REMOVE_COMMENTS -eq 0 ]; then
-            # code_contents+=$(cat $user_filename)  # remove a identação?
-            #code_contents+="$(cat "$user_filename")"
-            #code_contents+=$(awk '{print}' "$user_filename")
-            code_contents+=$(<"$user_filename")
-            
+            # linhas numeradas ("  6| ..."), para a IA citar a linha certa
+            code_contents+=$(awk '{printf "%3d| %s\n", NR, $0}' "$user_filename")
+
         else
-            code_contents+=$(cat $user_filename | 
+            code_contents+=$(awk '{printf "%3d| %s\n", NR, $0}' "$user_filename" |
                 sed -r 's/\s*#.*$//g' |     # Remove comentários no final de cada linha
                 sed -E "/'''/,/'''/d" |     # Remove blocos entre '''...'''
                 sed -E '/"""/,/"""/d' |     # Remove blocos entre """..."""
-                sed -r '/^\s*$/d')          # Remove linhas em branco
+                sed -r '/^ *[0-9]+\| *$/d') # Remove linhas em branco (a numeração original fica)
         fi
         code_contents+=$(printf "\n# === FIM '${user_filename}' ===\n ")
     done

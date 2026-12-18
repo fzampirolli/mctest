@@ -38,8 +38,9 @@ estudante é a chave para achar a variação dele no CSV.
    teste que falhou (entrada, saída do programa e saída esperada), ou "Todos os testes
    passaram" (a IA responde só "Correta."). No erro de execução, vão também o código e o
    enunciado, além da mensagem de erro.
-4. **Dicas, nunca a correção.** Os pedidos dizem o que revisar sem dar a correção, e as
-   frases da resposta que trazem código entre crases são removidas.
+4. **Dicas, nunca a correção.** Os pedidos dizem o que revisar sem dar a correção e sem crases;
+   o código entre crases que ainda aparecer é trocado por "esse trecho". O código vai
+   ao prompt com as linhas numeradas, para a IA citar a linha certa.
 5. **Feedback no topo dos comentários.** A saída dos testes vai para `vpl_tester_out` e é
    mostrada depois do feedback da IA. Com a IA desligada, a saída é a de sempre.
 6. **Tempo limitado.** Cada chamada à IA tem até 20 s e o conjunto, cerca de 35 s, para a
