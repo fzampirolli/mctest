@@ -115,6 +115,10 @@
     .mtt-try-files code { font-size: .72rem; color: var(--ink); background: var(--bg2); border: 1px solid var(--line); border-radius: 5px; padding: 0 .3rem; }
     .mtt-try-warn { font-size: .76rem; color: var(--ink); margin: .45rem 0 0; padding: .35rem .55rem; border-radius: 8px; line-height: 1.35;
                     background: color-mix(in srgb, #f59e0b 13%, transparent); border-left: 3px solid #f59e0b; }
+    .mtt-try-warn button { border: 1px solid #d97706; background: transparent; color: #b45309; border-radius: 999px; font-size: .72rem; font-weight: 800;
+                           padding: 0 .55rem; margin-left: .2rem; cursor: pointer; white-space: nowrap; }
+    .mtt[data-theme="dark"] .mtt-try-warn button { color: #fbbf24; border-color: #fbbf24; }
+    .mtt-try-warn button:hover { background: color-mix(in srgb, #f59e0b 22%, transparent); }
     .mtt-try-moodle { font-size: .78rem; color: var(--ink2); margin: 0 .1rem .4rem; line-height: 1.35; }
     .mtt-try-moodle b { color: #f98012; }
     .mtt-try-auth { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .45rem; margin-top: .45rem; padding-top: .45rem;
@@ -296,7 +300,8 @@ window.MCTestTourDemo = (function () {
         if (e.files) h += '<ul class="mtt-try-files">' + e.files.map(function (f) {
             return '<li><span aria-hidden="true">' + f[0] + '</span><span><code>' + esc(f[1]) + '</code> ' + esc(lang === 'en' ? f[3] : f[2]) + '</span></li>';
         }).join('') + '</ul>';
-        if (e.warn) h += '<div class="mtt-try-warn">⚠️ ' + esc(e.warn[lang] || e.warn.pt) + '</div>';
+        if (e.warn) h += '<div class="mtt-try-warn">⚠️ ' + esc(e.warn[lang] || e.warn.pt) +
+            (e.warn.links || []).map(function (l) { return ' <button type="button" data-go="' + l[0] + '">' + esc(l[1][lang] || l[1].pt) + '</button>'; }).join('') + '</div>';
         if (go.length) {
             if (AUTH) h += '<div class="mtt-try-auth in">' + esc(t.inTxt) + '</div>';
             else h += '<div class="mtt-try-auth">' + esc(t.outTxt) +
@@ -374,16 +379,21 @@ window.MCTestTourDemo = (function () {
                     ['🔀', '…_variations.csv', 'o que foi sorteado em cada variação', 'what was drawn in each variation'],
                     ['👥', '…_students_variations.csv', 'qual variação cada estudante recebeu', 'which variation each student got'],
                     ['{ }', '…_linker.json', 'casos de teste para o Moodle VPL', 'test cases for Moodle VPL']],
-            warn: { pt: 'Não clique em Criar-Variações: as variações da demonstração são de todos os professores e mudariam para todos.',
-                    en: 'Do not click Create-Variations: the demo variations are shared by every professor and would change for all.' } },
+            warn: { pt: 'Guarde o ID que a tela da prova mostra abaixo de Criar-Variações (ex.: 124098): ele sai em vermelho em cada prova (#V124098) e a correção depende dele. Cada novo Criar-Variações troca o ID — e, na demonstração, troca para todos os professores.',
+                    en: 'Note the ID the exam page shows below Create-Variations (e.g. 124098): it is printed in red on every exam (#V124098) and grading depends on it. Each new Create-Variations changes the ID — and, in the demo, for every professor.',
+                    links: [[13, { pt: 'Ver na correção →', en: 'See it in grading →' }]] } },
         '10-correcao.webp': { go: ['prova'],
             pt: 'Imprima o PDF que chegou no seu e-mail, marque algumas respostas, escaneie e envie em Upload-PDF: as notas voltam por e-mail.',
             en: 'Print the PDF that arrived in your e-mail, mark some answers, scan it and send it in Upload-PDF: the grades come back by e-mail.',
-            warn: { pt: 'A correção só funciona se o número impresso em vermelho na prova, abaixo da assinatura (ex.: #V124083), for igual ao ID que a tela da prova mostra em “PASSO 1: Create-Variations” (ex.: ID: 124098). Para economizar disco, o MCTest guarda só as últimas variações: depois de um novo Criar-Variações, as provas impressas antes não são mais corrigidas.',
-                    en: 'Grading only works if the red number printed on the exam, below the signature (e.g. #V124083), equals the ID shown on the exam page under “STEP 1: Create-Variations” (e.g. ID: 124098). To save disk space, MCTest keeps only the latest variations: after a new Create-Variations, exams printed before can no longer be graded.' } },
+            warn: { pt: 'A correção só funciona se o número em vermelho abaixo da assinatura (aqui, #V124083) for igual ao ID que a tela da prova mostra em “PASSO 1: Create-Variations” no passo anterior. Para economizar disco, o MCTest guarda só as últimas variações: depois de um novo Criar-Variações, as provas impressas antes não são mais corrigidas.',
+                    en: 'Grading only works if the red number below the signature (here, #V124083) equals the ID the exam page shows under “STEP 1: Create-Variations” in the previous step. To save disk space, MCTest keeps only the latest variations: after a new Create-Variations, exams printed before can no longer be graded.',
+                    links: [[12, { pt: '← Onde aparece o ID', en: '← Where the ID shows' }], [14, { pt: 'Retorno ao estudante →', en: 'Feedback to students →' }]] } },
         '10b-retorno-estudante.webp': { go: ['prova'],
-            pt: 'O retorno aos estudantes fica desligado na demonstração (os e-mails da turma são fictícios): veja onde ligá-lo.',
-            en: 'Feedback to students is off in the demo (the class e-mails are fictitious): see where to turn it on.' },
+            pt: 'Na prova, o envio fica em “Configuração do Feedback do Estudante” — desligado na demonstração, porque os e-mails da turma são fictícios.',
+            en: 'In the exam, sending is set in “Student Feedback Settings” — off in the demo, because the class e-mails are fictitious.',
+            warn: { pt: 'O retorno sai da correção do passo anterior: cada estudante recebe a própria prova corrigida, com o mesmo #V da folha. Prova impressa com outro ID não é corrigida e, portanto, não gera retorno.',
+                    en: 'Feedback comes from the grading in the previous step: each student gets their own graded exam, with the same #V as the sheet. An exam printed with another ID is not graded, so it gets no feedback.',
+                    links: [[13, { pt: '← Correção', en: '← Grading' }], [12, { pt: '← Onde aparece o ID', en: '← Where the ID shows' }]] } },
         '11-vpl.webp': { go: ['q-multiplos', 'prova-vpl'],
             pt: 'A questão gera os casos de teste do VPL; a prova VPL tem o tour próprio (botão “Prova com VPL”).',
             en: 'The question builds the VPL test cases; the VPL exam has its own tour (“VPL exam” button).' }
