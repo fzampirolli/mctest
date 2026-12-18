@@ -80,7 +80,7 @@ case $FILE_EXT in
 		echo "java -Xmx16M -enableassertions $MAINCLASS" >> vpl_execution
 		;;
 	py)
-		check_program python
+		check_program python3
  		# cat common_script.sh > vpl_execution
  		
  		# Alguns filtros feitos pelo Paulo Pisani

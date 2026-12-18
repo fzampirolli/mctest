@@ -1,0 +1,405 @@
+{% load static i18n %}{% get_current_language as TOUR_LANG %}
+{# Tour público "Prova com VPL" (MCTest + Moodle). Usa o CSS de tour_home.html (classes mtt-*), incluído antes. #}
+{# Telas com dados fictícios: Instituto Exemplo, Moodle de demonstração local, plugin VPL 5 e arquivos de VPL_modification/V14. #}
+<style>
+    .mtv-launch { background: linear-gradient(135deg, #0f766e 0%, #0891b2 55%, #4f46e5 100%); box-shadow: 0 8px 22px -8px rgba(8, 145, 178, .7); margin-left: .4rem; }
+    .mtv-launch:hover { box-shadow: 0 12px 26px -8px rgba(8, 145, 178, .85); }
+    .mtt-gdisc.moodle { fill: color-mix(in srgb, #f98012 6%, transparent); stroke: #f98012; }
+    .mtt-gdisc-t.moodle { fill: #f98012; }
+    .mtt-gdisc.files { fill: transparent; stroke: var(--line); stroke-dasharray: 3 4; }
+    .mtt-gdisc-t.files { fill: var(--ink2); }
+    .mtt-gnode.key rect { stroke: var(--ai); stroke-width: 2.2; }
+    .mtt-gedge.key line { stroke: var(--ai); stroke-dasharray: 5 4; opacity: 1; }
+    .mtt-gedge.key text { fill: var(--ai); font-weight: 700; }
+</style>
+
+<button type="button" class="mtt-launch mtv-launch mt-keep-colors" id="mtvLaunch" aria-haspopup="dialog">
+    <span class="mtt-play" aria-hidden="true">▶</span>
+    <span id="mtvLaunchTxt">{% if TOUR_LANG == 'pt' or TOUR_LANG == 'pt-br' %}Prova com VPL{% else %}VPL exam{% endif %}</span>
+    <small id="mtvLaunchSub">· MCTest + Moodle</small>
+</button>
+
+<div class="mtt mt-keep-colors" id="mtv" role="dialog" aria-modal="true" aria-labelledby="mtvTitle" data-theme="light">
+    <div class="mtt-box">
+        <div class="mtt-top">
+            <div class="mtt-brand">MCTest <span>+ Moodle VPL</span></div>
+            <nav class="mtt-chapters" id="mtvChapters" aria-label="chapters"></nav>
+            <div class="mtt-tools">
+                <div class="mtt-seg" role="group" aria-label="Idioma / Language">
+                    <button type="button" data-lang="pt">PT</button><button type="button" data-lang="en">EN</button>
+                </div>
+                <button type="button" class="mtt-icon" id="mtvMax" aria-pressed="false"></button>
+                <button type="button" class="mtt-icon" id="mtvTheme" aria-label="tema"></button>
+                <button type="button" class="mtt-icon" id="mtvClose" aria-label="fechar">✕</button>
+            </div>
+        </div>
+        <div class="mtt-stage" id="mtvStage">
+            <div class="mtt-shot" id="mtvShot">
+                <img id="mtvImg" alt="">
+                <span class="mtt-zoomhint" id="mtvZoomHint"></span>
+            </div>
+            <div class="mtt-text" id="mtvText" aria-live="polite"></div>
+        </div>
+        <div class="mtt-foot">
+            <span class="mtt-count" id="mtvCount"></span>
+            <button type="button" class="mtt-nav mtt-prev" id="mtvPrev"></button>
+            <div class="mtt-dots" id="mtvDots"></div>
+            <span class="mtt-keys" id="mtvKeys"></span>
+            <button type="button" class="mtt-nav mtt-next" id="mtvNext"></button>
+        </div>
+        <span class="mtt-grip" aria-hidden="true"></span>
+    </div>
+</div>
+
+<script>
+(function () {
+    var IMG = '{% static "website/images/tour/vpl/" %}';
+    var GH_VPL = 'https://github.com/fzampirolli/mctest/tree/master/VPL_modification/V14-AI-feedback';
+    var BOOK = 'https://fzampirolli.github.io/publications/2023-mctest-livro/';
+
+    var UI = {
+        pt: { prev: '← Voltar', next: 'Próximo →', start: 'Começar →', end: 'Concluir ✓',
+              keys: '<kbd>←</kbd> <kbd>→</kbd> navegar · <kbd>Esc</kbd> sair', zoom: '🔍 clique para ampliar', zoomOut: 'clique para reduzir',
+              dark: 'Fundo escuro', light: 'Fundo claro', close: 'Fechar', of: 'de', shotNote: '',
+              max: 'Maximizar (duplo clique na barra) · arraste o canto para redimensionar', restore: 'Restaurar o tamanho' },
+        en: { prev: '← Back', next: 'Next →', start: 'Start →', end: 'Finish ✓',
+              keys: '<kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>Esc</kbd> close', zoom: '🔍 click to enlarge', zoomOut: 'click to shrink',
+              dark: 'Dark background', light: 'Light background', close: 'Close', of: 'of',
+              max: 'Maximize (double-click the bar) · drag the corner to resize', restore: 'Restore size',
+              shotNote: 'Screens shown in Portuguese, with fictitious data; both MCTest and Moodle are also available in English.' }
+    };
+    var CH = {
+        pt: { start: 'Início', mctest: 'No MCTest', moodle: 'No Moodle', aluno: 'Estudante', prof: 'Professor', go: 'Começar' },
+        en: { start: 'Start', mctest: 'In MCTest', moodle: 'In Moodle', aluno: 'Student', prof: 'Professor', go: 'Get started' }
+    };
+
+    var S = [
+        { ch: 'start', full: true,
+          pt: { k: 'Prova de programação', t: 'Cada estudante resolve a sua própria prova no Moodle, com nota automática',
+                p: 'O MCTest sorteia uma prova diferente para cada estudante e gera os casos de teste de cada versão; o VPL do Moodle executa o código e dá a nota. O e-mail do estudante liga os dois sistemas. Clique num bloco para ir direto à tela:', graph: true },
+          en: { k: 'Programming exam', t: 'Every student solves their own exam in Moodle, graded automatically',
+                p: 'MCTest draws a different exam for each student and builds the test cases of every version; Moodle’s VPL runs the code and grades it. The student’s e-mail links both systems. Click a box to jump to its screen:', graph: true } },
+        { ch: 'mctest', img: 'v01-questao.webp',
+          pt: { k: 'Passo 1 · Questão com casos de teste', t: 'Uma questão paramétrica que também gera os casos de teste',
+                p: 'O enunciado é LaTeX; o bloco [[def:]] em Python sorteia os parâmetros (aqui, as dimensões da matriz) e monta o dicionário moodle_cases com as entradas e as saídas esperadas. A prévia mostra o enunciado sorteado e os 10 casos de teste do VPL.',
+                li: ['O bloco comment com [[code:moodle_cases]] marca a questão como VPL', 'O primeiro caso vira o exemplo de entrada e saída do enunciado', 'Modelo pronto “VPL” no editor; o assistente de IA converte questões antigas'],
+                n: 'Ponha os parâmetros também na saída esperada: assim, o código de um colega não serve para a sua versão.' },
+          en: { k: 'Step 1 · Question with test cases', t: 'A parametric question that also builds its test cases',
+                p: 'The statement is LaTeX; the Python [[def:]] block draws the parameters (here, the matrix size) and builds the moodle_cases dictionary with inputs and expected outputs. The preview shows the drawn statement and the 10 VPL test cases.',
+                li: ['A comment block with [[code:moodle_cases]] marks the question as VPL', 'The first case becomes the sample input and output in the statement', 'Ready-made “VPL” template in the editor; the AI assistant converts old questions'],
+                n: 'Put the parameters in the expected output too: a classmate’s code will then not work for your version.' } },
+        { ch: 'mctest', img: 'v02-prova-json.webp',
+          pt: { k: 'Passo 2 · Prova', t: 'Prova só de dissertativas (Fluxo 3), com JSON marcado',
+                p: 'Crie a prova com as questões VPL, escolha a turma e o tipo “Questões” (Fluxo 3). Em Opções de Anexos de E-mail, marque JSON e clique em Criar-Variações.',
+                li: ['As variações ficam salvas no banco, com um ID', 'O e-mail traz o arquivo *_linker.json', 'Novo Criar-Variações = nova prova: atualize o VPL também'] },
+          en: { k: 'Step 2 · Exam', t: 'An open-questions exam (Flow 3), with JSON checked',
+                p: 'Build the exam with the VPL questions, pick the class and the “Questions” type (Flow 3). Under E-mail Attachment Options, check JSON and click Create-Variations.',
+                li: ['Variations are stored in the database, with an ID', 'The e-mail carries the *_linker.json file', 'A new Create-Variations is a new exam: update VPL too'] } },
+        { ch: 'mctest', img: 'v03-linker.webp',
+          pt: { k: 'Passo 2 · linker.json', t: 'linker.json: todas as versões e os seus casos de teste',
+                p: 'Para cada variação, o linker.json lista as questões (Q1, Q2…), o peso de cada uma (a dificuldade) e os casos de teste. Renomeie o arquivo recebido para linker.json.',
+                li: ['file: o nome do arquivo que o estudante cria (Q1.py, Q2.c…)', 'weight: a nota da questão é proporcional à dificuldade', 'cases: entrada e saída esperada de cada teste'] },
+          en: { k: 'Step 2 · linker.json', t: 'linker.json: every version and its test cases',
+                p: 'For each variation, linker.json lists the questions (Q1, Q2…), the weight of each one (its difficulty) and the test cases. Rename the received file to linker.json.',
+                li: ['file: the name of the file the student creates (Q1.py, Q2.c…)', 'weight: the question’s share of the grade follows its difficulty', 'cases: input and expected output of each test'] } },
+        { ch: 'mctest', img: 'v04-pdf.webp',
+          pt: { k: 'Passo 3 · Criar-PDF', t: 'Cada estudante recebe o PDF da sua versão',
+                p: 'Criar-PDF gera a prova de cada estudante (aqui, a matriz 5×3 e os múltiplos de 7 da Beatriz) e envia ao professor o *_students_variations.csv, com nome, e-mail e variação de cada um.',
+                li: ['Entregue o PDF impresso ou pelo Moodle', 'Renomeie o CSV recebido para students_variations.csv', 'Teste antes com uma turma só com você'] },
+          en: { k: 'Step 3 · Create-PDF', t: 'Every student gets the PDF of their own version',
+                p: 'Create-PDF builds each student’s exam (here, Beatriz’s 5×3 matrix and multiples of 7) and e-mails the professor *_students_variations.csv, with each student’s name, e-mail and variation.',
+                li: ['Hand out the PDF on paper or through Moodle', 'Rename the received CSV to students_variations.csv', 'Test first with a class that has only you'] } },
+        { ch: 'moodle', img: 'v05-csv-email.webp',
+          pt: { k: 'Passo 4 · Arquivos de execução', t: 'O e-mail é a chave entre o MCTest e o Moodle',
+                p: 'Na atividade VPL, em Arquivos de execução, ponha os arquivos da pasta V14 do GitHub, o linker.json e o students_variations.csv. Quando o estudante avalia, o VPL procura o e-mail dele no CSV e escolhe a variação certa.',
+                li: ['O e-mail tem de ser idêntico no MCTest e no Moodle', 'Em “Arquivos a serem mantidos”, marque todos', 'Número máximo de arquivos = número de questões'],
+                n: 'Se o e-mail do Moodle for diferente do cadastrado na turma do MCTest, o estudante não encontra a sua variação.' },
+          en: { k: 'Step 4 · Execution files', t: 'The e-mail is the key between MCTest and Moodle',
+                p: 'In the VPL activity, under Execution files, add the files of the V14 folder on GitHub, linker.json and students_variations.csv. When the student evaluates, VPL looks up their e-mail in the CSV and picks the right variation.',
+                li: ['The e-mail must be identical in MCTest and in Moodle', 'Under “Files to keep when running”, check them all', 'Maximum number of files = number of questions'],
+                n: 'If the Moodle e-mail differs from the one in the MCTest class, the student will not find their variation.' } },
+        { ch: 'moodle', img: 'v06-opcoes.webp',
+          pt: { k: 'Passo 4 · Opções de execução', t: 'Avaliar com nota automática — e enviar o e-mail ao servidor',
+                p: 'Em Opções de execução: Executar e Avaliar = Sim, Atribuição automática de nota = Sim. No VPL 5, ligue também “Send user name and email to execution servers”: sem ela, o e-mail não chega aos scripts.',
+                li: ['O administrador do Moodle precisa permitir a opção (padrão do VPL 5: nunca)', 'Os scripts da V14 escolhem a linguagem pela extensão do arquivo', 'Use “Baseado em” para reaproveitar uma atividade modelo'],
+                n: 'Antes do VPL 5 o e-mail era sempre enviado; ao atualizar o plugin, confira esta opção.' },
+          en: { k: 'Step 4 · Execution options', t: 'Evaluate with automatic grading — and send the e-mail to the server',
+                p: 'Under Execution options: Run and Evaluate = Yes, Automatic grade = Yes. In VPL 5, also turn on “Send user name and email to execution servers”: without it the e-mail never reaches the scripts.',
+                li: ['The Moodle administrator must allow it (VPL 5 default: never)', 'The V14 scripts pick the language from the file extension', 'Use “Based on” to reuse a template activity'],
+                n: 'Before VPL 5 the e-mail was always sent; check this option when the plugin is upgraded.' } },
+        { ch: 'aluno', img: 'v07-ide-nota.webp',
+          pt: { k: 'Passo 5 · Estudante', t: 'O estudante cria Q1.py e Q2.py e clica em Avaliar',
+                p: 'Cada arquivo resolve a questão de mesmo número do seu PDF. O VPL executa o código com os 10 casos da variação da Beatriz e mostra a nota de cada questão, ponderada pela dificuldade.',
+                li: ['Nota proposta: 10/10 (Q1 vale 2, Q2 vale 3)', 'Casos que falham aparecem com a entrada, a saída e o esperado', 'Pode avaliar quantas vezes quiser até o prazo'] },
+          en: { k: 'Step 5 · Student', t: 'The student creates Q1.py and Q2.py and clicks Evaluate',
+                p: 'Each file solves the question with the same number in their PDF. VPL runs the code against the 10 cases of Beatriz’s variation and shows each question’s grade, weighted by difficulty.',
+                li: ['Proposed grade: 10/10 (Q1 is worth 2, Q2 is worth 3)', 'Failing cases show the input, the output and the expected output', 'Evaluate as many times as you like until the deadline'] } },
+        { ch: 'aluno', img: 'v08-regras.webp',
+          pt: { k: 'Passo 5 · Regras da disciplina', t: 'O VPL confere também como o código foi escrito',
+                p: 'Os scripts da V14 recusam recursos que a disciplina ainda não ensinou: aqui, sum() e o in fora de for … in range. O estudante vê a linha e a regra antes de qualquer teste.',
+                li: ['Lista de funções proibidas editável em verificar_arquivo.py', 'Mensagem aponta a linha do problema', 'Mesmo critério para toda a turma'] },
+          en: { k: 'Step 5 · Course rules', t: 'VPL also checks how the code was written',
+                p: 'The V14 scripts reject features the course has not taught yet: here, sum() and in outside for … in range. The student sees the line and the rule before any test runs.',
+                li: ['Forbidden functions listed in verificar_arquivo.py, editable', 'The message points to the offending line', 'The same criteria for the whole class'] } },
+        { ch: 'aluno', img: 'v09-copia.webp',
+          pt: { k: 'Passo 5 · Versões diferentes', t: 'Copiar do colega não adianta',
+                p: 'Caio copiou o código da Beatriz. A Q1 é genérica e passa; na Q2, o código soma múltiplos de 7, mas a versão do Caio pede múltiplos de 5: só 2 dos 10 casos coincidem e a nota cai para 5,2.',
+                li: ['Cada variação tem parâmetros e casos de teste próprios', 'Quanto mais parâmetros na saída, menos coincidências', 'O professor ainda vê a similaridade entre os envios'] },
+          en: { k: 'Step 5 · Different versions', t: 'Copying from a classmate does not help',
+                p: 'Caio copied Beatriz’s code. Q1 is generic and passes; in Q2 the code adds multiples of 7, but Caio’s version asks for multiples of 5: only 2 of 10 cases match and the grade drops to 5.2.',
+                li: ['Each variation has its own parameters and test cases', 'The more parameters in the output, the fewer matches', 'The professor still sees the similarity between submissions'] } },
+        { ch: 'prof', img: 'v10-envios.webp',
+          pt: { k: 'Passo 6 · Professor', t: 'As notas já estão no Moodle',
+                p: 'A lista de envios mostra a nota automática de cada estudante, que vai para o livro de notas do curso. O professor pode revisar um envio e ajustar a nota à mão.',
+                li: ['Download da tabela em CSV ou planilha', 'Reavaliar todos de uma vez se trocar o linker.json', 'Comentários do avaliador visíveis para o estudante'] },
+          en: { k: 'Step 6 · Professor', t: 'The grades are already in Moodle',
+                p: 'The submissions list shows each student’s automatic grade, which goes to the course gradebook. The professor can review a submission and adjust the grade by hand.',
+                li: ['Download the table as CSV or spreadsheet', 'Re-evaluate everyone at once after replacing linker.json', 'Evaluator comments visible to the student'] } },
+        { ch: 'prof', img: 'v11-similaridade.webp',
+          pt: { k: 'Passo 6 · Similaridades', t: 'O VPL aponta os envios parecidos',
+                p: 'Na aba Similaridades, o VPL compara os arquivos de todos os envios. Os códigos da Beatriz e do Caio aparecem 100% iguais, mesmo com notas diferentes.',
+                li: ['Comparação por arquivo (Q1.py com Q1.py)', 'Agrupamentos mostram quem compartilhou código', 'Útil também em listas de exercícios'] },
+          en: { k: 'Step 6 · Similarity', t: 'VPL flags similar submissions',
+                p: 'In the Similarity tab, VPL compares the files of every submission. Beatriz’s and Caio’s code show up as 100% identical, even with different grades.',
+                li: ['File by file comparison (Q1.py with Q1.py)', 'Clusters show who shared code', 'Also useful for exercise lists'] } },
+        { ch: 'go', full: true, cta: true,
+          pt: { k: 'Pronto para começar?', t: 'Questões no MCTest, prova no Moodle, nota automática',
+                p: 'O passo a passo completo, com exemplos, está nos capítulos 5 (Seção 5.4) e 10 do livro do MCTest.',
+                c1: ['O que preparar no MCTest', 'Questões VPL com moodle_cases, uma prova no Fluxo 3, Criar-Variações com JSON e Criar-PDF. Os e-mails dos estudantes iguais aos do Moodle.'],
+                c2: ['O que preparar no Moodle', 'Uma atividade VPL com os arquivos da pasta V14, o linker.json e o students_variations.csv, nota automática e o envio do e-mail ligado.'],
+                gh: 'Arquivos do VPL (V14)', book: 'Livro' },
+          en: { k: 'Ready to start?', t: 'Questions in MCTest, exam in Moodle, automatic grading',
+                p: 'The complete walkthrough, with examples, is in chapters 5 (Section 5.4) and 10 of the MCTest book.',
+                c1: ['What to prepare in MCTest', 'VPL questions with moodle_cases, a Flow 3 exam, Create-Variations with JSON and Create-PDF. Student e-mails equal to Moodle’s.'],
+                c2: ['What to prepare in Moodle', 'A VPL activity with the V14 folder files, linker.json and students_variations.csv, automatic grading and e-mail sending turned on.'],
+                gh: 'VPL files (V14)', book: 'Book' } }
+    ];
+
+    var $ = function (id) { return document.getElementById(id); };
+    var root = $('mtv'), i = 0, lastFocus = null;
+    var docLang = (document.documentElement.lang || '{{ TOUR_LANG|escapejs }}' || 'pt').toLowerCase();
+    var lang = docLang.indexOf('pt') === 0 ? 'pt' : 'en';
+    function siteTheme() { return window.MCTestUI ? window.MCTestUI.theme() : (document.documentElement.classList.contains('mt-dark') ? 'dark' : 'light'); }
+    var theme = siteTheme();
+
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+    // fluxo: MCTest (esquerda) → arquivos (centro) → Moodle (direita)
+    var G = {
+        pt: { mc: 'MCTest', fi: 'arquivos', mo: 'Moodle + VPL',
+              q: ['🧩', 'Questão + casos'], prova: ['📝', 'Prova (Fluxo 3)'], vari: ['🔄', 'Criar-Variações'], cpdf: ['🖨️', 'Criar-PDF'],
+              linker: ['{ }', 'linker.json'], csv: ['📇', 'variations.csv'], pdf: ['📄', 'PDF de cada um'],
+              aluno: ['🎓', 'Estudante'], vpl: ['💻', 'Atividade VPL'], nota: ['✅', 'Nota + similaridade'],
+              e: { qp: 'entra na', pv: 'passo 1', vc: 'passo 2', vl: 'e-mail', cc: 'e-mail', cp: 'gera', pa: 'recebe', lv: 'arquivos de execução', sv: 'e-mail = chave', av: 'Q1.py, Q2.py', vn: 'avalia' } },
+        en: { mc: 'MCTest', fi: 'files', mo: 'Moodle + VPL',
+              q: ['🧩', 'Question + cases'], prova: ['📝', 'Exam (Flow 3)'], vari: ['🔄', 'Create-Variations'], cpdf: ['🖨️', 'Create-PDF'],
+              linker: ['{ }', 'linker.json'], csv: ['📇', 'variations.csv'], pdf: ['📄', 'PDF for each'],
+              aluno: ['🎓', 'Student'], vpl: ['💻', 'VPL activity'], nota: ['✅', 'Grade + similarity'],
+              e: { qp: 'goes into', pv: 'step 1', vc: 'step 2', vl: 'e-mail', cc: 'e-mail', cp: 'builds', pa: 'gets', lv: 'execution files', sv: 'e-mail = key', av: 'Q1.py, Q2.py', vn: 'grades' } }
+    };
+    function graph() {
+        var L = G[lang], H = 44, WD = {};
+        var N = {   // x, y (centro), slide
+            q: [170, 70, 1], prova: [170, 175, 2], vari: [170, 285, 3], cpdf: [170, 395, 4],
+            pdf: [500, 175, 4], linker: [500, 285, 3], csv: [500, 395, 5],
+            aluno: [835, 70, 7], vpl: [835, 285, 5], nota: [835, 395, 10]
+        };
+        var E = [['q', 'prova', 'qp'], ['prova', 'vari', 'pv'], ['vari', 'cpdf', 'vc'], ['vari', 'linker', 'vl'], ['cpdf', 'csv', 'cc'],
+                 ['cpdf', 'pdf', 'cp', 0.74], ['pdf', 'aluno', 'pa'], ['linker', 'vpl', 'lv'], ['csv', 'vpl', 'sv'], ['aluno', 'vpl', 'av'], ['vpl', 'nota', 'vn']];
+        Object.keys(N).forEach(function (k) { WD[k] = Math.max(150, Math.round(L[k][1].length * 9 + 52)); });
+        function cut(ka, kb) {
+            var a = N[ka], b = N[kb], W = WD[ka];
+            var dx = b[0] - a[0], dy = b[1] - a[1], t = Math.min((W / 2 + 4) / Math.abs(dx || 1e-9), (H / 2 + 4) / Math.abs(dy || 1e-9));
+            return [a[0] + dx * t, a[1] + dy * t];
+        }
+        var h = '<div class="mtt-graph"><svg viewBox="0 0 1000 440" role="img" aria-label="MCTest + Moodle VPL">' +
+            '<defs><marker id="mtvArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
+            '<path d="M0,0 L10,5 L0,10 z" class="mtt-arrhead"/></marker>' +
+            '<marker id="mtvArrK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
+            '<path d="M0,0 L10,5 L0,10 z" class="mtt-arrhead ai"/></marker></defs>' +
+            '<rect class="mtt-gdisc" x="55" y="22" width="230" height="405" rx="18"/>' +
+            '<text class="mtt-gdisc-t" x="170" y="17" text-anchor="middle">' + esc(L.mc) + '</text>' +
+            '<rect class="mtt-gdisc files" x="395" y="140" width="210" height="287" rx="18"/>' +
+            '<text class="mtt-gdisc-t files" x="500" y="135" text-anchor="middle">' + esc(L.fi) + '</text>' +
+            '<rect class="mtt-gdisc moodle" x="720" y="22" width="230" height="405" rx="18"/>' +
+            '<text class="mtt-gdisc-t moodle" x="835" y="17" text-anchor="middle">' + esc(L.mo) + '</text>';
+        E.forEach(function (e, k) {
+            var p = cut(e[0], e[1]), q = cut(e[1], e[0]), key = e[2] === 'sv';
+            var f = e[3] || 0.5, mx = p[0] + (q[0] - p[0]) * f, my = p[1] + (q[1] - p[1]) * f, lab = L.e[e[2]];
+            var lw = lab.length * 6.6 + 14, lh = 22;
+            h += '<g class="mtt-gedge' + (key ? ' key' : '') + '" style="animation-delay:' + (0.15 + k * 0.06) + 's">' +
+                 '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" marker-end="url(#' + (key ? 'mtvArrK' : 'mtvArr') + ')"/>' +
+                 '<rect x="' + (mx - lw / 2) + '" y="' + (my - lh / 2) + '" width="' + lw + '" height="' + lh + '" rx="11"/>' +
+                 '<text x="' + mx + '" y="' + (my + 4.5) + '" text-anchor="middle">' + esc(lab) + '</text></g>';
+        });
+        Object.keys(N).forEach(function (k, j) {
+            var n = N[k], t = L[k], W = WD[k];
+            h += '<g class="mtt-gnode' + (k === 'csv' ? ' key' : '') + '" data-go="' + n[2] + '" tabindex="0" role="button" style="animation-delay:' + (j * 0.05) + 's">' +
+                 '<title>' + esc(t[1]) + '</title>' +
+                 '<rect x="' + (n[0] - W / 2) + '" y="' + (n[1] - H / 2) + '" width="' + W + '" height="' + H + '" rx="12"/>' +
+                 '<text x="' + n[0] + '" y="' + (n[1] + 5.5) + '" text-anchor="middle">' + esc(t[0]) + ' ' + esc(t[1]) + '</text></g>';
+        });
+        return h + '</svg></div>';
+    }
+
+    function chapters() {
+        var seen = {}, h = '';
+        S.forEach(function (s, k) {
+            if (seen[s.ch] !== undefined) return;
+            seen[s.ch] = k;
+            h += '<button type="button" class="mtt-chap" data-go="' + k + '" data-ch="' + s.ch + '">' + esc(CH[lang][s.ch]) + '</button>';
+        });
+        $('mtvChapters').innerHTML = h;
+        var d = '';
+        S.forEach(function (s, k) { d += '<button type="button" class="mtt-dot" data-go="' + k + '" aria-label="' + (k + 1) + '"></button>'; });
+        $('mtvDots').innerHTML = d;
+    }
+
+    function preload(k) { if (S[k] && S[k].img && !S[k]._pre) { S[k]._pre = new Image(); S[k]._pre.src = IMG + S[k].img; } }
+
+    function render() {
+        var s = S[i], t = s[lang], u = UI[lang], h = '';
+        $('mtvStage').className = 'mtt-stage' + (s.full ? ' full' : '');
+        $('mtvShot').classList.remove('zoom');
+        h += '<div class="mtt-kicker">' + esc(t.k) + '</div>';
+        h += '<h3 id="mtvTitle">' + esc(t.t) + '</h3><p>' + esc(t.p) + '</p>';
+        if (t.graph) h += graph();
+        if (t.li) h += '<ul>' + t.li.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+        if (t.n) h += '<div class="mtt-ai-note">' + esc(t.n) + '</div>';
+        else if (s.img && u.shotNote) h += '<div class="mtt-note">' + esc(u.shotNote) + '</div>';
+        if (s.cta) {
+            h += '<div class="mtt-cta">' +
+                 '<div class="mtt-card"><h4>📝 ' + esc(t.c1[0]) + '</h4><p>' + esc(t.c1[1]) + '</p></div>' +
+                 '<div class="mtt-card"><h4>💻 ' + esc(t.c2[0]) + '</h4><p>' + esc(t.c2[1]) + '</p>' +
+                 '<a class="btnl" href="' + GH_VPL + '" target="_blank" rel="noopener">' + esc(t.gh) + '</a>' +
+                 '<a class="btnl ghost" href="' + BOOK + '" target="_blank" rel="noopener">' + esc(t.book) + '</a></div></div>';
+        }
+        $('mtvText').innerHTML = h;
+        $('mtvText').scrollTop = 0;
+        if (s.img) {
+            var img = $('mtvImg');
+            img.classList.add('loading');
+            img.onload = function () { img.classList.remove('loading'); };
+            img.src = IMG + s.img;
+            img.alt = t.t;
+            preload(i + 1);
+        }
+        $('mtvZoomHint').textContent = u.zoom;
+        $('mtvCount').textContent = (i + 1) + ' ' + u.of + ' ' + S.length;
+        $('mtvPrev').textContent = u.prev;
+        $('mtvPrev').disabled = i === 0;
+        $('mtvNext').textContent = i === 0 ? u.start : (i === S.length - 1 ? u.end : u.next);
+        $('mtvKeys').innerHTML = u.keys;
+        [].forEach.call(document.querySelectorAll('#mtvDots .mtt-dot'), function (b, k) {
+            b.classList.toggle('on', k === i); b.setAttribute('aria-current', k === i ? 'step' : 'false');
+        });
+        [].forEach.call(document.querySelectorAll('#mtvChapters .mtt-chap'), function (b) {
+            var on = b.getAttribute('data-ch') === s.ch;
+            b.classList.toggle('on', on);
+            if (on && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        });
+    }
+
+    function setLang(l) {
+        if (l !== lang && window.MCTestUI) {   // troca o idioma do site todo e reabre o tour neste slide
+            window.MCTestUI.setLang(l, function () { try { sessionStorage.setItem('mctest.tourvpl.reopen', String(i)); } catch (e) {} });
+            return;
+        }
+        lang = l;
+        [].forEach.call(root.querySelectorAll('[data-lang]'), function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === l); });
+        $('mtvClose').setAttribute('aria-label', UI[l].close);
+        chapters(); syncTheme(); syncMax(); render();
+    }
+    var isMax = false;
+    try { isMax = localStorage.getItem('mctest.tour.max') === '1'; } catch (e) {}
+    function syncMax() {
+        root.classList.toggle('max', isMax);
+        var b = $('mtvMax'), u = UI[lang];
+        b.textContent = isMax ? '⤡' : '⤢';
+        b.title = isMax ? u.restore : u.max;
+        b.setAttribute('aria-label', b.title);
+        b.setAttribute('aria-pressed', isMax);
+    }
+    function toggleMax() {
+        isMax = !isMax;
+        try { localStorage.setItem('mctest.tour.max', isMax ? '1' : '0'); } catch (e) {}
+        syncMax();
+    }
+    function syncTheme() {
+        root.setAttribute('data-theme', theme);
+        $('mtvTheme').textContent = theme === 'dark' ? '☀' : '☾';
+        $('mtvTheme').title = theme === 'dark' ? UI[lang].light : UI[lang].dark;
+        $('mtvTheme').setAttribute('aria-label', $('mtvTheme').title);
+    }
+    function go(k) { i = Math.max(0, Math.min(S.length - 1, k)); render(); }
+    function open(k) {
+        lastFocus = document.activeElement;
+        root.classList.add('open'); document.body.style.overflow = 'hidden';
+        go(k || 0); $('mtvNext').focus();
+    }
+    function close() {
+        root.classList.remove('open'); document.body.style.overflow = '';
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    $('mtvLaunch').addEventListener('click', function () { open(0); });
+    $('mtvClose').addEventListener('click', close);
+    $('mtvPrev').addEventListener('click', function () { go(i - 1); });
+    $('mtvNext').addEventListener('click', function () { if (i === S.length - 1) close(); else go(i + 1); });
+    $('mtvTheme').addEventListener('click', function () {
+        if (window.MCTestUI) window.MCTestUI.toggleTheme();
+        else { theme = theme === 'dark' ? 'light' : 'dark'; syncTheme(); }
+    });
+    $('mtvMax').addEventListener('click', toggleMax);
+    root.querySelector('.mtt-top').addEventListener('dblclick', function (e) {
+        if (!e.target.closest('button')) toggleMax();
+    });
+    if (window.ResizeObserver) {
+        new ResizeObserver(function () {
+            var bx = root.querySelector('.mtt-box');
+            bx.classList.toggle('sized', !!bx.style.height);
+        }).observe(root.querySelector('.mtt-box'));
+    }
+    document.addEventListener('mctest:theme', function (e) { theme = e.detail; syncTheme(); });
+    root.addEventListener('click', function (e) {
+        var g = e.target.closest('[data-go]');
+        if (g) { go(+g.getAttribute('data-go')); return; }
+        var l = e.target.closest('[data-lang]');
+        if (l) { setLang(l.getAttribute('data-lang')); return; }
+        if (e.target === root) close();
+    });
+    $('mtvImg').addEventListener('click', function () {
+        var z = $('mtvShot').classList.toggle('zoom');
+        $('mtvZoomHint').textContent = z ? UI[lang].zoomOut : UI[lang].zoom;
+    });
+    document.addEventListener('keydown', function (e) {
+        if (!root.classList.contains('open')) return;
+        if (e.key === 'Escape') { e.preventDefault(); close(); }
+        else if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.mtt-gnode')) { e.preventDefault(); go(+e.target.closest('.mtt-gnode').getAttribute('data-go')); }
+        else if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(i + 1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(i - 1); }
+        else if (e.key === 'Home') { e.preventDefault(); go(0); }
+        else if (e.key === 'End') { e.preventDefault(); go(S.length - 1); }
+        else if (e.key === 'Tab') {
+            var f = [].filter.call(root.querySelectorAll('button:not([disabled]), a[href]'), function (x) { return x.offsetParent !== null; });
+            if (!f.length) return;
+            if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+            else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+        }
+    });
+    var x0 = null;
+    $('mtvStage').addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    $('mtvStage').addEventListener('touchend', function (e) {
+        if (x0 === null || $('mtvShot').classList.contains('zoom')) return;
+        var dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1));
+    });
+
+    setLang(lang);
+    $('mtvLaunchTxt').textContent = lang === 'pt' ? 'Prova com VPL' : 'VPL exam';
+    var reopen = null;
+    try { reopen = sessionStorage.getItem('mctest.tourvpl.reopen'); sessionStorage.removeItem('mctest.tourvpl.reopen'); } catch (e) {}
+    if (reopen !== null) open(+reopen || 0);
+    else if (/[#&]tour-vpl\b/.test(location.hash)) open(0);   // link direto: https://.../#tour-vpl
+})();
+</script>

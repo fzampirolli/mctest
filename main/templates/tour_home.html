@@ -594,6 +594,6 @@
     var reopen = null;
     try { reopen = sessionStorage.getItem('mctest.tour.reopen'); sessionStorage.removeItem('mctest.tour.reopen'); } catch (e) {}
     if (reopen !== null) open(+reopen || 0);
-    else if (/[#&]tour\b/.test(location.hash)) open(0);   // link direto: https://.../#tour
+    else if (/[#&]tour(?![-\w])/.test(location.hash)) open(0);   // link direto: https://.../#tour
 })();
 </script>
