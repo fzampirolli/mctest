@@ -45,6 +45,7 @@ Including another URLconf
 from django.conf.urls import include
 from django.urls import path
 from . import views
+from . import tour_demo
 from django.contrib.auth import views as auth_views
 
 app_name = 'main'
@@ -59,4 +60,5 @@ urlpatterns = [
     path('account/logout/', views.custom_logout, name='logout'),
     path('users', views.users, name='users'),
     path('signup/', views.SignUp.as_view(), name='signup'),
+    path('tour/demo/<str:item>/', tour_demo.tour_demo, name='tour-demo'),
 ]

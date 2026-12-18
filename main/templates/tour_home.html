@@ -88,6 +88,34 @@
                    padding: .6rem .8rem; border-radius: 0 8px 8px 0; font-size: .84rem; color: var(--ink); }
     .mtt-note { margin-top: auto; font-size: .8rem; color: var(--ink2); }
 
+    /* "Abra esta tela no MCTest": links para os dados de demonstração (main/tour_demo.py) */
+    .mtt-try { margin: .1rem 0 .9rem; border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--line)); border-radius: 14px;
+               background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 7%, var(--bg)), var(--bg)); padding: .6rem .65rem .55rem; }
+    .mtt-try-h { display: flex; align-items: center; gap: .4rem; font-size: .7rem; font-weight: 800; color: var(--brand); white-space: nowrap;
+                 text-transform: uppercase; letter-spacing: .06em; margin-bottom: .45rem; }
+    .mtt-try-h em { font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 700; font-size: .66rem; color: var(--ink2);
+                    border: 1px solid var(--line); border-radius: 999px; padding: 0 .45rem; margin-left: auto; background: var(--bg); }
+    .mtt-try-links { display: grid; gap: .35rem; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+    .mtt-chip { display: grid; grid-template-columns: 1.8rem 1fr auto; align-items: center; gap: .45rem; text-decoration: none !important;
+                border: 1px solid var(--line); border-radius: 10px; padding: .35rem .5rem .35rem .35rem; background: var(--bg);
+                transition: transform .12s, border-color .12s, box-shadow .12s; }
+    .mtt-chip:hover, .mtt-chip:focus-visible { transform: translateY(-1px); border-color: var(--brand); box-shadow: 0 8px 18px -12px var(--brand); outline: none; }
+    .mtt-chip i { font-style: normal; width: 1.8rem; height: 1.8rem; border-radius: 8px; display: grid; place-items: center; font-size: .95rem;
+                  background: color-mix(in srgb, var(--brand) 12%, var(--bg2)); }
+    .mtt-chip span { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+    .mtt-chip small { font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--ink2); }
+    .mtt-chip b { font-size: .8rem; color: var(--ink); line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .mtt-chip u { text-decoration: none; color: var(--brand); font-weight: 800; font-size: .95rem; }
+    .mtt-try-tip { font-size: .8rem; color: var(--ink); margin: .45rem .1rem 0; line-height: 1.4; }
+    .mtt-try-tip::before { content: "👉 "; }
+    .mtt-try-moodle { font-size: .78rem; color: var(--ink2); margin: 0 .1rem .4rem; line-height: 1.35; }
+    .mtt-try-moodle b { color: #f98012; }
+    .mtt-try-auth { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .45rem; margin-top: .45rem; padding-top: .45rem;
+                    border-top: 1px dashed var(--line); font-size: .74rem; color: var(--ink2); }
+    .mtt-try-auth.in { color: var(--ok); font-weight: 700; }
+    .mtt-try-auth a { font-weight: 800; color: var(--brand); border: 1px solid var(--brand); border-radius: 999px; padding: .08rem .6rem; text-decoration: none; }
+    .mtt-try-auth a.fill { background: var(--brand); color: #fff; }
+
     /* capa e chamada final (sem imagem) */
     .mtt-stage.full { grid-template-columns: 1fr; }
     .mtt-stage.full .mtt-shot { display: none; }
@@ -208,6 +236,69 @@
 </div>
 
 <script>
+/* Caixa "Abra esta tela no MCTest", usada pelos dois tours (tour_home e tour_vpl). */
+window.MCTestTourDemo = (function () {
+    var AUTH = {% if user.is_authenticated %}true{% else %}false{% endif %};
+    var HERE = /^(mctest\.ufabc\.edu\.br|127\.0\.0\.1|localhost)$/.test(location.hostname);
+    var BASE = HERE ? '' : 'https://mctest.ufabc.edu.br';   // fora da produção (ex.: vision), aponta para a produção
+    if (!HERE) AUTH = false;
+    var IT = {
+        'disciplina': ['📚', 'disc', 'DEMO-101 (demonstração)', 'DEMO-101 (demo)'],
+        'turma':      ['👥', 'cls', 'DEMO-A1 · 12 estudantes', 'DEMO-A1 · 12 students'],
+        'topico':     ['🗂️', 'top', 'Matemática e programação'],
+        'q-nyquist':  ['🧩', 'q', 'Amostragem de Nyquist'],
+        'q-desconto': ['🧩', 'q', 'Preço com desconto'],
+        'q-impares':  ['🧩', 'q', 'Itens com números ímpares'],
+        'q-derivada': ['🧩', 'q', 'Derivada do produto'],
+        'q-media':    ['🧩', 'q', 'Média de notas (texto a melhorar)'],
+        'q-parcelas': ['🧩', 'q', 'Parcelas sem juros (formato antigo)'],
+        'q-multiplos':['💻', 'q', 'Soma dos múltiplos (VPL)'],
+        'q-matriz':   ['💻', 'q', 'Soma dos elementos da matriz (VPL)'],
+        'prova':      ['📝', 'ex', 'Prova 1 (demo)'],
+        'prova-vpl':  ['📝', 'ex', 'Prova VPL (demo)']
+    };
+    var T = {
+        pt: { h: 'Abra esta tela no MCTest', tag: 'dados fictícios', disc: 'Disciplina', cls: 'Turma', top: 'Tópico', q: 'Questão', ex: 'Prova',
+              open: 'abrir', inTxt: '✓ Você está conectado: abre numa nova aba, com os mesmos dados fictícios.',
+              outTxt: '🔒 Visível para professores cadastrados no MCTest, depois de entrar.', login: 'Entrar', signup: 'Cadastrar-se',
+              moodle: '<b>Tela do Moodle</b> de demonstração (não público). A parte do MCTest você pode abrir:',
+              moodleOnly: '<b>Tela do Moodle</b> de demonstração (não público): para ver ao vivo, use o Moodle da sua instituição com o plugin VPL.' },
+        en: { h: 'Open this screen in MCTest', tag: 'fictitious data', disc: 'Discipline', cls: 'Class', top: 'Topic', q: 'Question', ex: 'Exam',
+              open: 'open', inTxt: '✓ You are signed in: it opens in a new tab, with the same fictitious data.',
+              outTxt: '🔒 Visible to professors registered in MCTest, after signing in.', login: 'Sign in', signup: 'Sign up',
+              moodle: '<b>Moodle screen</b> from a demo server (not public). You can open the MCTest side:',
+              moodleOnly: '<b>Moodle screen</b> from a demo server (not public): to see it live, use your institution’s Moodle with the VPL plugin.' }
+    };
+    function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function box(e, lang, back) {
+        if (!e) return '';
+        var t = T[lang] || T.pt, go = e.go || [], h = '<div class="mtt-try">';
+        h += '<div class="mtt-try-h">🔎 ' + esc(t.h) + '<em>' + esc(t.tag) + '</em></div>';
+        if (e.moodle) h += '<div class="mtt-try-moodle">' + (go.length ? t.moodle : t.moodleOnly) + '</div>';
+        if (go.length) {
+            h += '<div class="mtt-try-links">';
+            go.forEach(function (k) {
+                var it = IT[k], name = (lang === 'en' && it[3]) ? it[3] : it[2];
+                h += '<a class="mtt-chip" href="' + BASE + '/tour/demo/' + k + '/" target="_blank" rel="noopener" title="' + esc(t[it[1]] + ': ' + name) + '">' +
+                     '<i aria-hidden="true">' + it[0] + '</i><span><small>' + esc(t[it[1]]) + '</small><b>' + esc(name) + '</b></span><u aria-hidden="true">↗</u></a>';
+            });
+            h += '</div>';
+        }
+        var tip = e[lang] || e.pt;
+        if (tip) h += '<div class="mtt-try-tip">' + esc(tip) + '</div>';
+        if (go.length) {
+            if (AUTH) h += '<div class="mtt-try-auth in">' + esc(t.inTxt) + '</div>';
+            else h += '<div class="mtt-try-auth">' + esc(t.outTxt) +
+                      ' <a class="fill" href="' + BASE + '/account/login/?next=' + encodeURIComponent('/' + back) + '">' + esc(t.login) + '</a>' +
+                      '<a href="' + BASE + '/signup/">' + esc(t.signup) + '</a></div>';
+        }
+        return h + '</div>';
+    }
+    return { box: box };
+})();
+</script>
+
+<script>
 (function () {
     var IMG = '{% static "website/images/tour/" %}';
     var GH = 'https://github.com/fzampirolli/mctest';
@@ -227,6 +318,55 @@
     var CH = {
         pt: { start: 'Início', setup: 'Cadastro', q: 'Questões', ai: 'IA', exam: 'Provas', more: 'Mais', go: 'Começar' },
         en: { start: 'Start', setup: 'Setup', q: 'Questions', ai: 'AI', exam: 'Exams', more: 'More', go: 'Get started' }
+    };
+
+    // links de cada tela para os dados de demonstração (main/tour_demo.py) e o que experimentar
+    var TRY = {
+        '01-coordenador.webp': { go: ['disciplina', 'topico'],
+            pt: 'Na disciplina, veja quem são os professores e coordenadores; no tópico, as questões que ele guarda.',
+            en: 'In the discipline, see its professors and coordinators; in the topic, the questions it holds.' },
+        '02-turma.webp': { go: ['turma'],
+            pt: 'Veja os 12 estudantes fictícios e o formato do CSV de importação (ID; Nome; E-mail).',
+            en: 'See the 12 fictitious students and the CSV import format (ID; Name; E-mail).' },
+        '03-questao.webp': { go: ['q-nyquist'],
+            pt: 'Edite um valor no [[def:]], clique em Prévia e depois em “Testar código”. Sem salvar, nada muda para os outros.',
+            en: 'Change a value in [[def:]], click Preview and then “Test code”. Without saving, nothing changes for others.' },
+        '04-tres-versoes.webp': { go: ['q-nyquist'],
+            pt: 'Na prévia, use “3 versões” para sortear três estudantes lado a lado.',
+            en: 'In the preview, use “3 versions” to draw three students side by side.' },
+        '05-ia-melhorar.webp': { go: ['q-media'],
+            pt: 'Abra o Assistente de IA, escolha Melhorar e compare o antes e o depois.',
+            en: 'Open the AI assistant, choose Improve and compare before and after.' },
+        '05b-ia-distratores.webp': { go: ['q-derivada'],
+            pt: 'Assistente de IA → Novos distratores: cada alternativa vem com o erro que ela representa.',
+            en: 'AI assistant → New distractors: each option comes with the mistake it stands for.' },
+        '05c-erro-codigo.webp': { go: ['q-desconto'],
+            pt: 'Troque “desc” por “desconto” numa linha do [[def:]] e clique em Prévia: o erro aparece com a linha.',
+            en: 'Replace “desc” with “desconto” in one [[def:]] line and click Preview: the error shows up with its line.' },
+        '05d-ia-processando.webp': { go: ['q-desconto'],
+            pt: 'Com o erro na prévia, peça ao Assistente de IA para corrigir e acompanhe as etapas.',
+            en: 'With the error in the preview, ask the AI assistant to fix it and follow the steps.' },
+        '06-ia-corrigir.webp': { go: ['q-desconto'],
+            pt: 'Assistente de IA → Corrigir código: a proposta só aparece depois de passar em 10 sorteios.',
+            en: 'AI assistant → Fix code: the proposal shows up only after passing 10 draws.' },
+        '07-ia-modelo.webp': { go: ['q-parcelas'],
+            pt: 'Assistente de IA → Seguir modelo → VPL: a questão antiga ganha casos de teste.',
+            en: 'AI assistant → Follow template → VPL: the old question gets test cases.' },
+        '08-exame.webp': { go: ['prova', 'turma'],
+            pt: 'Na prova, veja as questões sorteadas por tópico, a turma e os passos do Fluxo 2 (folha de respostas + questões).',
+            en: 'In the exam, see the questions drawn per topic, the class and the Flow 2 steps (answer sheet + questions).' },
+        '09-variacoes.webp': { go: ['prova'],
+            pt: 'As 4 variações já estão criadas: clique em Criar-PDF e o PDF de toda a turma chega no seu e-mail.',
+            en: 'The 4 variations are already there: click Create-PDF and the whole class’s PDF arrives in your e-mail.' },
+        '10-correcao.webp': { go: ['prova'],
+            pt: 'Imprima o PDF, marque algumas respostas, escaneie e envie em Upload-PDF: as notas voltam por e-mail.',
+            en: 'Print the PDF, mark some answers, scan it and send it in Upload-PDF: the grades come back by e-mail.' },
+        '10b-retorno-estudante.webp': { go: ['prova'],
+            pt: 'O retorno aos estudantes fica desligado na demonstração (os e-mails da turma são fictícios): veja onde ligá-lo.',
+            en: 'Feedback to students is off in the demo (the class e-mails are fictitious): see where to turn it on.' },
+        '11-vpl.webp': { go: ['q-multiplos', 'prova-vpl'],
+            pt: 'A questão gera os casos de teste do VPL; a prova VPL tem o tour próprio (botão “Prova com VPL”).',
+            en: 'The question builds the VPL test cases; the VPL exam has its own tour (“VPL exam” button).' }
     };
 
     var S = [
@@ -449,6 +589,7 @@
         h += '<h3 id="mttTitle">' + esc(t.t) + '</h3><p>' + esc(t.p) + '</p>';
         if (t.graph) h += graph();
         if (t.li) h += '<ul>' + t.li.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+        if (s.img && window.MCTestTourDemo) h += MCTestTourDemo.box(TRY[s.img], lang, '#tour');
         if (t.n) h += '<div class="mtt-ai-note">' + esc(t.n) + '</div>';
         else if (s.img && u.shotNote) h += '<div class="mtt-note">' + esc(u.shotNote) + '</div>';
         if (s.cta) {
@@ -594,6 +735,7 @@
     var reopen = null;
     try { reopen = sessionStorage.getItem('mctest.tour.reopen'); sessionStorage.removeItem('mctest.tour.reopen'); } catch (e) {}
     if (reopen !== null) open(+reopen || 0);
-    else if (/[#&]tour(?![-\w])/.test(location.hash)) open(0);   // link direto: https://.../#tour
+    else if (/[#&]tour(?![-\w])/.test(location.hash)) open(0);
+    window.addEventListener('hashchange', function () { if (/[#&]tour(?![-\w])/.test(location.hash) && !root.classList.contains('open')) open(0); });   // link direto: https://.../#tour
 })();
 </script>

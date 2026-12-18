@@ -73,6 +73,35 @@
         en: { start: 'Start', mctest: 'In MCTest', moodle: 'In Moodle', aluno: 'Student', prof: 'Professor', go: 'Get started' }
     };
 
+    // links de cada tela para os dados de demonstração (main/tour_demo.py); moodle: tela do Moodle de demonstração
+    var TRY = {
+        'v01-questao.webp': { go: ['q-matriz'],
+            pt: 'Clique em Prévia: abaixo do enunciado sorteado, a tabela mostra os 10 casos de teste do VPL.',
+            en: 'Click Preview: below the drawn statement, the table shows the 10 VPL test cases.' },
+        'v02-prova-json.webp': { go: ['prova-vpl'],
+            pt: 'Abra o Fluxo 3 e as Opções de Anexos de E-mail: o JSON já está marcado.',
+            en: 'Open Flow 3 and the E-mail Attachment Options: JSON is already checked.' },
+        'v03-linker.webp': { moodle: true, go: ['prova-vpl'],
+            pt: 'As 4 variações já existem: clique em Criar-PDF e o linker.json chega no seu e-mail.',
+            en: 'The 4 variations already exist: click Create-PDF and linker.json arrives in your e-mail.' },
+        'v04-pdf.webp': { go: ['prova-vpl', 'turma'],
+            pt: 'Criar-PDF envia o PDF de cada estudante e o students_variations.csv; a Beatriz recebe a mesma versão desta tela.',
+            en: 'Create-PDF sends each student’s PDF and students_variations.csv; Beatriz gets the same version as this screen.' },
+        'v05-csv-email.webp': { moodle: true, go: ['turma'],
+            pt: 'Na turma, confira os e-mails dos estudantes: são eles que o VPL procura no CSV.',
+            en: 'In the class, check the students’ e-mails: these are what VPL looks up in the CSV.' },
+        'v06-opcoes.webp': { moodle: true },
+        'v07-ide-nota.webp': { moodle: true, go: ['q-matriz', 'q-multiplos'],
+            pt: 'As duas questões que o estudante resolve: Q1.py e Q2.py.',
+            en: 'The two questions the student solves: Q1.py and Q2.py.' },
+        'v08-regras.webp': { moodle: true },
+        'v09-copia.webp': { moodle: true, go: ['q-multiplos'],
+            pt: 'Na prévia, sorteie de novo: o k (3, 4, 5 ou 7) muda de um estudante para outro.',
+            en: 'In the preview, draw again: k (3, 4, 5 or 7) changes from one student to another.' },
+        'v10-envios.webp': { moodle: true },
+        'v11-similaridade.webp': { moodle: true }
+    };
+
     var S = [
         { ch: 'start', full: true,
           pt: { k: 'Prova de programação', t: 'Cada estudante resolve a sua própria prova no Moodle, com nota automática',
@@ -265,6 +294,7 @@
         h += '<h3 id="mtvTitle">' + esc(t.t) + '</h3><p>' + esc(t.p) + '</p>';
         if (t.graph) h += graph();
         if (t.li) h += '<ul>' + t.li.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+        if (s.img && window.MCTestTourDemo) h += MCTestTourDemo.box(TRY[s.img], lang, '#tour-vpl');
         if (t.n) h += '<div class="mtt-ai-note">' + esc(t.n) + '</div>';
         else if (s.img && u.shotNote) h += '<div class="mtt-note">' + esc(u.shotNote) + '</div>';
         if (s.cta) {
@@ -400,6 +430,7 @@
     var reopen = null;
     try { reopen = sessionStorage.getItem('mctest.tourvpl.reopen'); sessionStorage.removeItem('mctest.tourvpl.reopen'); } catch (e) {}
     if (reopen !== null) open(+reopen || 0);
-    else if (/[#&]tour-vpl\b/.test(location.hash)) open(0);   // link direto: https://.../#tour-vpl
+    else if (/[#&]tour-vpl\b/.test(location.hash)) open(0);
+    window.addEventListener('hashchange', function () { if (/[#&]tour-vpl\b/.test(location.hash) && !root.classList.contains('open')) open(0); });   // link direto: https://.../#tour-vpl
 })();
 </script>
