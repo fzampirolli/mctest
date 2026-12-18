@@ -16,6 +16,10 @@
     .mtv-files > text:first-of-type { fill: var(--ink); font-size: 13px; font-weight: 700; font-style: normal; }
     .mtv-files rect.mtv-ext { fill: color-mix(in srgb, #f98012 16%, var(--bg2)); stroke: none; }
     .mtv-files text.mtv-ext { fill: color-mix(in srgb, #f98012 80%, var(--ink)); font-size: 10px; font-weight: 700; font-style: normal; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .mtt-gnode.mtv-qb rect { fill: transparent; stroke: var(--line); stroke-dasharray: 4 3; }
+    .mtt-gnode.mtv-qb text { text-anchor: middle; font-size: 13px; fill: var(--ink2); }
+    .mtt-gnode.mtv-qb text.sub { font-size: 10.5px; font-weight: 600; font-style: italic; }
+    .mtt-gnode.mtv-qb:hover rect, .mtt-gnode.mtv-qb:focus rect { stroke: var(--brand); stroke-dasharray: none; }
     .mtv-pack { fill: color-mix(in srgb, #f59e0b 9%, transparent); stroke: #f59e0b; stroke-width: 2; stroke-dasharray: 7 5; }
     .mtt-gnode.mbz rect { fill: #f59e0b; stroke: #d97706; stroke-width: 1.5; filter: drop-shadow(0 4px 8px rgba(245, 158, 11, .4)); }
     .mtt-gnode.mbz text { fill: #1f2335; font-size: 13px; font-weight: 800; }
@@ -43,11 +47,11 @@
     @media (max-width: 860px) { .mtv-ai { grid-template-columns: 2.6rem 1fr; } .mtv-ai a.btnai { grid-column: 1 / -1; justify-self: start; } }
     /* capa: o grafo não encolhe por baixo do cartão; escala para o espaço que sobra */
     #mtvText .mtt-graph { flex-shrink: 0; overflow: visible; }
-    #mtvText .mtv-alert { display: flex; gap: .65rem; align-items: flex-start; margin: 0 0 1rem; padding: .8rem .95rem; border: 2px solid #f59e0b;
-                          border-radius: 12px; background: color-mix(in srgb, #f59e0b 16%, transparent); color: var(--ink); font-weight: 600; font-size: 1rem; line-height: 1.45; }
+    #mtvText .mtv-alert { display: block; margin: 0 0 1rem; padding: .7rem .9rem; border: 2px solid #f59e0b;
+                          border-radius: 12px; background: color-mix(in srgb, #f59e0b 16%, transparent); color: var(--ink); font-weight: 600; font-size: .88rem; line-height: 1.45; }
     #mtvText .mtv-alert p { margin: 0 0 .45rem; color: inherit; font-size: inherit; }
     #mtvText .mtv-alert p:last-child { margin: 0; font-weight: 500; }
-    #mtvText .mtv-alert i { font-style: normal; font-size: 1.35rem; line-height: 1.1; }
+    #mtvText .mtv-alert i { font-style: normal; font-size: 1.05rem; line-height: 1; }
     #mtvText .mtv-alert mark.mtv-hl { border-color: #b45309; }
     #mtvText mark.mtv-hl { background: transparent; color: inherit; font-weight: 700; padding: 0 .3em; border: 2px solid #f59e0b; border-radius: 6px; white-space: nowrap; }
     #mtvText .mtt-graph svg { max-height: calc(96vh - 545px); max-height: calc(96dvh - 545px); min-height: 230px; }
@@ -178,13 +182,13 @@
         { ch: 'mctest', img: 'v02-prova-json.webp', alert: true,
           pt: { k: 'Passo 2 · Prova', t: 'Prova só de dissertativas (Fluxo 3), com JSON marcado',
                 p: 'Crie a prova: dê um nome, escolha o tipo “Questões” (Fluxo 3), a turma e o tópico e salve (Salvar Mudanças ou Ctrl+S). Depois marque as duas questões VPL e salve de novo. Em Opções de Anexos de E-mail, marque JSON e clique em **Criar-Variações**.',
-                li: ['As variações ficam salvas no banco, com um ID', 'O e-mail traz o arquivo *_linker.json'],
+                li: ['As variações ficam salvas no banco, com um ID', 'O e-mail traz o arquivo *_linker.json', 'Múltipla escolha no Moodle? Marque também **XML** ou **Aiken**: o e-mail traz *variations_DB.xml (ou _aiken.txt); no Moodle, Banco de questões → Importar, e use as questões num Questionário'],
                 n: 'Cada novo clique em **Criar-Variações** é uma NOVA PROVA: novos sorteios, novos casos de teste. Então atualize o VPL também: restaure o novo .mbz, ou troque o linker.json e o students_variations.csv.\n' +
                    'O segredo é o **ID**, logo abaixo do botão: ele muda a cada clique e sai impresso no PDF de cada estudante. Se você entregar o PDF (impresso ou por e-mail), o ID do PDF tem de ser o mesmo das variações que estão no VPL.\n' +
                    'Não vai entregar PDF? Sem problema, se as questões foram criadas do jeito certo (Passo 1: o enunciado em cases[\'description\'], com os parâmetros sorteados): o enunciado de cada questão, na versão de cada estudante, já aparece no Moodle.' },
           en: { k: 'Step 2 · Exam', t: 'An open-questions exam (Flow 3), with JSON checked',
                 p: 'Create the exam: give it a name, pick the “Questions” type (Flow 3), the class and the topic, and save (Save Changes or Ctrl+S). Then check the two VPL questions and save again. Under E-mail Attachment Options, check JSON and click **Create-Variations**.',
-                li: ['Variations are stored in the database, with an ID', 'The e-mail carries the *_linker.json file'],
+                li: ['Variations are stored in the database, with an ID', 'The e-mail carries the *_linker.json file', 'Multiple choice in Moodle? Also check **XML** or **Aiken**: the e-mail carries *variations_DB.xml (or _aiken.txt); in Moodle, Question bank → Import, and use the questions in a Quiz'],
                 n: 'Every new click on **Create-Variations** is a NEW EXAM: new draws, new test cases. So update VPL too: restore the new .mbz, or replace linker.json and students_variations.csv.\n' +
                    'The key is the **ID** right below the button: it changes on every click and is printed on each student’s PDF. If you hand out the PDF (on paper or by e-mail), the ID on it must match the variations in VPL.\n' +
                    'Not handing out PDFs? No problem, as long as the questions were built the right way (Step 1: the statement in cases[\'description\'], with the drawn parameters): each question’s statement, in each student’s version, already shows in Moodle.' } },
@@ -315,19 +319,21 @@
               q: ['🧩', 'Questão + casos'], prova: ['📝', 'Prova (Fluxo 3)'], vari: ['🔄', 'Criar-Variações'], cpdf: ['🖨️', 'Criar-PDF'],
               linker: ['{ }', 'linker.json'], csv: ['📇', 'variations.csv'], pdf: ['📄', 'PDF de cada um'],
               aluno: ['🎓', 'Estudante'], vpl: ['💻', 'Atividade VPL'], nota: ['✅', 'Nota + similaridade'],
+              qb: ['🗂️ XML · Aiken', 'múltipla escolha → banco'], qbT: 'Opcional: exporte as questões de múltipla escolha em XML ou Aiken e importe no Banco de questões do Moodle',
               scripts: ['⚙️', 'scripts V14 ↗'], scriptsT: 'Scripts da V14 (zip no GitHub): abre em nova aba', mbz: '📦 *_vpl.mbz', mbzT: 'O Criar-PDF envia um .mbz com scripts, linker.json e CSV: restaure-o no Moodle e a atividade VPL nasce pronta',
               e: { qp: 'entra na', pv: 'passo 1', vc: 'passo 2', vl: 'e-mail', cc: 'e-mail', cp: 'gera', pa: 'recebe', lv: 'restaurar', sv: 'e-mail = chave', av: 'Q1.*, Q2.*, …', avT: 'Um arquivo por questão: Python, C, C++, Java, JavaScript ou R', vn: 'avalia', ai: '🤖 avalia + feedback IA ↗', aiT: 'Feedback por IA: dicas sem código (artigo CAE 2026)' } },
         en: { mc: 'MCTest', fi: 'files', mo: 'Moodle + VPL',
               q: ['🧩', 'Question + cases'], prova: ['📝', 'Exam (Flow 3)'], vari: ['🔄', 'Create-Variations'], cpdf: ['🖨️', 'Create-PDF'],
               linker: ['{ }', 'linker.json'], csv: ['📇', 'variations.csv'], pdf: ['📄', 'PDF for each'],
               aluno: ['🎓', 'Student'], vpl: ['💻', 'VPL activity'], nota: ['✅', 'Grade + similarity'],
+              qb: ['🗂️ XML · Aiken', 'multiple choice → bank'], qbT: 'Optional: export the multiple-choice questions as XML or Aiken and import them into the Moodle Question bank',
               scripts: ['⚙️', 'V14 scripts ↗'], scriptsT: 'V14 scripts (zip on GitHub): opens in a new tab', mbz: '📦 *_vpl.mbz', mbzT: 'Create-PDF sends a .mbz with the scripts, linker.json and CSV: restore it in Moodle and the VPL activity is born ready',
               e: { qp: 'goes into', pv: 'step 1', vc: 'step 2', vl: 'e-mail', cc: 'e-mail', cp: 'builds', pa: 'gets', lv: 'restore', sv: 'e-mail = key', av: 'Q1.*, Q2.*, …', avT: 'One file per question: Python, C, C++, Java, JavaScript or R', vn: 'grades', ai: '🤖 grades + AI feedback ↗', aiT: 'AI feedback: hints without code (CAE 2026 article)' } }
     };
     function graph() {
         var L = G[lang], H = 44, WD = {};
         var N = {   // x, y (centro), slide
-            q: [170, 70, 1], prova: [170, 175, 2], vari: [170, 285, 3], cpdf: [170, 420, 4],
+            q: [170, 70, 1], prova: [170, 175, 2], vari: [170, 285, 2], cpdf: [170, 420, 4],
             pdf: [500, 70, 4], linker: [500, 285, 3], scripts: [500, 352, 6], csv: [500, 420, 7],
             aluno: [835, 70, 11], vpl: [835, 285, 6], nota: [835, 420, 14]
         };
@@ -399,6 +405,11 @@
                  '<rect x="' + (n[0] - W / 2) + '" y="' + (n[1] - H / 2) + '" width="' + W + '" height="' + H + '" rx="12"/>' +
                  '<text x="' + n[0] + '" y="' + (n[1] + 5.5) + '" text-anchor="middle">' + esc(t[0]) + ' ' + esc(t[1]) + '</text></g>';
         });
+        // opcional: questões de múltipla escolha para o banco de questões do Moodle (XML/Aiken)
+        h += '<g class="mtt-gnode mtv-qb" data-go="2" tabindex="0" role="button" style="animation-delay:.7s"><title>' + esc(L.qbT) + '</title>' +
+             '<rect x="436" y="146" width="168" height="44" rx="12"/>' +
+             '<text x="520" y="164">' + esc(L.qb[0]) + '</text>' +
+             '<text class="sub" x="520" y="180">' + esc(L.qb[1]) + '</text></g>';
         var mw = L.mbz.length * 7.4 + 30;   // pacote .mbz: leva ao slide de restaurar
         h += '<g class="mtt-gnode mbz" data-go="5" tabindex="0" role="button" style="animation-delay:.6s"><title>' + esc(L.mbzT) + '</title>' +
              '<rect x="' + (520 - mw / 2) + '" y="228" width="' + mw + '" height="26" rx="13"/>' +
@@ -427,7 +438,7 @@
         $('mtvShot').classList.remove('zoom');
         h += '<div class="mtt-kicker">' + esc(t.k) + '</div>';
         h += '<h3 id="mtvTitle">' + esc(t.t) + '</h3><p>' + hl(t.p) + '</p>';
-        if (s.alert && t.n) h += '<div class="mtv-alert" role="note"><i aria-hidden="true">⚠️</i><div>' + t.n.split('\n').map(function (x) { return '<p>' + hl(x) + '</p>'; }).join('') + '</div></div>';
+        if (s.alert && t.n) h += '<div class="mtv-alert" role="note">' + t.n.split('\n').map(function (x, i) { return '<p>' + (i ? '' : '<i aria-hidden="true">⚠️</i> ') + hl(x) + '</p>'; }).join('') + '</div>';
         if (t.graph) {
             h += graph();
             if (t.ai) h += '<div class="mtv-ai"><i aria-hidden="true">🤖</i><div><b>' + esc(t.ai[0]) + '</b><span>' + esc(t.ai[1]) + '</span>' +
