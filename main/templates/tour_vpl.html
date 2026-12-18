@@ -1,6 +1,6 @@
 {% load static i18n %}{% get_current_language as TOUR_LANG %}
-{# Tour público "Prova com VPL" (MCTest + Moodle). Usa o CSS de tour_home.html (classes mtt-*), incluído antes. #}
-{# Telas com dados fictícios: Instituto Exemplo, Moodle de demonstração local, plugin VPL 5 e arquivos de VPL_modification/V14. #}
+{# Tour público "Prova no Moodle" (MCTest + Moodle + SEB). Usa o CSS de tour_home.html (classes mtt-*), incluído antes. #}
+{# Telas com dados fictícios: Instituto Exemplo, Moodle de demonstração local, plugin VPL 5 e arquivos de VPL_modification/V15. #}
 <style>
     .mtv-launch { background: linear-gradient(135deg, #0f766e 0%, #0891b2 55%, #4f46e5 100%); box-shadow: 0 8px 22px -8px rgba(8, 145, 178, .7); margin-left: .4rem; }
     .mtv-launch:hover { box-shadow: 0 12px 26px -8px rgba(8, 145, 178, .85); }
@@ -61,14 +61,14 @@
 
 <button type="button" class="mtt-launch mtv-launch mt-keep-colors" id="mtvLaunch" aria-haspopup="dialog">
     <span class="mtt-play" aria-hidden="true">▶</span>
-    <span id="mtvLaunchTxt">{% if TOUR_LANG == 'pt' or TOUR_LANG == 'pt-br' %}Prova com VPL{% else %}VPL exam{% endif %}</span>
+    <span id="mtvLaunchTxt">{% if TOUR_LANG == 'pt' or TOUR_LANG == 'pt-br' %}Prova no Moodle{% else %}Moodle exam{% endif %}</span>
     <small id="mtvLaunchSub">· MCTest + Moodle + SEB</small>
 </button>
 
 <div class="mtt mt-keep-colors" id="mtv" role="dialog" aria-modal="true" aria-labelledby="mtvTitle" data-theme="light">
     <div class="mtt-box">
         <div class="mtt-top">
-            <div class="mtt-brand">MCTest <span>+ Moodle VPL + SEB</span></div>
+            <div class="mtt-brand">MCTest <span>+ Moodle + SEB</span></div>
             <nav class="mtt-chapters" id="mtvChapters" aria-label="chapters"></nav>
             <div class="mtt-tools">
                 <div class="mtt-seg" role="group" aria-label="Idioma / Language">
@@ -100,7 +100,7 @@
 <script>
 (function () {
     var IMG = '{% static "website/images/tour/vpl/" %}';
-    var GH_VPL = 'https://github.com/fzampirolli/mctest/blob/master/VPL_modification/V14-AI-feedback.zip';
+    var GH_VPL = 'https://github.com/fzampirolli/mctest/blob/master/VPL_modification/V15-AI-feedback.zip';
     var BOOK = 'https://fzampirolli.github.io/publications/2023-mctest-livro/';
     var CAE = 'https://doi.org/10.1002/cae.70132';   // feedback por IA no VPL (CAE 2026)
 
@@ -147,6 +147,7 @@
             en: 'Click Create-PDF in the exam: the *_vpl.mbz arrives in your e-mail.' },
         'v04c-restaurada.webp': { moodle: true },
         'v06-opcoes.webp': { moodle: true },
+        'v07b-ia.webp': { moodle: true },
         'v07-ide-nota.webp': { moodle: true, go: ['q-matriz', 'q-multiplos'],
             pt: 'As duas questões que o estudante resolve: Q1.py e Q2.py.',
             en: 'The two questions the student solves: Q1.py and Q2.py.' },
@@ -163,12 +164,12 @@
           pt: { k: 'Prova de programação', t: 'Cada estudante resolve a sua própria prova no Moodle, com nota automática',
                 p: 'O MCTest sorteia uma prova diferente para cada estudante e gera os casos de teste de cada versão; o VPL do Moodle executa o código e dá a nota. O Criar-PDF ainda envia um **pacote .mbz** com tudo (scripts, linker.json e CSV): restaurado no Moodle, ele **cria a atividade VPL completa do zero**. O e-mail do estudante liga os dois sistemas, e o SEB (Safe Exam Browser, no Windows) tranca a prova no laboratório. Clique num bloco para ir direto à tela:', graph: true,
                 ai: ['Na avaliação, feedback por IA: dicas, sem entregar o código',
-                     'Além da nota, os scripts da V14 pedem a uma IA um comentário para o estudante: o que está errado e por onde seguir, sem mostrar a solução — ele continua escrevendo o próprio código.',
+                     'Além da nota, os scripts da V15 pedem a uma IA um comentário para o estudante: o que está errado e por onde seguir, sem mostrar a solução — ele continua escrevendo o próprio código.',
                      'Ler o artigo ↗'] },
           en: { k: 'Programming exam', t: 'Every student solves their own exam in Moodle, graded automatically',
                 p: 'MCTest draws a different exam for each student and builds the test cases of every version; Moodle’s VPL runs the code and grades it. Create-PDF also sends a **.mbz package** with everything (scripts, linker.json and CSV): restored in Moodle, it **builds the complete VPL activity from scratch**. The student’s e-mail links both systems, and SEB (Safe Exam Browser, on Windows) locks the exam in the lab. Click a box to jump to its screen:', graph: true,
                 ai: ['While grading, AI feedback: hints, never the code',
-                     'Besides the grade, the V14 scripts ask an AI for a comment to the student: what is wrong and where to go next, without showing the solution — they keep writing their own code.',
+                     'Besides the grade, the V15 scripts ask an AI for a comment to the student: what is wrong and where to go next, without showing the solution — they keep writing their own code.',
                      'Read the article ↗'] } },
         { ch: 'mctest', img: 'v01-questao.webp',
           pt: { k: 'Passo 1 · Questão com casos de teste', t: 'Uma questão paramétrica que também gera os casos de teste',
@@ -215,10 +216,10 @@
                 li: ['Confirm → Destination (this course) → Settings → Schema → Review → Perform restore', 'A NEW activity is created with the **exam’s name**, hidden from students: find it on the course page with Ctrl+F', 'Works for the course teacher, no administrator needed', 'If it shows “pending”, the restore finishes in the background (Moodle cron)'] } },
         { ch: 'moodle', img: 'v04c-restaurada.webp',
           pt: { k: 'Passo 4 · Atividade restaurada', t: 'Tudo empacotado: scripts, linker.json e students_variations.csv',
-                p: 'A atividade aparece no curso, oculta para estudantes e sem datas. Em Arquivos de execução já estão os scripts da V14, o linker.json com os casos e os enunciados, e o students_variations.csv da turma. A descrição traz as regras Q1.*, Q2.* e os pesos.',
+                p: 'A atividade aparece no curso, oculta para estudantes e sem datas. Em Arquivos de execução já estão os scripts da V15, o linker.json com os casos e os enunciados, e o students_variations.csv da turma. A descrição traz as regras Q1.*, Q2.* e os pesos.',
                 li: ['Defina abertura e entrega e mostre a atividade aos estudantes', 'Sem “Baseado em”: funciona em qualquer Moodle com o plugin VPL', 'Testado aqui: a Beatriz avalia e tira 10, com o enunciado da sua versão'] },
           en: { k: 'Step 4 · Restored activity', t: 'Everything packed: scripts, linker.json and students_variations.csv',
-                p: 'The activity shows up in the course, hidden from students and without dates. Execution files already hold the V14 scripts, linker.json with the cases and statements, and the class’s students_variations.csv. The description lists the Q1.*, Q2.* rules and the weights.',
+                p: 'The activity shows up in the course, hidden from students and without dates. Execution files already hold the V15 scripts, linker.json with the cases and statements, and the class’s students_variations.csv. The description lists the Q1.*, Q2.* rules and the weights.',
                 li: ['Set the opening and due dates and show the activity to students', 'No “Based on”: works in any Moodle with the VPL plugin', 'Tested here: Beatriz evaluates and scores full marks, with her version’s statement'] } },
         { ch: 'moodle', img: 'v05-csv-email.webp',
           pt: { k: 'Passo 4 · Arquivos de execução', t: 'O e-mail é a chave entre o MCTest e o Moodle',
@@ -232,10 +233,10 @@
         { ch: 'moodle', img: 'v06-opcoes.webp',
           pt: { k: 'Passo 4 · Opções de execução', t: 'O .mbz já traz as opções prontas',
                 p: 'Restaurando o .mbz, nada a fazer aqui. Para montar a atividade à mão: Baseado em = Selecionar (nenhum), Script de execução e Evaluator = Customized script, Executar e Depurar = Não, Avaliar e Atribuição automática de nota = Sim.',
-                li: ['VPL 5: “Send user name and email to execution servers” = Sim', 'Feedback por IA: vem desligado. Para ligar, em vpl_evaluate.sh comente a linha 207 (exit 0 → # exit 0), ponha a sua chave em GROQ_KEY (linha 210) e confira os modelos em console.groq.com'] },
+                li: ['VPL 5: “Send user name and email to execution servers” = Sim', 'Feedback por IA: vem desligado. Para ligar, em vpl_evaluate.sh comente a linha 175 (exit 0 → # exit 0), ponha a sua chave em GROQ_KEY (linha 178) e confira os modelos em console.groq.com'] },
           en: { k: 'Step 4 · Execution options', t: 'The .mbz brings the options ready',
                 p: 'Restoring the .mbz, nothing to do here. To build the activity by hand: Based on = Select (none), Execution script and Evaluator = Customized script, Run and Debug = No, Evaluate and Automatic grade = Yes.',
-                li: ['VPL 5: “Send user name and email to execution servers” = Yes', 'AI feedback: off by default. To turn it on, in vpl_evaluate.sh comment out line 207 (exit 0 → # exit 0), put your key in GROQ_KEY (line 210) and check the models at console.groq.com'] } },
+                li: ['VPL 5: “Send user name and email to execution servers” = Yes', 'AI feedback: off by default. To turn it on, in vpl_evaluate.sh comment out line 175 (exit 0 → # exit 0), put your key in GROQ_KEY (line 178) and check the models at console.groq.com'] } },
         { ch: 'seb', img: 'v12-seb-rede.webp',
           pt: { k: 'SEB · Arquivo de configuração', t: 'Prova trancada no Safe Exam Browser (só Windows)',
                 p: 'Instale o SEB (safeexambrowser.org) nas máquinas do laboratório: o arquivo .seb só funciona no Windows. No SEB Configuration Tool, em General, ponha em Start URL o endereço da atividade VPL; em Network → Filter, libere só essa atividade, como na figura.',
@@ -261,12 +262,21 @@
           en: { k: 'Step 5 · Student', t: 'The student creates Q1.py and Q2.py and clicks Evaluate',
                 p: 'Each file solves the question with the same number. On evaluation, VPL shows the statement of Beatriz’s version (the 5 x 3 matrix, multiples of 7), runs the code against the 10 cases and grades each question, weighted by difficulty.',
                 li: ['Proposed grade: 10/10 (Q1 is worth 2, Q2 is worth 3)', 'Statement: comes from description in linker.json, no PDF needed', 'Failing cases show the input, the output and the expected output', 'Evaluate as many times as you like until the deadline'] } },
+        { ch: 'aluno', img: 'v07b-ia.webp', alert: true,
+          pt: { k: 'Passo 5 · Feedback por IA', t: 'Com a IA ligada, a dica vem primeiro, sem entregar o código',
+                p: 'O Caio copiou a Q2 da Beatriz. A IA recebe o enunciado da versão dele e o primeiro teste que falhou, e aponta: “Linha 6: a condição verifica x % 7 == 0, porém o enunciado solicita somar apenas os múltiplos de 5.” A nota e os testes vêm logo abaixo.',
+                n: 'Atenção: com uma IA na nuvem, o código dos estudantes sai da universidade e há limites de uso. Para milhares de estudantes, a melhor opção são **nós internos de Edge-AI**: GPUs da própria instituição, com modelos abertos, e os dados ficam em casa.',
+                li: ['Vem desligado: para ligar, em vpl_evaluate.sh comente a linha 175 (exit 0 → # exit 0) e ponha a sua chave em GROQ_KEY (linha 178)', 'O servidor de execução do VPL precisa de acesso à internet (api.groq.com)', 'Frases com código são removidas: o estudante recebe dicas, nunca a correção', 'Questão certa recebe só “Correta.”; o estudante pode avaliar de novo e receber outra dica'] },
+          en: { k: 'Step 5 · AI feedback', t: 'With AI on, the hint comes first, without giving away the code',
+                p: 'Caio copied Beatriz’s Q2. The AI gets his version’s statement and the first failing test, and points out: “Line 6: the condition checks x % 7 == 0, but the statement asks to add only the multiples of 5.” The grade and the tests come right below.',
+                n: 'Note: with a cloud AI, students’ code leaves the university and usage is capped. For thousands of students, the best option is **in-house Edge-AI nodes**: the institution’s own GPUs, with open models, keeping the data at home.',
+                li: ['Off by default: to turn it on, in vpl_evaluate.sh comment out line 175 (exit 0 → # exit 0) and put your key in GROQ_KEY (line 178)', 'The VPL execution server needs Internet access (api.groq.com)', 'Sentences with code are removed: students get hints, never the fix', 'A correct question just gets “Correct.”; the student can evaluate again and get another hint'] } },
         { ch: 'aluno', img: 'v08-regras.webp',
           pt: { k: 'Passo 5 · Regras da disciplina', t: 'O VPL confere também como o código foi escrito',
-                p: 'Os scripts da V14 recusam recursos que a disciplina ainda não ensinou: aqui, sum() e o in fora de for … in range. O estudante vê a linha e a regra antes de qualquer teste.',
+                p: 'Os scripts da V15 recusam recursos que a disciplina ainda não ensinou: aqui, sum() e o in fora de for … in range. O estudante vê a linha e a regra antes de qualquer teste.',
                 li: ['Lista de funções proibidas editável em verificar_arquivo.py', 'Mensagem aponta a linha do problema', 'Mesmo critério para toda a turma'] },
           en: { k: 'Step 5 · Course rules', t: 'VPL also checks how the code was written',
-                p: 'The V14 scripts reject features the course has not taught yet: here, sum() and in outside for … in range. The student sees the line and the rule before any test runs.',
+                p: 'The V15 scripts reject features the course has not taught yet: here, sum() and in outside for … in range. The student sees the line and the rule before any test runs.',
                 li: ['Forbidden functions listed in verificar_arquivo.py, editable', 'The message points to the offending line', 'The same criteria for the whole class'] } },
         { ch: 'aluno', img: 'v09-copia.webp',
           pt: { k: 'Passo 5 · Versões diferentes', t: 'Copiar do colega não adianta',
@@ -293,13 +303,13 @@
           pt: { k: 'Pronto para começar?', t: 'Questões no MCTest, prova no Moodle, nota automática',
                 p: 'O passo a passo completo, com exemplos, está nos capítulos 5 (Seção 5.4) e 10 e no Apêndice C (SEB) do livro do MCTest.',
                 c1: ['O que preparar no MCTest', 'Questões VPL com moodle_cases (e description, para o enunciado aparecer no Moodle), uma prova no Fluxo 3, Criar-Variações com JSON e Criar-PDF. Os e-mails dos estudantes iguais aos do Moodle.'],
-                c2: ['O que preparar no Moodle', 'Restaure o *_vpl.mbz do e-mail do Criar-PDF (ou monte a atividade com os arquivos da V14), defina as datas e, se quiser, tranque a prova com o SEB no Windows.'],
-                gh: 'Arquivos do VPL (V14)', book: 'Livro' },
+                c2: ['O que preparar no Moodle', 'Restaure o *_vpl.mbz do e-mail do Criar-PDF (ou monte a atividade com os arquivos da V15), defina as datas e, se quiser, tranque a prova com o SEB no Windows.'],
+                gh: 'Arquivos do VPL (V15)', book: 'Livro' },
           en: { k: 'Ready to start?', t: 'Questions in MCTest, exam in Moodle, automatic grading',
                 p: 'The complete walkthrough, with examples, is in chapters 5 (Section 5.4) and 10 and Appendix C (SEB) of the MCTest book.',
                 c1: ['What to prepare in MCTest', 'VPL questions with moodle_cases (and description, so the statement shows in Moodle), a Flow 3 exam, Create-Variations with JSON and Create-PDF. Student e-mails equal to Moodle’s.'],
-                c2: ['What to prepare in Moodle', 'Restore the *_vpl.mbz from the Create-PDF e-mail (or build the activity with the V14 files), set the dates and, if you like, lock the exam with SEB on Windows.'],
-                gh: 'VPL files (V14)', book: 'Book' } }
+                c2: ['What to prepare in Moodle', 'Restore the *_vpl.mbz from the Create-PDF e-mail (or build the activity with the V15 files), set the dates and, if you like, lock the exam with SEB on Windows.'],
+                gh: 'VPL files (V15)', book: 'Book' } }
     ];
 
     var $ = function (id) { return document.getElementById(id); };
@@ -320,14 +330,14 @@
               linker: ['{ }', 'linker.json'], csv: ['📇', 'variations.csv'], pdf: ['📄', 'PDF de cada um'],
               aluno: ['🎓', 'Estudante'], vpl: ['💻', 'Atividade VPL'], nota: ['✅', 'Nota + similaridade'],
               qb: ['🗂️ XML · Aiken', 'múltipla escolha → banco'], qbT: 'Opcional: exporte as questões de múltipla escolha em XML ou Aiken e importe no Banco de questões do Moodle',
-              scripts: ['⚙️', 'scripts V14 ↗'], scriptsT: 'Scripts da V14 (zip no GitHub): abre em nova aba', mbz: '📦 *_vpl.mbz', mbzT: 'O Criar-PDF envia um .mbz com scripts, linker.json e CSV: restaure-o no Moodle e a atividade VPL nasce pronta',
+              scripts: ['⚙️', 'scripts V15 ↗'], scriptsT: 'Scripts da V15 (zip no GitHub): abre em nova aba', mbz: '📦 *_vpl.mbz', mbzT: 'O Criar-PDF envia um .mbz com scripts, linker.json e CSV: restaure-o no Moodle e a atividade VPL nasce pronta',
               e: { qp: 'entra na', pv: 'passo 1', vc: 'passo 2', vl: 'e-mail', cc: 'e-mail', cp: 'gera', pa: 'recebe', lv: 'restaurar', sv: 'e-mail = chave', av: 'Q1.*, Q2.*, …', avT: 'Um arquivo por questão: Python, C, C++, Java, JavaScript ou R', vn: 'avalia', ai: '🤖 avalia + feedback IA ↗', aiT: 'Feedback por IA: dicas sem código (artigo CAE 2026)' } },
         en: { mc: 'MCTest', fi: 'files', mo: 'Moodle + VPL',
               q: ['🧩', 'Question + cases'], prova: ['📝', 'Exam (Flow 3)'], vari: ['🔄', 'Create-Variations'], cpdf: ['🖨️', 'Create-PDF'],
               linker: ['{ }', 'linker.json'], csv: ['📇', 'variations.csv'], pdf: ['📄', 'PDF for each'],
               aluno: ['🎓', 'Student'], vpl: ['💻', 'VPL activity'], nota: ['✅', 'Grade + similarity'],
               qb: ['🗂️ XML · Aiken', 'multiple choice → bank'], qbT: 'Optional: export the multiple-choice questions as XML or Aiken and import them into the Moodle Question bank',
-              scripts: ['⚙️', 'V14 scripts ↗'], scriptsT: 'V14 scripts (zip on GitHub): opens in a new tab', mbz: '📦 *_vpl.mbz', mbzT: 'Create-PDF sends a .mbz with the scripts, linker.json and CSV: restore it in Moodle and the VPL activity is born ready',
+              scripts: ['⚙️', 'V15 scripts ↗'], scriptsT: 'V15 scripts (zip on GitHub): opens in a new tab', mbz: '📦 *_vpl.mbz', mbzT: 'Create-PDF sends a .mbz with the scripts, linker.json and CSV: restore it in Moodle and the VPL activity is born ready',
               e: { qp: 'goes into', pv: 'step 1', vc: 'step 2', vl: 'e-mail', cc: 'e-mail', cp: 'builds', pa: 'gets', lv: 'restore', sv: 'e-mail = key', av: 'Q1.*, Q2.*, …', avT: 'One file per question: Python, C, C++, Java, JavaScript or R', vn: 'grades', ai: '🤖 grades + AI feedback ↗', aiT: 'AI feedback: hints without code (CAE 2026 article)' } }
     };
     function graph() {
@@ -335,7 +345,7 @@
         var N = {   // x, y (centro), slide
             q: [170, 70, 1], prova: [170, 175, 2], vari: [170, 285, 2], cpdf: [170, 420, 4],
             pdf: [500, 70, 4], linker: [500, 285, 3], scripts: [500, 352, 6], csv: [500, 420, 7],
-            aluno: [835, 70, 11], vpl: [835, 285, 6], nota: [835, 420, 14]
+            aluno: [835, 70, 11], vpl: [835, 285, 6], nota: [835, 420, 15]
         };
         var E = [['q', 'prova', 'qp'], ['prova', 'vari', 'pv'], ['vari', 'cpdf', 'vc'], ['vari', 'linker', 'vl'], ['cpdf', 'csv', 'cc'],
                  ['cpdf', 'pdf', 'cp', 0.74], ['pdf', 'aluno', 'pa'], ['linker', 'vpl', 'lv'], ['csv', 'vpl', 'sv'], ['aluno', 'vpl', 'av'], ['vpl', 'nota', 'vn']];
@@ -345,7 +355,7 @@
             var dx = b[0] - a[0], dy = b[1] - a[1], t = Math.min((W / 2 + 4) / Math.abs(dx || 1e-9), (H / 2 + 4) / Math.abs(dy || 1e-9));
             return [a[0] + dx * t, a[1] + dy * t];
         }
-        var h = '<div class="mtt-graph"><svg viewBox="0 0 1000 470" role="img" aria-label="MCTest + Moodle VPL + SEB">' +
+        var h = '<div class="mtt-graph"><svg viewBox="0 0 1000 470" role="img" aria-label="MCTest + Moodle + SEB">' +
             '<defs><marker id="mtvArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
             '<path d="M0,0 L10,5 L0,10 z" class="mtt-arrhead"/></marker>' +
             '<marker id="mtvArrK" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse">' +
@@ -393,7 +403,7 @@
         });
         Object.keys(N).forEach(function (k, j) {
             var n = N[k], t = L[k], W = WD[k];
-            if (k === 'scripts') {   // scripts da V14: link para o zip no GitHub
+            if (k === 'scripts') {   // scripts da V15: link para o zip no GitHub
                 h += '<a href="' + GH_VPL + '" target="_blank" rel="noopener" aria-label="' + esc(L.scriptsT) + '">' +
                      '<g class="mtt-gnode pkg" style="animation-delay:' + (j * 0.05) + 's"><title>' + esc(L.scriptsT) + '</title>' +
                      '<rect x="' + (n[0] - W / 2) + '" y="' + (n[1] - H / 2) + '" width="' + W + '" height="' + H + '" rx="12"/>' +
@@ -578,7 +588,7 @@
     });
 
     setLang(lang);
-    $('mtvLaunchTxt').textContent = lang === 'pt' ? 'Prova com VPL' : 'VPL exam';
+    $('mtvLaunchTxt').textContent = lang === 'pt' ? 'Prova no Moodle' : 'Moodle exam';
     var reopen = null;
     try { reopen = sessionStorage.getItem('mctest.tourvpl.reopen'); sessionStorage.removeItem('mctest.tourvpl.reopen'); } catch (e) {}
     if (reopen !== null) open(+reopen || 0);

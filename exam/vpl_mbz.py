@@ -3,12 +3,12 @@ Gera um backup de atividade Moodle VPL (.mbz) pronto para importar, a partir
 do linker.json e do students_variations.csv que o Criar-PDF já produz.
 
 O professor restaura o .mbz no curso (Restaurar > arquivo .mbz) e ganha uma
-atividade VPL autocontida: os scripts MCTest+VPL (V14) vão embutidos, sem
+atividade VPL autocontida: os scripts MCTest+VPL (V15) vão embutidos, sem
 "Baseado em" outra atividade, junto com os casos de teste e as variações da prova.
 
 Estrutura copiada de um backup real do Moodle 4.5 (atividade modelo
-"MCTest+VPL+TesteMesa"). Os scripts vêm de VPL_modification/V14-AI-feedback,
-com o feedback por IA desligado (exit 0 na linha 207 de vpl_evaluate.sh)
+"MCTest+VPL+TesteMesa"). Os scripts vêm de VPL_modification/V15-AI-feedback,
+com o feedback por IA desligado (exit 0 na linha 175 de vpl_evaluate.sh)
 até o professor comentar essa linha e pôr a própria chave Groq.
 """
 import io
@@ -20,16 +20,16 @@ from xml.sax.saxutils import escape
 
 from mctest.settings import BASE_DIR
 
-VPL_SCRIPTS_DIR = os.path.join(BASE_DIR, 'VPL_modification', 'V14-AI-feedback')
+VPL_SCRIPTS_DIR = os.path.join(BASE_DIR, 'VPL_modification', 'V15-AI-feedback')
 
 # Ordem igual à da atividade modelo. linker.json e students_variations.csv
 # são da prova; os demais vêm de VPL_SCRIPTS_DIR.
 EXECUTION_FILES = [
-    'vpl_run.sh', 'vpl_debug.sh', 'vpl_evaluate.sh', 'vpl_evaluate.cases',
+    'vpl_run.sh', 'vpl_evaluate.sh', 'vpl_evaluate.cases',
     'students_variations.csv', 'linker.json',
     'vpl_utils.py', 'vpl_mctest.py', 'vpl_main.py', 'vpl_execution.sh',
     'linker_script.sh', 'interpreter.py', 'espalhador.py', 'README.md',
-    'vpl_evaluate2019.cpp', 'morph.py', 'verificar_arquivo.py', 'genAI.sh',
+    'vpl_evaluate2019.cpp', 'morph.py', 'verificar_arquivo.py',
 ]
 
 # Versões antigas de propósito: um backup "mais novo" que o Moodle/VPL de
