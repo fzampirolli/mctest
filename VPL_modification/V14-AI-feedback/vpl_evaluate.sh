@@ -204,7 +204,7 @@ echo "./vpl_execution.sh | tee vpl_tester_out" >> vpl_execution
 
 chmod +x vpl_execution
 
-# exit 0 ## Descomente esta linha para ignorar o Feedback por IA !
+exit 0 ## Feedback por IA DESLIGADO. Para ligar: comente esta linha (# exit 0) e ponha a sua chave em GROQ_KEY, abaixo.
 cat >> vpl_execution <<'EOF'
 
     GROQ_KEY="xxx"  # Obtain your key from https://console.groq.com/keys

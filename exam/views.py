@@ -228,8 +228,9 @@ def get_professor_final_email_content(user_name, exam_name, date_str, attachment
                 "and the MCTest+VPL (V14) scripts.\n"
                 "  In the Moodle course: Restore -> upload this file -> 'Restore into this course'. The activity arrives "
                 "hidden and without dates: set the period and show it to students.\n"
-                "  AI feedback (optional): in Execution files, put your key in GROQ_KEY (line 210 of vpl_evaluate.sh) "
-                "and check the current models at https://console.groq.com/docs/models (keys: https://console.groq.com/keys).\n"
+                "  AI feedback (optional, off by default): in Execution files, open vpl_evaluate.sh, comment out line 207 "
+                "('exit 0' -> '# exit 0'), put your key in GROQ_KEY (line 210) and check the current models at "
+                "https://console.groq.com/docs/models (keys: https://console.groq.com/keys).\n"
                 "  Requires 'Send user name and email to execution servers' allowed by the Moodle administrator (VPL 5)."
             ),
             'pt': (
@@ -237,8 +238,9 @@ def get_professor_final_email_content(user_name, exam_name, date_str, attachment
                 "e os scripts MCTest+VPL (V14).\n"
                 "  No curso do Moodle: Restaurar -> envie este arquivo -> 'Restaurar neste curso'. A atividade chega "
                 "oculta e sem datas: defina o período e mostre aos estudantes.\n"
-                "  Feedback por IA (opcional): em Arquivos de execução, ponha a sua chave em GROQ_KEY (linha 210 de "
-                "vpl_evaluate.sh) e confira os modelos atuais em https://console.groq.com/docs/models (chaves: https://console.groq.com/keys).\n"
+                "  Feedback por IA (opcional, vem desligado): em Arquivos de execução, abra vpl_evaluate.sh, comente a linha 207 "
+                "('exit 0' -> '# exit 0'), ponha a sua chave em GROQ_KEY (linha 210) e confira os modelos atuais em "
+                "https://console.groq.com/docs/models (chaves: https://console.groq.com/keys).\n"
                 "  Requer que o administrador do Moodle permita 'Enviar nome e e-mail do usuário aos servidores de execução' (VPL 5)."
             ),
         },

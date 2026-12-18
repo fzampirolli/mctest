@@ -8,8 +8,8 @@ atividade VPL autocontida: os scripts MCTest+VPL (V14) vão embutidos, sem
 
 Estrutura copiada de um backup real do Moodle 4.5 (atividade modelo
 "MCTest+VPL+TesteMesa"). Os scripts vêm de VPL_modification/V14-AI-feedback,
-onde a chave da IA (Groq) é um placeholder: o feedback por IA fica desligado
-até o professor colocar a própria chave em vpl_evaluate.sh.
+com o feedback por IA desligado (exit 0 na linha 207 de vpl_evaluate.sh)
+até o professor comentar essa linha e pôr a própria chave Groq.
 """
 import io
 import json
