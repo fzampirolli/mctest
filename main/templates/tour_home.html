@@ -211,7 +211,7 @@
 <button type="button" class="mtt-launch mt-keep-colors" id="mttLaunch" aria-haspopup="dialog">
     <span class="mtt-play" aria-hidden="true">▶</span>
     <span id="mttLaunchTxt">{% if TOUR_LANG == 'pt' or TOUR_LANG == 'pt-br' %}Conheça o MCTest{% else %}Discover MCTest{% endif %}</span>
-    <small id="mttLaunchSub">{% if TOUR_LANG == 'pt' or TOUR_LANG == 'pt-br' %}· tour de 2 min{% else %}· 2-min tour{% endif %}</small>
+    <small id="mttLaunchSub">{% if TOUR_LANG == 'pt' or TOUR_LANG == 'pt-br' %}· tour guiado{% else %}· guided tour{% endif %}</small>
 </button>
 
 <div class="mtt mt-keep-colors" id="mtt" role="dialog" aria-modal="true" aria-labelledby="mttTitle" data-theme="light">
@@ -323,11 +323,11 @@ window.MCTestTourDemo = (function () {
     var BOOK = 'https://github.com/fzampirolli/mctest/tree/master/book/';
 
     var UI = {
-        pt: { launch: 'Conheça o MCTest', sub: '· tour de 2 min', prev: '← Voltar', next: 'Próximo →', start: 'Começar →', end: 'Concluir ✓',
+        pt: { launch: 'Conheça o MCTest', sub: '· tour guiado', prev: '← Voltar', next: 'Próximo →', start: 'Começar →', end: 'Concluir ✓',
               keys: '<kbd>←</kbd> <kbd>→</kbd> navegar · <kbd>Esc</kbd> sair', zoom: '🔍 clique para ampliar', zoomOut: 'clique para reduzir',
               dark: 'Fundo escuro', light: 'Fundo claro', close: 'Fechar', of: 'de', shotNote: '',
               max: 'Maximizar (duplo clique na barra) · arraste o canto para redimensionar', restore: 'Restaurar o tamanho' },
-        en: { launch: 'Discover MCTest', sub: '· 2-min tour', prev: '← Back', next: 'Next →', start: 'Start →', end: 'Finish ✓',
+        en: { launch: 'Discover MCTest', sub: '· guided tour', prev: '← Back', next: 'Next →', start: 'Start →', end: 'Finish ✓',
               keys: '<kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>Esc</kbd> close', zoom: '🔍 click to enlarge', zoomOut: 'click to shrink',
               dark: 'Dark background', light: 'Light background', close: 'Close', of: 'of',
               max: 'Maximize (double-click the bar) · drag the corner to resize', restore: 'Restore size',
