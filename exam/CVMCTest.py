@@ -29,6 +29,7 @@ GNU General Public License for more details.
 # -*- coding: UTF-8 -*-
 
 from mctest import citation as CITE
+from exam.variation_parse import load_variation
 import binascii
 import csv
 import itertools as it
@@ -2191,7 +2192,7 @@ class cvMCTest(object):
                 variationsExam = VariationExam.objects.filter(pk=str(id_variante)).first()
 
                 if variationsExam:
-                    vars = eval(variationsExam.variation)
+                    vars = load_variation(variationsExam.variation)
                     for var in vars['variations']:
                         for q in var['questions']:
                             if q['type'] == 'QM':
@@ -2349,7 +2350,7 @@ class cvMCTest(object):
     #                     return ""
     #
     #                 variationsExam = get_object_or_404(VariationExam, pk=str(id_variante))
-    #                 vars = eval(variationsExam.variation)
+    #                 vars = load_variation(variationsExam.variation)
     #                 for var in vars['variations']:
     #                     for q in var['questions']:  # para cada questão
     #

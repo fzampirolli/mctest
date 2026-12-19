@@ -211,8 +211,12 @@ def see_question_PDF(request, pk):
 
 
 
-@csrf_exempt
+@login_required
 def ai_assist(request):
+    # (URL desativada em topic/urls.py.) Era @csrf_exempt, sem login, e executava o
+    # [[def:]] com exec() no processo do site: agora exige login e CSRF, e o código só
+    # é COMPILADO (erros de sintaxe), nunca executado; para rodar, use o "Testar
+    # código" da página 5.4 (sandbox, topic/param_check.py).
     if request.method == 'POST':
         question_text = request.POST.get('question_text', '')
         language_choice = request.POST.get('language_choice', 'pt-BR')  # Valor padrão ou qualquer outra lógica que você preferir
@@ -251,10 +255,10 @@ def ai_assist(request):
                 code_python_correct = autopep8.fix_code('\n'.join(code_lines))
 
                 try:
-                    # Executar o código corrigido
-                    exec(code_python_correct, globals(), locals())
+                    # Só compila (sintaxe): nunca executa código do professor no processo do site
+                    compile(code_python_correct, '<def>', 'exec')
                     code_python_correct = first_line + '\n' + code_python_correct + last_line
-                    code_python_correct += (f"\n% ==============\n% Código executado!\n")
+                    code_python_correct += (f"\n% ==============\n% Código compilado (sem erros de sintaxe)!\n")
                 except Exception as e:
                     # Incluir a primeira e última linha novamente
                     code_python_correct = first_line + '\n' + code_python_correct + last_line

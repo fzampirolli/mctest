@@ -26,6 +26,7 @@ GNU General Public License for more details.
 =====================================================================
 '''
 from mctest import citation as CITE
+from exam.variation_parse import load_variation
 import binascii
 import csv
 import datetime
@@ -88,7 +89,7 @@ class Utils(object):
         if int(Utils.getNumMCQuestions(exam)) == 0 or exam.exam_print in ['answ']:
             return ''
         d = exam.variationsExams2.all()[variation_i]
-        s = eval(d.variation)
+        s = load_variation(d.variation)
         strQM = '\n\n% QUESTOES DE MULTIPLA ESCOLHA\n\n'
         strQM += "\\\\\\vspace{2mm}\\hspace{-5mm}\\noindent\\textbf{%s:}\\vspace{2mm}\n" % _(
             "Multiple Choice Questions")
@@ -120,7 +121,7 @@ class Utils(object):
         qr_answers_all = []
         for v in variations:
             qr_answers = ''
-            s = eval(v.variation)
+            s = load_variation(v.variation)
             for var in s['variations']:
                 for q in var['questions']:
                     qr_answers += str(q['key'])
@@ -145,7 +146,7 @@ class Utils(object):
 
             qr_answers = []
             dbtext = []
-            s = eval(variationsExam.variation)
+            s = load_variation(variationsExam.variation)
             for var in s['variations']:
                 for q in var['questions']:
                     if q['type'] == 'QM':
@@ -287,7 +288,7 @@ class Utils(object):
     def createFileDB_xml(exam, path_to_file_VARIATIONS_DB):
         db_questions, n = [], 0
         for v in exam.variationsExams2.all():
-            s = eval(v.variation)
+            s = load_variation(v.variation)
             n += 1
             for var in s['variations']:
                 for q in var['questions']:
@@ -533,7 +534,7 @@ class Utils(object):
         letras_1 = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L']
         varia_gab_all, count_varia = [], 0
         for v in exam.variationsExams2.all():
-            s = eval(v.variation)
+            s = load_variation(v.variation)
             questions_DB = []
             count_varia += 1
             for var in s['variations']:
@@ -595,7 +596,7 @@ class Utils(object):
         letras_1 = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L']
         varia_gab_all, count_varia = [], 0
         for v in exam.variationsExams2.all():
-            s = eval(v.variation)
+            s = load_variation(v.variation)
             questions_DB = []
             count_varia += 1
             jsonDict = {}
@@ -646,7 +647,7 @@ class Utils(object):
 
         # Lógica original de montagem dos dados
         for v in exam.variationsExams2.all():
-            s = eval(v.variation)
+            s = load_variation(v.variation)
             questions_DB = []
             s_student_ID += 1
             student_name = str(s_student_ID)
@@ -709,7 +710,7 @@ class Utils(object):
     #     room = exam.classrooms.all()[0]
     #     varia_gab_all, s_student_ID = [], 0
     #     for v in exam.variationsExams2.all():
-    #         s = eval(v.variation)
+    #         s = load_variation(v.variation)
     #         questions_DB = []
     #         s_student_ID += 1
     #         student_name = str(s_student_ID)
@@ -768,7 +769,7 @@ class Utils(object):
         varia_gab_all = [['variation'] + headerQM + headerQT + headerQM]
 
         for v in exam.variationsExams2.all():
-            s = eval(v.variation)
+            s = load_variation(v.variation)
             varia_gab, varia_id_questions = [], []
             for var in s['variations']:
                 contVaria += 1
@@ -807,7 +808,7 @@ class Utils(object):
         cases['key'], cases['input'], cases['output'], cases['skills'], cases['language'], cases[
             'description'] = [], [], [], [], [], []
         for v in exam.variationsExams2.all():
-            d = eval(v.variation)
+            d = load_variation(v.variation)
             for var in d['variations']:
                 id_list, in_list, ou_list, sk_list, lang_list, description_list = [], [], [], [], [], []
                 for q in var['questions']:
@@ -1836,7 +1837,7 @@ _inst1_
         # q = q[0]
 
         d = exam.variationsExams2.all()[countVariations]
-        s = eval(d.variation)
+        s = load_variation(d.variation)
 
         for var in s['variations']:
             for q in var['questions']:
@@ -2439,7 +2440,7 @@ _inst1_
 
         # Itera pelas variações do exame
         for variationsExam in exam.variationsExams2.all():
-            vars = eval(variationsExam.variation)
+            vars = load_variation(variationsExam.variation)
             sum_a = []  # Inicializa a lista sum_a
             sum_b = []  # Inicializa a lista sum_b
             qBDid = []  # Inicializa a lista IDs das questões

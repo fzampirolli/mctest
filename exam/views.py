@@ -27,6 +27,7 @@ GNU General Public License for more details.
 """
 # from rest_framework import viewsets#serializers
 from mctest import citation as CITE
+from exam.variation_parse import load_variation
 import csv
 import datetime
 import glob
@@ -2327,7 +2328,7 @@ def generate_moodle_question(exam, nome_quiz_moodle, nome_disciplina_moodle):
         }
         answer_data = 'ABCDE'
         d = exam.variationsExams2.all()[0]
-        s = eval(d.variation)
+        s = load_variation(d.variation)
         for var in s['variations']:
             for q in var['questions']:
                 if q['type'] == 'QM':
@@ -2388,7 +2389,7 @@ def generate_page(request, pk):
 
     if exam.exam_print != 'answ':
         d = exam.variationsExams2.all().first()
-        exam0dict = eval(d.variation)
+        exam0dict = load_variation(d.variation)
         numQM = len([v['type'] for v in exam0dict['variations'][0]['questions'] if v['type'] == 'QM'])
         numQT = len([v['type'] for v in exam0dict['variations'][0]['questions'] if v['type'] == 'QT'])
 
