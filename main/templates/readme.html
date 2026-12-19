@@ -122,7 +122,8 @@
             <div class="tile"><h3><i class="fa fa-tachometer"></i>Speed and robustness</h3><ul>
                 <li>Create-PDF and Upload-PDF in the background, with an e-mail when done;</li>
                 <li>Clear errors, with a link to the faulty question;</li>
-                <li>Reading of pale scans.</li></ul></div>
+                <li>Reading of pale scans;</li>
+                <li><b>Sandbox</b> for the question code ([[def:]]/[[code:]]) in previews, tests and Create-Variations: no network, unprivileged user, no passwords or tokens.</li></ul></div>
             <div class="tile"><h3><i class="fa fa-graduation-cap"></i>Moodle VPL 15</h3><ul>
                 <li>AI feedback (V14) ⇒
                     <a href="https://doi.org/10.1002/cae.70132">Zampirolli et al., 2026</a>;</li>
@@ -216,6 +217,15 @@ source /home/yourUsername/PycharmProjects/runDjango.sh</pre></li>
             <li>Default language and time zone in <code>_settings.env</code> (<code>LANGUAGE_CODE = 'pt-br'</code>,
                 <code>TIME_ZONE = 'America/Sao_Paulo'</code>); translations are in <code>locale/</code>
                 (<code>django-admin makemessages -l pt</code> and <code>compilemessages</code>).</li>
+            <li><b>Sandbox for the question code (recommended on every server).</b> The [[def:]] code of parametric
+                questions is Python written by each teacher (or proposed by the AI). With the sandbox, previews, tests and
+                Create-Variations run it in a separate process with no network, as the unprivileged user <code>mctest-sbx</code>,
+                with memory/CPU limits and without the passwords and tokens of <code>_settings.env</code>; it can only write to <code>tmp/</code>:
+<pre>sudo bash ia_nos/instalar-sandbox-servidor.sh            # dry-run: shows what it would change
+sudo bash ia_nos/instalar-sandbox-servidor.sh --apply    # creates mctest-sbx, adjusts tmp/ and runs a self-test</pre>
+                The self-test must show <code>uid=mctest-sbx rede=bloqueada env_segredos=nenhum</code> for the 5.4 preview and for
+                Create-Variations. Restart Django after a <code>git pull</code> that changes the sandbox code.
+                To go back to the old path in Create-Variations, set <code>MCTEST_SANDBOX_EXAMS=0</code> in <code>_settings.env</code> and restart.</li>
             <li><b>AI assistant (optional).</b> Each GPU machine with <a href="https://ollama.com">Ollama</a> becomes a node in
                 <i>Edit question</i>. Run the two scripts in
                 <a href="https://github.com/fzampirolli/mctest/tree/master/ia_nos">ia_nos/</a>; both are dry-runs without <code>--apply</code>:
@@ -226,8 +236,7 @@ sudo bash ia_nos/incluir-no-ia-servidor.sh --nome lab2 --host &lt;node IP&gt; \
      --label "RTX 4090 24 GB" --token-file ~/ollama-node-token-lab2.txt --apply --reiniciar</pre>
                 Ollama stays on 127.0.0.1 behind a token; the tunnel user can only forward one port, one way
                 (<code>--ip-servidor</code> also pins the key to the MCTest IP).
-                Before adding nodes, set up the sandbox that runs the [[def:]] code (AI proposals, previews/tests and Create-Variations) with no network, as an unprivileged user and with no secrets:
-                <code>sudo bash ia_nos/instalar-sandbox-servidor.sh --apply</code>.
+                Set up the sandbox (previous step) first: without it, the code proposed by the AI is not run.
                 Use <code>--modo reverso</code> when the node is behind NAT and <code>--help</code> for all steps.</li>
         </ol>
         <p class="muted mb-0">More details in <a href="https://raw.githubusercontent.com/fzampirolli/mctest/master/_setup-all.sh">_setup-all.sh</a> and in the book.</p>
@@ -301,7 +310,8 @@ sudo bash ia_nos/incluir-no-ia-servidor.sh --nome lab2 --host &lt;node IP&gt; \
             <div class="tile"><h3><i class="fa fa-tachometer"></i>Rapidez e robustez</h3><ul>
                 <li>Criar-PDF e Upload-PDF em segundo plano, com aviso por e-mail;</li>
                 <li>Erros claros, com link para a questão com problema;</li>
-                <li>Leitura de folhas escaneadas claras.</li></ul></div>
+                <li>Leitura de folhas escaneadas claras;</li>
+                <li><b>Sandbox</b> para o código das questões ([[def:]]/[[code:]]) nas prévias, nos testes e no Criar-Variações: sem rede, com usuário sem privilégios, sem senhas nem tokens.</li></ul></div>
             <div class="tile"><h3><i class="fa fa-graduation-cap"></i>Moodle VPL 15</h3><ul>
                 <li>Feedback por IA (V14) ⇒
                     <a href="https://doi.org/10.1002/cae.70132">Zampirolli et al., 2026</a>;</li>
@@ -395,6 +405,15 @@ source /home/seuUsuario/PycharmProjects/runDjango.sh</pre></li>
             <li>Idioma e fuso padrão no <code>_settings.env</code> (<code>LANGUAGE_CODE = 'pt-br'</code>,
                 <code>TIME_ZONE = 'America/Sao_Paulo'</code>); as traduções ficam em <code>locale/</code>
                 (<code>django-admin makemessages -l pt</code> e <code>compilemessages</code>).</li>
+            <li><b>Sandbox para o código das questões (recomendado em todo servidor).</b> O código [[def:]] das questões
+                paramétricas é Python escrito por cada professor (ou proposto pela IA). Com o sandbox, as prévias, os testes e o
+                Criar-Variações o executam num processo separado, sem rede, com o usuário sem privilégios <code>mctest-sbx</code>,
+                com limites de memória e CPU e sem as senhas e tokens do <code>_settings.env</code>; ele só grava em <code>tmp/</code>:
+<pre>sudo bash ia_nos/instalar-sandbox-servidor.sh            # dry-run: mostra o que mudaria
+sudo bash ia_nos/instalar-sandbox-servidor.sh --apply    # cria o mctest-sbx, ajusta tmp/ e roda um autoteste</pre>
+                O autoteste deve mostrar <code>uid=mctest-sbx rede=bloqueada env_segredos=nenhum</code> na prévia 5.4 e no
+                Criar-Variações. Reinicie o Django depois de um <code>git pull</code> que mude o código do sandbox.
+                Para voltar ao caminho antigo no Criar-Variações, use <code>MCTEST_SANDBOX_EXAMS=0</code> no <code>_settings.env</code> e reinicie.</li>
             <li><b>Assistente de IA (opcional).</b> Cada máquina com GPU e <a href="https://ollama.com">Ollama</a> vira um nó em
                 <i>Editar questão</i>. Use os dois scripts de
                 <a href="https://github.com/fzampirolli/mctest/tree/master/ia_nos">ia_nos/</a>; sem <code>--apply</code>, os dois só mostram o que fariam:
@@ -405,8 +424,7 @@ sudo bash ia_nos/incluir-no-ia-servidor.sh --nome lab2 --host &lt;IP do nó&gt; 
      --label "RTX 4090 24 GB" --token-file ~/ollama-node-token-lab2.txt --apply --reiniciar</pre>
                 O Ollama fica em 127.0.0.1 atrás de um token, e o usuário do túnel só encaminha uma porta, num único sentido
                 (<code>--ip-servidor</code> ainda prende a chave ao IP do MCTest).
-                Antes de incluir nós, configure o sandbox que roda o código [[def:]] (propostas da IA, prévias/testes e Criar-Variações) sem rede, com um usuário sem privilégios e sem segredos:
-                <code>sudo bash ia_nos/instalar-sandbox-servidor.sh --apply</code>.
+                Configure antes o sandbox (passo anterior): sem ele, o código proposto pela IA não é executado.
                 Use <code>--modo reverso</code> se o nó estiver atrás de NAT e <code>--help</code> para todos os passos.</li>
         </ol>
         <p class="muted mb-0">Mais detalhes no <a href="https://raw.githubusercontent.com/fzampirolli/mctest/master/_setup-all.sh">_setup-all.sh</a> e no livro.</p>

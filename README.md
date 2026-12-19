@@ -117,6 +117,7 @@ A maximum of 5 authors per article; Authors' order proportional to the number of
 * **Version Control:** Fast switching on the Exam Screen between layouts v5.3 and v5.4.
 * **Organized Workflows:** Automatic selection on the Exam Screen (📋 Flow 1, 📑 Flow 2, ✍️ Flow 3).
 * **Security:** Conflict validation and resolution.
+* **Sandbox:** the question code (`[[def:]]`/`[[code:]]`) runs in previews, tests and Create-Variations with no network, as an unprivileged user and without passwords or tokens.
 
 
 
@@ -161,5 +162,14 @@ source /home/yourUsername/PycharmProjects/AmbientePython3/bin/activate
 source /home/yourUsername/PycharmProjects/_settings.env
 source /home/yourUsername/PycharmProjects/runDjango.sh
 ```
+
+**Sandbox for the question code (recommended on every server).** Parametric questions run Python written by each teacher (or proposed by the AI). Run as root, in the project folder:
+
+```bash
+sudo bash ia_nos/instalar-sandbox-servidor.sh            # dry-run: shows what it would change
+sudo bash ia_nos/instalar-sandbox-servidor.sh --apply    # creates the mctest-sbx user, adjusts tmp/ and runs a self-test
+```
+
+The self-test must show `uid=mctest-sbx rede=bloqueada env_segredos=nenhum` for the 5.4 preview and for Create-Variations. Restart Django after a `git pull` that changes the sandbox code. `MCTEST_SANDBOX_EXAMS=0` in `_settings.env` (and a restart) brings Create-Variations back to the old in-process path.
 
 For more details and configuration options, refer to the [_setup-all.sh](https://raw.githubusercontent.com/fzampirolli/mctest/master/_setup-all.sh) file.
