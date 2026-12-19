@@ -1,10 +1,13 @@
 #!/bin/bash
 
-# Verificar se o processo Python3 está em execução
-if pgrep -x "python3" > /dev/null; then
-    echo "O processo Python3 está em execução. Não iniciando um novo processo."
+# Verificar se o Django (manage.py runserver) está em execução.
+# Não usar "pgrep -x python3": qualquer outro serviço Python na máquina (ex.: o
+# tutor em /opt/tutor-cs2, ou um worker do sandbox) fazia o watchdog achar que o
+# Django estava no ar e ele nunca mais era reiniciado.
+if pgrep -f "manage.py runserver" > /dev/null; then
+    echo "O Django (manage.py runserver) está em execução. Não iniciando um novo processo."
 else
-    echo "O processo Python3 não está em execução. Iniciando um novo processo."
+    echo "O Django não está em execução. Iniciando um novo processo."
     . /home/operador/PycharmProjects/crontabDjango.sh
 fi
 
