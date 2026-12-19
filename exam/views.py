@@ -344,6 +344,10 @@ def variationsExam(request, pk):
     if st != None:
         return HttpResponse(st)
 
+    if not exam.classrooms.exists():   # exame sem turma (turma apagada): o PDF e as variações precisam dela
+        messages.error(request, _('This exam has no classroom (its old classroom was deleted). Choose a new classroom in Classrooms List and save, or use Reapply to create a new exam from this one.'))
+        return render(request, 'exam/exam_errors.html', {})
+
     # Geração das Variações no Banco de Dados
     #
     # Tudo dentro de uma transaction.atomic: se uma questão paramétrica falhar
@@ -2498,6 +2502,10 @@ def _generate_page_impl(request, pk):
         if st != None:
             return HttpResponse(st)
 
+        if not exam.classrooms.exists():   # exame sem turma (turma apagada): o PDF e as variações precisam dela
+            messages.error(request, _('This exam has no classroom (its old classroom was deleted). Choose a new classroom in Classrooms List and save, or use Reapply to create a new exam from this one.'))
+            return render(request, 'exam/exam_errors.html', {})
+
         qr_answers = Utils.getQRanswers(exam.variationsExams2.all())
 
         data_hora = datetime.datetime.now()
@@ -3290,3 +3298,10 @@ class LoanedExamByUserListView(LoginRequiredMixin, generic.ListView):
         #     if not e.pk in t:
         #         t.append(e.pk)
         return li.order_by('exam_name').distinct()
+
+    def get_context_data(self, **kwargs):
+        # tela "Meus exames" agrupada por instituto › curso › disciplina (exam/views_myexams.py)
+        ctx = super().get_context_data(**kwargs)
+        from exam.views_myexams import my_exams_data
+        ctx['my_exams'] = my_exams_data(self.request.user)
+        return ctx

@@ -28,13 +28,16 @@ GNU General Public License for more details.
 from django.urls import path
 
 from . import views
+from . import views_tools
+from . import views_create
 
 app_name = 'exam'
 urlpatterns = [
     path('exams/', views.ExamListView.as_view(), name=''),
     path('myexams/', views.LoanedExamByUserListView.as_view(), name='myexams'),
     path('exam/<int:pk>', views.ExamDetailView.as_view(), name='exam-detail'),
-    path('exam/create/', views.ExamCreate.as_view(), name='exam-create'),
+    path('exam/create/', views_create.exam_create, name='exam-create'),
+    path('exam/create/info/', views_create.exam_create_info, name='exam-create-info'),
     path('exam/<int:pk>/createPDF/', views.SerializersExam, name='exam-createPDF'),
     path('exam/<int:pk>/generate/', views.generate_page, name='generate_page'),
     path('exam/<int:pk>/delete/', views.ExamDelete.as_view(), name='exam-delete'),
@@ -44,4 +47,10 @@ urlpatterns = [
     path('exam/<int:pk>/sendFeedbackStudents/', views.feedbackStudentsExam, name='exam-feedback'),
     path('exam/<int:pk>/sendFeedbackStudentsText/', views.feedbackStudentsExamText, name='exam-feedback'),
     path('exam/<int:pk>/moodle/', views.moodle_question, name='exam_moodle'),
+    path('exam/<int:pk>/preview/', views_tools.exam_preview, name='exam-preview'),
+    path('exam/<int:pk>/storage/', views_tools.exam_storage, name='exam-storage'),
+    path('exam/<int:pk>/free-variations/', views_tools.exam_free_variations, name='exam-free-variations'),
+    path('exam/<int:pk>/similarity/', views_tools.exam_similarity, name='exam-similarity'),
+    path('exam/<int:pk>/apply-group/', views_tools.exam_apply_group, name='exam-apply-group'),
+    path('exam/<int:pk>/compose/', views_tools.exam_compose, name='exam-compose'),
 ]

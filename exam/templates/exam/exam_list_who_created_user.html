@@ -1,122 +1,300 @@
 {% extends "base_generic.html" %}
 {% load i18n %}
-{% load widget_tweaks %}
 {% block content %}
     {% csrf_token %}
+    {% include "exam/_tree_list_css.html" %}
 
-    <div class="container mt-5">
-        <div class="row">
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-                <div class="card">
-                    <div class="card-body">
-
-                        <h5 class="card-title">{% trans "My Exams List" %}</h5>
-
-                        {% if user.groups.all.0.name == 'professor' %}
-                            {% csrf_token %}
-
-                            {% if exam_list %}
-                                <div class="card-body" style="background-color:#f3f3f3;">
-                                    <table id="example" class="table table-striped table-bordered" style="width:100%">
-                                        <thead class="thead-light">
-
-                                        <!-- header -->
-                                        <tr>
-                                            <th scope="col">{% trans "Discipline" %}</th>
-                                            <th scope="col">{% trans "Classrooms" %}</th>
-                                            <th scope="col">{% trans "Exam" %}</th>
-
-                                            <th scope="col" class="text-right">{% trans "Actions" %}</th>
-                                        </tr>
-                                        </thead>
-
-                                        <tbody>
-                                        {% for exam in exam_list %}
-                                            <tr>
-                                                <!-- discipline -->
-                                                <td>
-                                                    {% if exam.classrooms.all.0 %}
-                                                        <a href="{% url 'course:discipline-detail' pk=exam.classrooms.all.0.discipline.pk %}"
-                                                           class="btn btn-outline-secondary text-dark btn-sm">
-                                                            {{ exam.classrooms.all.0.discipline }}
-                                                        </a>
-                                                    {% else %}
-                                                        <span class="badge badge-warning text-dark">{% trans "No Class/Disc" %}</span>
-                                                    {% endif %}
-                                                </td>
-                                                <!-- topic -->
-                                                <td>
-                                                    {% for c in exam.classrooms.all %}
-                                                        <a href="{% url 'course:classroom-detail' pk=c.pk %}"
-                                                           class="btn btn-outline-warning text-dark btn-sm">
-                                                            {{ c.classroom_code }}
-                                                        </a>
-                                                    {% endfor %}
-                                                </td>
-
-                                                <!-- exam -->
-                                                <td>
-                                                    <a href="{% url 'exam:exam-detail' pk=exam.id %}"
-                                                       class="btn btn-outline-info text-dark btn-sm">
-                                                        {{ exam }}
-                                                    </a>
-                                                </td>
-
-                                                <td class="text-right">
-
-                                                    <!-- Update -->
-                                                    <a href="{% url 'exam:exam_update'  pk=exam.pk %}"
-                                                       class="btn btn-outline-primary btn-sm">
-                                                        {% trans "Update" %}
-                                                    </a>
-
-                                                    <!-- Delete -->
-                                                    <a href="{% url 'exam:exam-delete'  pk=exam.pk %}"
-                                                       class="btn btn-outline-danger btn-sm">
-                                                        {% trans "Delete" %}
-                                                    </a>
-
-                                                </td>
-
-                                            </tr>
-                                        {% endfor %}
-                                        </tbody>
-                                    </table>
-                                </div>
-
-                            {% else %}
-
-                                <!-- If there is no exam -->
-                                <div class="text-center mt-5 mb-5 jumbotron">
-                                    <h5>{% trans "There is no" %}
-                                        <code> {% trans "Exam" %} </code> {% trans "registered yet." %}
-                                    </h5>
-                                </div>
-
-                            {% endif %}
-
-                            <!-- Create a New Exam    -->
-                            <script> var count = 0; </script>
-                            <hr/>
-                            <div class="text-right">
-                                <script>
-                                    if (count == 0) {
-                                        document.write("<a href=\"{% url 'exam:exam-create' %}\" class=\"btn btn-primary\">");
-                                        document.write("{%  trans 'Create a New Exam' %}</a>")
-                                    }
-                                    count++;
-                                </script>
-                            </div>
-                        {% endif %}
-
-                        <hr>
-                        {% trans "Only teacher registered in a discipline and in a classroom" %}<br>
-                        {% trans "Contact your discipline coordinator" %}
-                    </div>
-                </div>
-            </div>
+    <div class="container mx-wrap mb-5">
+        <div class="mx-head">
+            <h4>📚 {% trans "My Exams List" %}</h4>
+            <a href="{% url 'exam:exam-create' %}" class="btn btn-primary ml-auto">🆕 {% trans "Create a New Exam" %}</a>
         </div>
+
+        {% if user.groups.all.0.name == 'professor' %}
+            {{ my_exams|json_script:"mxData" }}
+            <div class="mx-stats" id="mxStats"></div>
+            <div class="alert alert-info small" id="mxSpaceHelp" style="display:none">
+                <b>💾 {% trans "Why delete variations?" %}</b>
+                <ul class="mb-0 pl-3 mt-1">
+                    <li>{% trans "The variations are by far what takes most space in the MCTest database, which is shared by all teachers: each variation stores the full text of all the questions drawn." %}</li>
+                    <li>{% trans "Each student receives only one variation: creating more variations than students only takes space." %}</li>
+                    <li>{% trans "After the exam is corrected, the grades and the answers of the students do not depend on the variations: you can delete them." %}</li>
+                    <li>{% trans "Delete them before correcting only if the exam was not printed yet: printed sheets need their variations to be read." %}</li>
+                    <li>{% trans "Need to print again? Create Variations draws new ones; the questions of the exam are kept." %}</li>
+                </ul>
+            </div>
+            <div class="mx-bar">
+                <input type="search" class="form-control form-control-sm" id="mxQ" placeholder="{% trans "Search institute, course, discipline, classroom or exam..." %}">
+                <select class="form-control form-control-sm" id="mxFlow">
+                    <option value="">{% trans "all flows" %}</option>
+                    <option value="answ">📄 {% trans "Flow 1" %}</option>
+                    <option value="both">📝 {% trans "Flow 2" %}</option>
+                    <option value="ques">✍️ {% trans "Flow 3" %}</option>
+                </select>
+                <select class="form-control form-control-sm" id="mxYear"><option value="">{% trans "all years" %}</option></select>
+                <select class="form-control form-control-sm" id="mxSpace" title="{% trans "Filter by the space the variations take in the database" %}">
+                    <option value="">💾 {% trans "any space" %}</option>
+                    <option value="has">💾 {% trans "with variations" %}</option>
+                    <option value="1">💾 ≥ 1 MB</option>
+                    <option value="5">💾 ≥ 5 MB</option>
+                    <option value="top10">💾 {% trans "the 10 largest" %}</option>
+                    <option value="none">{% trans "without variations" %}</option>
+                </select>
+                <select class="form-control form-control-sm" id="mxSort">
+                    <option value="recent">{% trans "most recent first" %}</option>
+                    <option value="name">{% trans "by name" %}</option>
+                    <option value="space">{% trans "by space used" %}</option>
+                </select>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="mxExpand"></button>
+                <small class="text-muted ml-auto" id="mxShown"></small>
+            </div>
+            <div id="mxList" class="nx-tree" role="tree"></div>
+        {% endif %}
+
+        <hr>
+        <small class="text-muted">{% trans "Only teacher registered in a discipline and in a classroom" %}. {% trans "Contact your discipline coordinator" %}</small>
     </div>
+
+    {% if user.groups.all.0.name == 'professor' %}
+    <script>
+    (function ($) {
+        var EX = JSON.parse(document.getElementById('mxData').textContent);
+        var T = {
+            exams: "{% filter escapejs %}{% trans "exams" %}{% endfilter %}",
+            disciplines: "{% filter escapejs %}{% trans "disciplines" %}{% endfilter %}",
+            stored: "{% filter escapejs %}{% trans "of variations stored" %}{% endfilter %}",
+            orphans: "{% filter escapejs %}{% trans "without classroom" %}{% endfilter %}",
+            expiredRooms: "{% filter escapejs %}{% trans "with expired classroom" %}{% endfilter %}",
+            freeable: "{% filter escapejs %}{% trans "can be freed" %}{% endfilter %}",
+            freeableTip: "{% filter escapejs %}{% trans "Variations of exams without an active classroom: they can be deleted without risk (grades are kept). Click to show only these." %}{% endfilter %}",
+            filterTip: "{% filter escapejs %}{% trans "Click to show only these" %}{% endfilter %}",
+            noDisc: "{% filter escapejs %}{% trans "No discipline" %}{% endfilter %}",
+            noInst: "{% filter escapejs %}{% trans "No institute / course" %}{% endfilter %}",
+            flowN: "{% filter escapejs %}{% trans "Flow {n}" %}{% endfilter %}",
+            corrected: "{% filter escapejs %}{% trans "{n} corrected" %}{% endfilter %}",
+            notCorrected: "{% filter escapejs %}{% trans "not corrected" %}{% endfilter %}",
+            variations: "{% filter escapejs %}{% trans "{n} var." %}{% endfilter %}",
+            expired: "{% filter escapejs %}{% trans "expired" %}{% endfilter %}",
+            validUntil: "{% filter escapejs %}{% trans "valid until {d}" %}{% endfilter %}",
+            orphanTip: "{% filter escapejs %}{% trans "This exam has no classroom (its old classroom was deleted). Choose a new classroom in Classrooms List and save, or use Reapply to create a new exam from this one." %}{% endfilter %}",
+            open: "{% filter escapejs %}{% trans "Open" %}{% endfilter %}",
+            preview: "{% filter escapejs %}{% trans "Preview" %}{% endfilter %}",
+            reapply: "{% filter escapejs %}{% trans "Reapply" %}{% endfilter %}",
+            reapplyTip: "{% filter escapejs %}{% trans "Reapply: create a new exam for another classroom, copied from this one (the original keeps its classroom, grades and variations)" %}{% endfilter %}",
+            details: "{% filter escapejs %}{% trans "Details" %}{% endfilter %}",
+            del: "{% filter escapejs %}{% trans "Delete" %}{% endfilter %}",
+            expandAll: "{% filter escapejs %}{% trans "expand all" %}{% endfilter %}",
+            collapseAll: "{% filter escapejs %}{% trans "collapse all" %}{% endfilter %}",
+            shown: "{% filter escapejs %}{% trans "{n} of {t}" %}{% endfilter %}",
+            none: "{% filter escapejs %}{% trans "No exam matches the filters." %}{% endfilter %}",
+            empty: "{% filter escapejs %}{% trans "You have no exams yet. Create the first one: it takes three steps." %}{% endfilter %}"
+        };
+        T.nDiscs = "{% filter escapejs %}{% trans "{n} disciplines" %}{% endfilter %}";
+        T.oneDisc = "{% filter escapejs %}{% trans "1 discipline" %}{% endfilter %}";
+        T.nExams = "{% filter escapejs %}{% trans "{n} exams" %}{% endfilter %}";
+        T.oneExam = "{% filter escapejs %}{% trans "1 exam" %}{% endfilter %}";
+        T.noVarFlow1 = "{% filter escapejs %}{% trans "Flow 1 has no variations (only the answer sheet)." %}{% endfilter %}";
+        T.createVar = "{% filter escapejs %}{% trans "Create" %}{% endfilter %}";
+        T.createVarTip = "{% filter escapejs %}{% trans "Opens the exam at Create-Variations (needed to print). Each variation takes space: one per student is enough." %}{% endfilter %}";
+        T.largestFirst = "{% filter escapejs %}{% trans "The exams that take most space first" %}{% endfilter %}";
+        T.spaceHelp = "{% filter escapejs %}{% trans "Why delete variations? Click to read" %}{% endfilter %}";
+        T.freeVar = "{% filter escapejs %}{% trans "Delete variations" %}{% endfilter %}";
+        T.freeActiveTip = "{% filter escapejs %}{% trans "The exam still has an active classroom: delete only if the exam was already corrected, or if it was not printed yet. Grades and answers are kept." %}{% endfilter %}";
+        T.confirmActive = "{% filter escapejs %}{% trans "ATTENTION: this exam still has an active classroom. If the sheets were printed and not corrected yet, they can no longer be read after this." %}{% endfilter %}";
+        T.confirmUncorr = "{% filter escapejs %}{% trans "No student of this exam was corrected yet." %}{% endfilter %}";
+        T.freeTip = "{% filter escapejs %}{% trans "Deletes the variations of this archived exam. The grades and the answers of the students are kept; to print again, Create Variations draws new ones (old printed sheets can no longer be read)." %}{% endfilter %}";
+        T.confirmFree = "{% filter escapejs %}{% trans "Delete the {n} variations of the exam {name} ({size})? The grades and the answers of the students are kept. Old printed sheets can no longer be corrected; to print again, Create Variations draws new ones." %}{% endfilter %}";
+        T.netErr = "{% filter escapejs %}{% trans "Network error. Try again." %}{% endfilter %}";
+        var FL = {answ: ['📄', 1], both: ['📝', 2], ques: ['✍️', 3]};
+        var F = {q: '', flow: '', year: '', sort: 'recent', only: '', space: ''};
+        var TOP10 = {};
+        EX.filter(function (e) { return e.kb > 0; }).sort(function (a, b) { return b.kb - a.kb; }).slice(0, 10).forEach(function (e) { TOP10[e.id] = 1; });
+        var KEY = 'mctest.myexams.open';
+        var openSet = {};
+        try { openSet = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+        function save() { try { localStorage.setItem(KEY, JSON.stringify(openSet)); } catch (e) {} }
+        function esc(t) { return $('<div>').text(t == null ? '' : String(t)).html(); }
+        function fmt(t, o) { return t.replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
+        function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+        function dmy(d) { return d ? d.split('-').reverse().join('/') : ''; }
+        var LANG = document.documentElement.lang || undefined;
+        function mb(kb) { return kb >= 1024 ? (kb / 1024).toLocaleString(LANG, {maximumFractionDigits: 1}) + ' MB' : (kb ? kb.toLocaleString(LANG) + ' KB' : '—'); }
+
+        // ---- stats (also quick filters)
+        function stats() {
+            var discs = {}, kb = 0, orph = 0, exp = 0, fkb = 0, fn = 0;
+            EX.forEach(function (e) { discs[e.disc_id] = 1; kb += e.kb; if (e.orphan) orph++; if (e.expired) exp++; if (e.freeable) { fkb += e.kb; fn++; } });
+            function st(k, html, tip) {
+                return '<span class="mx-stat' + (k ? ' btnlike' + (F.only === k ? ' on' : '') : '') + '"' + (k ? ' data-only="' + k + '" role="button" tabindex="0"' : '') +
+                    (tip ? ' title="' + esc(tip) + '"' : '') + '>' + html + '</span>';
+            }
+            $('#mxStats').html(
+                st('', '<b>' + EX.length + '</b>' + esc(T.exams)) +
+                st('', '<b>' + Object.keys(discs).length + '</b>' + esc(T.disciplines)) +
+                st('help', '💾 <b>' + mb(kb) + '</b>' + esc(T.stored) + ' <span style="color:#4e5bd6">ⓘ</span>', T.spaceHelp) +
+                (orph ? st('orphan', '📦 <b>' + orph + '</b>' + esc(T.orphans), T.filterTip) : '') +
+                (exp ? st('expired', '⚠️ <b>' + exp + '</b>' + esc(T.expiredRooms), T.filterTip) : '') +
+                (fn ? st('freeable', '🧹 <b>' + mb(fkb) + '</b>' + esc(T.freeable) + ' (' + fn + ')', T.freeableTip) : ''));
+        }
+
+        function pass(e) {
+            var q = norm(F.q);
+            if (q && norm([e.name, '#' + e.id, e.disc, e.disc_code, e.course, e.inst].concat(e.rooms.map(function (r) { return r.code; })).join(' ')).indexOf(q) < 0) return false;
+            if (F.flow && e.flow !== F.flow) return false;
+            if (F.year && (e.date || '').slice(0, 4) !== F.year) return false;
+            if (F.space === 'has' && !e.var_n) return false;
+            if (F.space === 'none' && e.var_n) return false;
+            if ((F.space === '1' || F.space === '5') && e.kb < +F.space * 1024) return false;
+            if (F.space === 'top10' && !TOP10[e.id]) return false;
+            if (F.only === 'orphan' && !e.orphan) return false;
+            if (F.only === 'expired' && !e.expired) return false;
+            if (F.only === 'freeable' && !e.freeable) return false;
+            return true;
+        }
+        function sorter(a, b) {
+            if (F.sort === 'name') return a.name.localeCompare(b.name);
+            if (F.sort === 'space') return b.kb - a.kb;
+            return (b.date || '').localeCompare(a.date || '') || b.id - a.id;
+        }
+
+        // 💾 variations: what takes space. ⚙️ create / 🔄 recreate open the exam at Create-Variations (the slow step
+        // is never started from here); 🧹 frees them when the exam has no active classroom.
+        function varCell(e, base) {
+            if (e.flow === 'answ') return '<span title="' + esc(T.noVarFlow1) + '">—</span>';
+            if (!e.var_n) return (e.orphan ? '—' : '<a class="btn btn-outline-secondary py-0 px-2" style="font-size:12px" href="' + base + '&start=variations" title="' + esc(T.createVarTip) + '">⚙️ ' + esc(T.createVar) + '</a>');
+            var h = '💾 ' + mb(e.kb) + ' · ' + esc(fmt(T.variations, {n: e.var_n})) + '<br>';
+            return h + '<button type="button" class="btn ' + (e.freeable ? 'btn-danger' : 'btn-outline-danger') + ' py-0 px-2 mx-free" style="font-size:12px;white-space:nowrap" data-id="' + e.id + '" title="' +
+                esc(e.freeable ? T.freeTip : T.freeActiveTip) + '">🗑️ ' + esc(T.freeVar) + '</button>';
+        }
+        function row(e, q, withDisc) {
+            var fl = FL[e.flow] || ['❔', '?'], base = '/exam/exam/' + e.id + '/update/?version=5.4';
+            var rooms = e.rooms.map(function (r) {
+                return '<a class="mx-room' + (r.expired ? ' exp' : '') + '" href="/course/classroom/' + r.id + '" title="' + esc(r.period + (r.until ? ' · ' + (r.expired ? T.expired : fmt(T.validUntil, {d: dmy(r.until)})) : '')) + '">' +
+                    (r.expired ? '⚠️ ' : '') + hl(r.code, q) + '</a>';
+            }).join('') || '<a class="mx-tag gray" href="/exam/exam/create/?from=' + e.id + '" title="' + esc(T.orphanTip) + '">📦 ' + esc(T.orphans) + ' · ♻️</a>';
+            return '<div class="mx-row">' +
+                '<div class="n"><a href="' + base + '">' + hl(e.name || '#' + e.id, q) + '</a>' +
+                '<div class="m">#' + e.id + (e.date ? ' · ' + dmy(e.date) : '') + ' · ' + fl[0] + ' ' + esc(fmt(T.flowN, {n: fl[1]})) + '</div>' +
+                (withDisc ? '<div class="m">📘 ' + hl(e.disc || T.noDisc, q) + '</div>' : '') + '</div>' +
+                '<div>' + rooms + '</div>' +
+                '<div class="m">' + (e.corrected ? '✔ ' + esc(fmt(T.corrected, {n: e.corrected})) : esc(T.notCorrected)) + '</div>' +
+                '<div class="m mx-kb">' + varCell(e, base) + '</div>' +
+                '<div class="mx-act">' +
+                '<a class="btn btn-outline-primary" href="' + base + '">✏️ ' + esc(T.open) + '</a>' +
+                '<a class="btn btn-outline-secondary" href="' + base + '&start=preview" title="' + esc(T.preview) + '">👁️</a>' +
+                '<a class="btn btn-outline-success" href="/exam/exam/create/?from=' + e.id + '" title="' + esc(T.reapplyTip) + '">♻️ ' + esc(T.reapply) + '</a>' +
+                '<a class="btn btn-outline-info" href="/exam/exam/' + e.id + '" title="' + esc(T.details) + '">ℹ️</a>' +
+                '<a class="btn btn-outline-danger" href="/exam/exam/' + e.id + '/delete/" title="' + esc(T.del) + '">🗑️</a>' +
+                '</div></div>';
+        }
+
+        function hl(t, q) {   // highlight the search, as in New exam
+            t = String(t || ''); if (!q) return esc(t);
+            var i = norm(t).indexOf(q); if (i < 0) return esc(t);
+            return esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length));
+        }
+        function cnt(nd, ne, kb) {
+            return '<span class="nx-cnt">' + (nd != null ? esc(fmt(nd === 1 ? T.oneDisc : T.nDiscs, {n: nd})) + ' · ' : '') +
+                esc(fmt(ne === 1 ? T.oneExam : T.nExams, {n: ne})) + (kb ? ' · 💾 ' + mb(kb) : '') + '</span>';
+        }
+        function render() {
+            var sum = function (a) { return a.reduce(function (s, e) { return s + e.kb; }, 0); };
+            var list = EX.filter(pass).sort(sorter), q = norm(F.q), anyFilter = q || F.flow || F.year || F.only || F.space;
+            var nd = {};
+            list.forEach(function (e) { nd[e.disc_id] = 1; });
+            var ndn = Object.keys(nd).length;
+            $('#mxShown').text(fmt(ndn === 1 ? T.oneDisc : T.nDiscs, {n: ndn}) + ' · ' + fmt(T.shown, {n: list.length, t: EX.length}));
+            if (!EX.length) { $('#mxList').html('<div class="mx-empty">' + esc(T.empty) + '</div>'); return; }
+            if (!list.length) { $('#mxList').html('<div class="mx-empty">' + esc(T.none) + '</div>'); return; }
+            if (F.sort === 'space') {   // by space: one flat list, the largest first, whatever the discipline
+                $('#mxList').html('<div class="nx-tn l0 open" style="cursor:default">💾 ' + esc(T.largestFirst) + cnt(null, list.length, sum(list)) + '</div>' +
+                    '<div class="mx-exams" style="margin-left:8px">' + list.map(function (e) { return row(e, q, true); }).join('') + '</div>');
+                return;
+            }
+            // 🏛️ institute ▸ 🎓 course ▸ 📘 discipline ▸ exams
+            var tree = {};
+            list.forEach(function (e) {
+                var I = tree[e.inst] = tree[e.inst] || {}, C = I[e.course] = I[e.course] || {};
+                (C[e.disc_id] = C[e.disc_id] || []).push(e);
+            });
+            var few = list.length <= 12, h = '';
+            Object.keys(tree).sort(function (a, b) { return (a === '') - (b === '') || a.localeCompare(b); }).forEach(function (iN) {
+                var I = tree[iN], iKey = 'i:' + iN, iEx = [], iD = 0, ih = '';
+                Object.keys(I).sort(function (a, b) { return (a === '') - (b === '') || a.localeCompare(b); }).forEach(function (cN) {
+                    var C = I[cN], cKey = 'c:' + iN + '|' + cN, cEx = [], ch = '';
+                    Object.keys(C).sort(function (a, b) { return (C[a][0].disc || '~').localeCompare(C[b][0].disc || '~'); }).forEach(function (dk) {
+                        var ex = C[dk], d = ex[0], dKey = 'd:' + dk, open = anyFilter || few || openSet[dKey];
+                        var orph = ex.filter(function (e) { return e.orphan; }).length;
+                        cEx = cEx.concat(ex);
+                        ch += '<div class="nx-tn l2' + (open ? ' open' : '') + '" role="treeitem" tabindex="0" aria-expanded="' + !!open + '" data-node="' + esc(dKey) + '"><span class="nx-car">▸</span>📘 <span>' +
+                            hl(d.disc || T.noDisc, q) + (d.disc_code ? ' <span class="nx-code">· ' + hl(d.disc_code, q) + '</span>' : '') + '</span>' +
+                            (orph ? ' <span class="mx-tag gray" title="' + esc(T.orphanTip) + '">📦 ' + orph + '</span>' : '') + cnt(null, ex.length, sum(ex)) + '</div>' +
+                            (open ? '<div class="mx-exams">' + ex.map(function (e) { return row(e, q); }).join('') + '</div>' : '');
+                    });
+                    var nD = Object.keys(C).length, cOpen = anyFilter || openSet[cKey] !== false;
+                    iEx = iEx.concat(cEx); iD += nD;
+                    ih += '<div class="nx-tn l1' + (cOpen ? ' open' : '') + '" role="treeitem" tabindex="0" aria-expanded="' + !!cOpen + '" data-node="' + esc(cKey) + '"><span class="nx-car">▸</span>🎓 ' +
+                        hl(cN || '—', q) + cnt(nD, cEx.length, sum(cEx)) + '</div>' + (cOpen ? ch : '');
+                });
+                var iOpen = anyFilter || openSet[iKey] !== false;
+                h += '<div class="nx-tn l0' + (iOpen ? ' open' : '') + '" role="treeitem" tabindex="0" aria-expanded="' + !!iOpen + '" data-node="' + esc(iKey) + '"><span class="nx-car">▸</span>🏛️ ' +
+                    hl(iN || T.noInst, q) + cnt(iD, iEx.length, sum(iEx)) + '</div>' + (iOpen ? ih : '');
+            });
+            $('#mxList').html(h);
+        }
+
+        // years
+        var ys = {};
+        EX.forEach(function (e) { if (e.date) ys[e.date.slice(0, 4)] = 1; });
+        Object.keys(ys).sort().reverse().forEach(function (y) { $('#mxYear').append('<option>' + y + '</option>'); });
+
+        $('#mxList').on('click keydown', '.nx-tn', function (e) {
+            if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ' && e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+            e.preventDefault();
+            var k = $(this).data('node'), was = $(this).hasClass('open');
+            openSet[k] = e.key === 'ArrowRight' ? true : e.key === 'ArrowLeft' ? false : !was; save(); render();
+            $('#mxList .nx-tn').filter(function () { return $(this).data('node') === k; }).focus();
+        });
+        $('#mxList').on('click', '.mx-free', function (ev) {
+            ev.stopPropagation();
+            var id = +$(this).data('id'), e = EX.filter(function (x) { return x.id === id; })[0], $b = $(this);
+            if (!e) return;
+            var msg = fmt(T.confirmFree, {n: e.var_n, name: '“' + e.name + '”', size: mb(e.kb)});
+            if (e.active) msg = '⚠️ ' + T.confirmActive + (e.corrected ? '' : ' ' + T.confirmUncorr) + '\n\n' + msg;
+            if (!window.confirm(msg)) return;
+            $b.prop('disabled', true);
+            $.ajax({url: '/exam/exam/' + id + '/free-variations/', method: 'POST', contentType: 'application/json', data: '{}',
+                    headers: {'X-CSRFToken': $('input[name=csrfmiddlewaretoken]').first().val()}})
+                .done(function (r) {
+                    if (!r.ok) { alertBox('⚠️ ' + r.error); $b.prop('disabled', false); return; }
+                    e.var_n = 0; e.kb = 0; e.freeable = false; alertBox('🧹 ' + r.message, true); stats(); render();
+                }).fail(function () { alertBox('⚠️ ' + T.netErr); $b.prop('disabled', false); });
+        });
+        function alertBox(msg, ok) {
+            $('#mxMsg').remove();
+            $('<div id="mxMsg" class="alert ' + (ok ? 'alert-success' : 'alert-warning') + ' mt-2 mb-0">' + esc(msg) + '</div>').insertAfter('.mx-bar');
+        }
+        $('#mxStats').on('click keydown', '[data-only]', function (e) {
+            if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault(); var k = $(this).data('only');
+            if (k === 'help') { $('#mxSpaceHelp').slideToggle(150); return; }
+            F.only = F.only === k ? '' : k; stats(); render();
+        });
+        $('#mxQ').on('input', function () { F.q = this.value; render(); });
+        $('#mxSpace').on('change', function () {   // filtering by space: show the largest first
+            F.space = this.value;
+            if (F.space && F.space !== 'none') $('#mxSort').val('space');
+            $('#mxSort').trigger('change');
+        });
+        $('#mxFlow, #mxYear, #mxSort').on('change', function () { F.flow = $('#mxFlow').val(); F.year = $('#mxYear').val(); F.sort = $('#mxSort').val(); render(); });
+        $('#mxExpand').text(T.expandAll).on('click', function () {
+            var all = !$(this).data('all');
+            EX.forEach(function (e) { openSet['i:' + e.inst] = all; openSet['c:' + e.inst + '|' + e.course] = all; openSet['d:' + e.disc_id] = all; });
+            save(); $(this).data('all', all).text(all ? T.collapseAll : T.expandAll); render();
+        });
+        stats(); render();
+        $('#mxQ').focus();
+    })(window.jQuery);
+    </script>
+    {% endif %}
 {% endblock %}
-
-

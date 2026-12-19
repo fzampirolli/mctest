@@ -1,0 +1,329 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% block content %}
+    {% include "exam/_tree_list_css.html" %}
+    <style>
+        .qc-wrap { max-width: 1080px; }
+        .qc-grid { display: grid; grid-template-columns: 1fr 300px; gap: 18px; align-items: start; }
+        @media (max-width: 900px) { .qc-grid { grid-template-columns: 1fr; } }
+        .qc-step { background: #fff; border: 1px solid #e3e6f0; border-radius: 14px; margin-bottom: 14px; }
+        .qc-step > .h { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #eef0f4; }
+        .qc-step > .h .n { width: 26px; height: 26px; border-radius: 50%; background: #667eea; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+        .qc-step.done > .h .n { background: #28a745; }
+        .qc-step > .h b { font-size: 16px; }
+        .qc-step > .h .r { margin-left: auto; font-size: 13px; color: #6c757d; }
+        .qc-step > .b { padding: 14px 16px; }
+        .qc-lbl { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; display: block; }
+        .qc-help { font-size: 12.5px; color: #6c757d; }
+        .qc-crumb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid #cfd5fb; background: #f7f8ff; border-radius: 10px; font-size: 14px; }
+        .qc-crumb .btn { margin-left: auto; }
+        .qc-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+        .qc-card { border: 2px solid #e3e6f0; border-radius: 12px; padding: 12px 14px; cursor: pointer; background: #fff; transition: border-color .15s, box-shadow .15s; }
+        .qc-card:hover { border-color: #a9b3f5; }
+        .qc-card.on { border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, .2); }
+        .qc-card .ic { font-size: 22px; }
+        .qc-card h6 { font-weight: 700; margin: 4px 0; }
+        .qc-card p { font-size: 12.5px; color: #6c757d; margin: 0; }
+        .qc-diff { display: flex; gap: 6px; flex-wrap: wrap; }
+        .qc-diff button { border: 1.5px solid #d0d5e6; background: #fff; border-radius: 999px; padding: 4px 12px; font-size: 13px; color: #495057; }
+        .qc-diff button.on { border-color: #667eea; background: #667eea; color: #fff; }
+        .qc-diff button .d { letter-spacing: 1px; }
+        .qc-side { position: sticky; top: 12px; background: #fff; border: 1px solid #e3e6f0; border-radius: 14px; padding: 14px 16px; }
+        .qc-side h6 { font-weight: 700; }
+        .qc-side dl { font-size: 13px; margin-bottom: 10px; }
+        .qc-side dt { font-size: 11px; text-transform: uppercase; color: #8a93a8; letter-spacing: .03em; margin-top: 6px; }
+        .qc-side dd { margin: 0; }
+        .qc-next { background: linear-gradient(135deg, #eef0fd, #f6effd); border: 1px solid #d9dcf7; border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-top: 12px; }
+        .qc-next ul { padding-left: 18px; margin: 4px 0 0; }
+        .qc-miss { color: #c0392b; font-size: 12.5px; }
+        .qc-tree { max-height: 360px; overflow: auto; margin-top: 8px; }
+        .nx-tn.l3 { padding-left: 74px; font-size: 13.5px; }
+        .nx-tn.l3.last { box-shadow: inset 3px 0 0 #667eea; }
+        .q-b { display: inline-block; font-size: 11px; border-radius: 6px; padding: 0 6px; border: 1px solid #dee2e6; vertical-align: middle; }
+        .q-b.qm { background: #e8f0fe; border-color: #b6cdfb; color: #1a56db; }
+        .q-b.qt { background: #f3e8ff; border-color: #d8b4fe; color: #7e22ce; }
+        .qc-more summary { cursor: pointer; font-weight: 600; font-size: 13.5px; color: #4e5bd6; }
+        body.dark-mode .qc-step, body.dark-mode .qc-side, body.dark-mode .qc-card, body.dark-mode .qc-diff button { background: #1f2330; border-color: #353b4d; color: #e4e6ef; }
+        body.dark-mode .qc-step > .h { border-color: #2c3142; }
+        body.dark-mode .qc-crumb { background: #1b1f2b; border-color: #3b4270; }
+        body.dark-mode .qc-next { background: #1b1f2b; border-color: #3b4270; }
+        body.dark-mode .qc-diff button.on { background: #667eea; color: #fff; }
+    </style>
+
+    <div class="container qc-wrap mb-5">
+        <div class="mx-head">
+            <h4>➕ {% trans "Create a new Question" %}</h4>
+            <a href="?version=5.3" class="btn btn-sm btn-outline-secondary ml-auto" title="{% trans "The previous screen, with all the fields" %}">{% trans "version 5.3" %}</a>
+        </div>
+        <p class="text-muted mb-3">{% trans "Only the essentials here; the question itself (statement, answers, parametric code, PDF preview and the AI assistant) is written on the next screen." %}</p>
+
+        {% if form.errors %}
+            <div class="alert alert-danger">{% for f in form %}{% for e in f.errors %}<div><b>{{ f.label }}:</b> {{ e }}</div>{% endfor %}{% endfor %}{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>
+        {% endif %}
+
+        {% if user.groups.all.0.name == 'professor' %}
+        {{ create_tree|json_script:"qcData" }}
+        <form method="post" id="qcForm" class="qc-grid" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="topic" id="qcTopic" value="{{ form.topic.value|default_if_none:'' }}">
+            <input type="hidden" name="question_type" id="qcType" value="{{ form.question_type.value|default_if_none:'' }}">
+            <input type="hidden" name="question_difficulty" id="qcDiff" value="{{ form.question_difficulty.value|default:'3' }}">
+            <input type="hidden" name="question_text" value="{{ form.question_text.value|default_if_none:'' }}">
+            <div>
+                <!-- 1: topic -->
+                <section class="qc-step" id="st1">
+                    <div class="h"><span class="n">1</span><b>{% trans "Topic" %}</b><span class="r" id="st1r"></span></div>
+                    <div class="b">
+                        <div id="qcPick">
+                            <div class="d-flex align-items-center flex-wrap" style="gap:8px 12px">
+                                <input type="search" class="form-control form-control-sm" id="qcSearch" style="max-width:340px" placeholder="{% trans "Search institute, course, discipline or topic..." %}">
+                                <small class="text-muted" id="qcCount"></small>
+                                <a href="{% url 'topic:topic-create' %}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary ml-auto"
+                                   title="{% trans "Opens Create topic in a new tab; then come back and reload this page" %}">➕ {% trans "New topic" %}</a>
+                            </div>
+                            <div id="qcLast" class="mt-2"></div>
+                            <div id="qcTree" class="nx-tree qc-tree" role="tree"></div>
+                        </div>
+                        <div id="qcCrumb" class="qc-crumb" style="display:none"></div>
+                        <div class="qc-help mt-2">{% trans "The exam chooses topics and draws the questions from them: put the question in the topic of the content it assesses." %}</div>
+                    </div>
+                </section>
+
+                <!-- 2: type -->
+                <section class="qc-step" id="st2">
+                    <div class="h"><span class="n">2</span><b>{% trans "Type" %}</b><span class="r" id="st2r"></span></div>
+                    <div class="b">
+                        <div class="qc-cards" role="radiogroup">
+                            <div class="qc-card" data-type="QM" role="radio" tabindex="0">
+                                <div class="ic">🔘</div><h6>{% trans "Multiple choice" %} <span class="q-b qm">QM</span></h6>
+                                <p>{% trans "Corrected by the answer sheet. The first alternative is always the correct one; the MCTest shuffles them in each exam." %}</p>
+                            </div>
+                            <div class="qc-card" data-type="QT" role="radio" tabindex="0">
+                                <div class="ic">✍️</div><h6>{% trans "Text" %} <span class="q-b qt">QT</span></h6>
+                                <p>{% trans "Dissertative, corrected by hand. With test cases it becomes a programming exercise (VPL, corrected automatically in Moodle)." %}</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3: description and difficulty -->
+                <section class="qc-step" id="st3">
+                    <div class="h"><span class="n">3</span><b>{% trans "Short description and difficulty" %}</b><span class="r" id="st3r"></span></div>
+                    <div class="b">
+                        <label class="qc-lbl" for="qcShort">{% trans "Short Description" %}</label>
+                        <input type="text" class="form-control" name="question_short_description" id="qcShort" maxlength="50"
+                               value="{{ form.question_short_description.value|default_if_none:'' }}" placeholder="{% trans "e.g. matrix sum, average of N values" %}" autocomplete="off">
+                        <div class="qc-help mt-1">{% trans "Only you see it: it identifies the question in the lists (up to 50 characters)." %} <span id="qcShortN"></span></div>
+
+                        <label class="qc-lbl mt-3">{% trans "Difficulty" %}</label>
+                        <div class="qc-diff" id="qcDiffBtns" role="radiogroup"></div>
+                        <div class="qc-help mt-1">{% trans "The exam asks for how many questions of each difficulty; every variation gets the same amount of each one, so the students are treated fairly." %}</div>
+
+                        <details class="qc-more mt-3">
+                            <summary>{% trans "More options (optional)" %}</summary>
+                            <div class="row mt-2">
+                                <div class="col-md-6">
+                                    <label class="qc-lbl" for="qcGroup">🧩 {% trans "Group" %}</label>
+                                    <input type="text" class="form-control form-control-sm" name="question_group" id="qcGroup" maxlength="50" value="{{ form.question_group.value|default_if_none:'' }}">
+                                    <div class="qc-help">{% trans "Questions of the same group are alternatives of each other: at most one question per group is drawn in each variation. Use it for versions of the same question." %}</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="qc-lbl" for="id_question_bloom_taxonomy">🌱 {% trans "Bloom Taxonomy" %}</label>
+                                    {{ form.question_bloom_taxonomy }}
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                </section>
+            </div>
+
+            <!-- summary and next step -->
+            <aside class="qc-side">
+                <h6>📋 {% trans "Summary" %}</h6>
+                <dl id="qcSum"></dl>
+                <div class="qc-miss" id="qcMiss"></div>
+                <label class="qc-lbl mt-2">{% trans "Then, on the question screen" %}</label>
+                <div class="custom-control custom-radio">
+                    <input type="radio" class="custom-control-input" name="start" id="stAI" value="ai" checked>
+                    <label class="custom-control-label" for="stAI">🤖 {% trans "ask the AI to write a first version" %}</label>
+                </div>
+                <div class="custom-control custom-radio">
+                    <input type="radio" class="custom-control-input" name="start" id="stText" value="text">
+                    <label class="custom-control-label" for="stText">✍️ {% trans "write the statement myself" %}</label>
+                </div>
+                <button type="submit" class="btn btn-success btn-block btn-lg mt-3" id="qcGo">✨ {% trans "Create and open the question" %}</button>
+                <div class="qc-help text-center mt-1">Ctrl+Enter</div>
+                <div class="qc-next">
+                    <b>{% trans "On the next screen" %}</b>
+                    <ul>
+                        <li>{% trans "statement in LaTeX, with live preview in PDF" %}</li>
+                        <li>{% trans "alternatives (QM) or test cases (VPL)" %}</li>
+                        <li>{% trans "parametric code in Python ([[def: ...]])" %}</li>
+                        <li>🤖 {% trans "AI assistant: create, improve, distractors, follow a model" %}</li>
+                    </ul>
+                </div>
+                <div class="text-center mt-2"><a href="{% url 'topic:myquestions-list' %}" class="small">{% trans "Back" %}</a> ·
+                    <a href="{% url 'main:According' %}" class="small">{% trans "According" %}</a></div>
+            </aside>
+        </form>
+
+        <script>
+        (function ($) {
+            var D = JSON.parse(document.getElementById('qcData').textContent);
+            var T = {
+                nTopics: "{% filter escapejs %}{% trans "{n} topics" %}{% endfilter %}",
+                oneTopic: "{% filter escapejs %}{% trans "1 topic" %}{% endfilter %}",
+                nDiscs: "{% filter escapejs %}{% trans "{n} disciplines" %}{% endfilter %}",
+                oneDisc: "{% filter escapejs %}{% trans "1 discipline" %}{% endfilter %}",
+                mineN: "{% filter escapejs %}{% trans "{n} of yours" %}{% endfilter %}",
+                none: "{% filter escapejs %}{% trans "No discipline or topic matches the search." %}{% endfilter %}",
+                noTopics: "{% filter escapejs %}{% trans "No topic in this discipline yet: create one (➕ New topic)." %}{% endfilter %}",
+                last: "{% filter escapejs %}{% trans "used last time" %}{% endfilter %}",
+                change: "{% filter escapejs %}{% trans "change" %}{% endfilter %}",
+                topic: "{% filter escapejs %}{% trans "Topic" %}{% endfilter %}",
+                type: "{% filter escapejs %}{% trans "Type" %}{% endfilter %}",
+                desc: "{% filter escapejs %}{% trans "Short Description" %}{% endfilter %}",
+                diff: "{% filter escapejs %}{% trans "Difficulty" %}{% endfilter %}",
+                missing: "{% filter escapejs %}{% trans "Missing:" %}{% endfilter %}",
+                mTopic: "{% filter escapejs %}{% trans "choose the topic" %}{% endfilter %}",
+                mType: "{% filter escapejs %}{% trans "choose the type" %}{% endfilter %}",
+                mDesc: "{% filter escapejs %}{% trans "write the short description" %}{% endfilter %}",
+                qm: "{% filter escapejs %}{% trans "Multiple choice" %}{% endfilter %}",
+                qt: "{% filter escapejs %}{% trans "Text" %}{% endfilter %}",
+                d: ["", "{% filter escapejs %}{% trans "very easy" %}{% endfilter %}", "{% filter escapejs %}{% trans "easy" %}{% endfilter %}",
+                    "{% filter escapejs %}{% trans "medium" %}{% endfilter %}", "{% filter escapejs %}{% trans "difficult" %}{% endfilter %}",
+                    "{% filter escapejs %}{% trans "very difficult" %}{% endfilter %}"]
+            };
+            var LAST = 'mctest.qcreate.lastTopic', openSet = {}, S = {topic: +$('#qcTopic').val() || 0, type: $('#qcType').val(), diff: $('#qcDiff').val() || '3'};
+            function esc(t) { return $('<div>').text(t == null ? '' : String(t)).html(); }
+            function fmt(t, o) { return t.replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
+            function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+            function hl(t, q) {
+                t = String(t || ''); if (!q) return esc(t);
+                var i = norm(t).indexOf(q); if (i < 0) return esc(t);
+                return esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length));
+            }
+            function findTopic(id) {
+                for (var i = 0; i < D.length; i++) for (var j = 0; j < D[i].topics.length; j++) if (D[i].topics[j].id === id) return {d: D[i], t: D[i].topics[j]};
+                return null;
+            }
+            var lastId = +(localStorage.getItem(LAST) || 0);
+
+            // ---- topic tree: 🏛️ institute ▸ 🎓 course ▸ 📘 discipline ▸ 🏷️ topic
+            function renderTree() {
+                var q = norm($.trim($('#qcSearch').val())), tree = {}, nd = 0, h = '';
+                D.forEach(function (d) {
+                    var dm = !q || norm([d.inst, d.course, d.name, d.code].join(' ')).indexOf(q) >= 0;
+                    var ts = d.topics.filter(function (t) { return dm || norm(t.name).indexOf(q) >= 0; });
+                    if (!dm && !ts.length) return;
+                    nd++;
+                    var I = tree[d.inst] = tree[d.inst] || {}; (I[d.course] = I[d.course] || []).push({d: d, ts: ts});
+                });
+                var byName = function (a, b) { return (a === '') - (b === '') || a.localeCompare(b); };
+                Object.keys(tree).sort(byName).forEach(function (iN) {
+                    var iK = 'i:' + iN, iOpen = q || openSet[iK], ih = '', iD = 0;
+                    Object.keys(tree[iN]).sort(byName).forEach(function (cN) {
+                        var cK = 'c:' + iN + '|' + cN, cOpen = q || openSet[cK], ch = '', list = tree[iN][cN];
+                        list.sort(function (a, b) { return a.d.name.localeCompare(b.d.name); }).forEach(function (x) {
+                            var dK = 'd:' + x.d.id, dOpen = q || openSet[dK];
+                            ch += '<div class="nx-tn l2' + (dOpen ? ' open' : '') + '" role="treeitem" tabindex="0" data-node="' + esc(dK) + '"><span class="nx-car">▸</span>📘 <span>' + hl(x.d.name, q) +
+                                (x.d.code ? ' <span class="nx-code">· ' + hl(x.d.code, q) + '</span>' : '') + '</span><span class="nx-cnt">' +
+                                esc(fmt(x.d.topics.length === 1 ? T.oneTopic : T.nTopics, {n: x.d.topics.length})) + '</span></div>';
+                            if (dOpen) ch += x.ts.map(function (t) {
+                                return '<div class="nx-tn l3' + (t.id === lastId ? ' last' : '') + '" role="treeitem" tabindex="0" data-topic="' + t.id + '">🏷️ ' + hl(t.name, q) +
+                                    (t.id === lastId ? ' <span class="mx-tag">' + esc(T.last) + '</span>' : '') +
+                                    '<span class="nx-cnt">' + (t.n ? esc(fmt(T.mineN, {n: t.n})) : '') + '</span></div>';
+                            }).join('') || '<div class="nx-tn l3 text-muted" style="cursor:default">' + esc(T.noTopics) + '</div>';
+                        });
+                        iD += list.length;
+                        ih += '<div class="nx-tn l1' + (cOpen ? ' open' : '') + '" role="treeitem" tabindex="0" data-node="' + esc(cK) + '"><span class="nx-car">▸</span>🎓 ' + hl(cN || '—', q) +
+                            '<span class="nx-cnt">' + esc(fmt(list.length === 1 ? T.oneDisc : T.nDiscs, {n: list.length})) + '</span></div>' + (cOpen ? ch : '');
+                    });
+                    h += '<div class="nx-tn l0' + (iOpen ? ' open' : '') + '" role="treeitem" tabindex="0" data-node="' + esc(iK) + '"><span class="nx-car">▸</span>🏛️ ' + hl(iN || '—', q) +
+                        '<span class="nx-cnt">' + esc(fmt(iD === 1 ? T.oneDisc : T.nDiscs, {n: iD})) + '</span></div>' + (iOpen ? ih : '');
+                });
+                $('#qcTree').html(h || '<div class="mx-empty">' + esc(T.none) + '</div>');
+                $('#qcCount').text(fmt(nd === 1 ? T.oneDisc : T.nDiscs, {n: nd}));
+                var L = lastId && findTopic(lastId);
+                $('#qcLast').html(L && !q ? '<button type="button" class="btn btn-sm btn-outline-primary" data-topic="' + L.t.id + '">⭐ ' + esc(T.last) + ': <b>' + esc(L.t.name) + '</b> <span class="text-muted">· ' + esc(L.d.name) + '</span></button>' : '');
+            }
+            function chooseTopic(id) {
+                var x = findTopic(id); if (!x) return;
+                S.topic = id; $('#qcTopic').val(id);
+                try { localStorage.setItem(LAST, id); } catch (e) {} lastId = id;
+                $('#qcPick').hide();
+                $('#qcCrumb').html((x.d.inst ? '🏛️ ' + esc(x.d.inst) + ' › ' : '') + (x.d.course ? '🎓 ' + esc(x.d.course) + ' › ' : '') + '📘 ' + esc(x.d.name) + ' › 🏷️ <b>' + esc(x.t.name) + '</b>' +
+                    '<button type="button" class="btn btn-sm btn-outline-primary" id="qcChange">↺ ' + esc(T.change) + '</button>').show();
+                update();
+                if (!S.type) $('#st2')[0].scrollIntoView({behavior: 'smooth', block: 'center'});
+            }
+            $('#qcTree, #qcLast').on('click keydown', '[data-node], [data-topic]', function (e) {
+                if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+                e.preventDefault();
+                var t = $(this).data('topic');
+                if (t) { chooseTopic(+t); return; }
+                var k = $(this).data('node'); openSet[k] = !openSet[k]; renderTree();
+                $('#qcTree [data-node]').filter(function () { return $(this).data('node') === k; }).focus();
+            });
+            $('#qcCrumb').on('click', '#qcChange', function () {
+                $('#qcCrumb').hide(); $('#qcPick').show();
+                var x = findTopic(S.topic);
+                if (x) { openSet['i:' + x.d.inst] = openSet['c:' + x.d.inst + '|' + x.d.course] = openSet['d:' + x.d.id] = true; }
+                renderTree(); $('#qcSearch').focus();
+            });
+            $('#qcSearch').on('input', renderTree);
+
+            // ---- type
+            $('.qc-card').on('click keydown', function (e) {
+                if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+                e.preventDefault(); S.type = $(this).data('type'); $('#qcType').val(S.type); update();
+                if (!$.trim($('#qcShort').val())) $('#qcShort').focus();
+            });
+
+            // ---- difficulty
+            function renderDiff() {
+                $('#qcDiffBtns').html([1, 2, 3, 4, 5].map(function (n) {
+                    var d = ''; for (var i = 1; i <= 5; i++) d += i <= n ? '●' : '○';
+                    return '<button type="button" role="radio" aria-checked="' + (String(n) === S.diff) + '" data-d="' + n + '" class="' + (String(n) === S.diff ? 'on' : '') + '"><span class="d">' + d + '</span> ' + n + ' · ' + esc(T.d[n]) + '</button>';
+                }).join(''));
+            }
+            $('#qcDiffBtns').on('click', 'button', function () { S.diff = String($(this).data('d')); $('#qcDiff').val(S.diff); renderDiff(); update(); });
+            $('#qcShort').on('input', update);
+            $('#id_question_bloom_taxonomy').addClass('form-control form-control-sm');
+
+            // ---- summary and missing items (in the order of the steps)
+            function update() {
+                var x = S.topic && findTopic(S.topic), sh = $.trim($('#qcShort').val()), miss = [];
+                if (!x) miss.push(T.mTopic);
+                if (!S.type) miss.push(T.mType);
+                if (!sh) miss.push(T.mDesc);
+                $('.qc-card').each(function () { $(this).toggleClass('on', $(this).data('type') === S.type).attr('aria-checked', $(this).data('type') === S.type); });
+                $('#st1').toggleClass('done', !!x); $('#st2').toggleClass('done', !!S.type); $('#st3').toggleClass('done', !!sh);
+                $('#st1r').text(x ? x.t.name : ''); $('#st2r').text(S.type ? (S.type === 'QM' ? T.qm : T.qt) : ''); $('#st3r').text(sh);
+                $('#qcShortN').text(sh.length + '/50');
+                $('#qcSum').html(
+                    '<dt>' + esc(T.topic) + '</dt><dd>' + (x ? '🏷️ ' + esc(x.t.name) + '<br><small class="text-muted">' + esc(x.d.name) + '</small>' : '—') + '</dd>' +
+                    '<dt>' + esc(T.type) + '</dt><dd>' + (S.type ? (S.type === 'QM' ? '🔘 ' + esc(T.qm) : '✍️ ' + esc(T.qt)) : '—') + '</dd>' +
+                    '<dt>' + esc(T.desc) + '</dt><dd>' + (sh ? esc(sh) : '—') + '</dd>' +
+                    '<dt>' + esc(T.diff) + '</dt><dd>' + S.diff + ' · ' + esc(T.d[+S.diff]) + '</dd>');
+                $('#qcMiss').html(miss.length ? '<b>' + esc(T.missing) + '</b> ' + miss.map(esc).join(' · ') : '');
+                $('#qcGo').prop('disabled', miss.length > 0);
+            }
+            $('#qcForm').on('submit', function (e) { if ($('#qcGo').prop('disabled')) e.preventDefault(); });
+            $(document).on('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !$('#qcGo').prop('disabled')) $('#qcForm').submit(); });
+
+            // ---- start: reopen what was posted (errors), else the last topic's discipline; one discipline → open it
+            var L0 = lastId && findTopic(lastId);
+            if (L0) { openSet['i:' + L0.d.inst] = openSet['c:' + L0.d.inst + '|' + L0.d.course] = openSet['d:' + L0.d.id] = true; }
+            if (D.length === 1) { openSet['i:' + D[0].inst] = openSet['c:' + D[0].inst + '|' + D[0].course] = openSet['d:' + D[0].id] = true; }
+            renderTree(); renderDiff();
+            if (S.topic && findTopic(S.topic)) chooseTopic(S.topic);
+            update();
+            $('#qcSearch').focus();
+        })(window.jQuery);
+        </script>
+        {% else %}
+            <div class="alert alert-warning">{% trans "Only teacher registered in a discipline" %}. {% trans "Contact your discipline coordinator" %}</div>
+        {% endif %}
+    </div>
+{% endblock %}

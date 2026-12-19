@@ -1,0 +1,1007 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% block content %}
+<style>
+    .nx { max-width: 1240px; margin: 24px auto 90px; padding: 0 12px; }
+    .nx-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+    .nx-head h3 { margin: 0; font-weight: 700; }
+    .nx-lead { color: #5a6275; margin-bottom: 16px; }
+    .nx-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+    @media (max-width: 991px) { .nx-grid { grid-template-columns: 1fr; } .nx-side { position: static !important; } }
+    .nx-step { background: #fff; border: 1px solid #e3e6f0; border-radius: 12px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(30, 40, 90, .05); }
+    .nx-step.locked { opacity: .55; pointer-events: none; }
+    .nx-sh { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid #eef0f6; }
+    .nx-num { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; background: linear-gradient(135deg, #667eea, #764ba2); flex: none; }
+    .nx-step.done .nx-num { background: #28a745; }
+    .nx-sh h5 { margin: 0; font-weight: 700; font-size: 17px; }
+    .nx-sh .nx-sum { margin-left: auto; color: #5a6275; font-size: 13px; text-align: right; }
+    .nx-sb { padding: 16px 18px; }
+    .nx-lbl { font-weight: 600; font-size: 14px; margin-bottom: 4px; display: block; }
+    .nx-help { font-size: 12.5px; color: #6c757d; }
+    .nx-chip { display: inline-block; border: 1px solid #cfd5fb; background: #eef0fd; color: #4e5bd6; border-radius: 999px; padding: 1px 10px; font-size: 12.5px; margin: 2px 3px 2px 0; cursor: pointer; user-select: none; }
+    .nx-chip:hover { background: #dfe3fb; }
+    .nx-rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 8px; }
+    .nx-room { position: relative; border: 2px solid #e3e6f0; border-radius: 10px; padding: 10px 12px 9px 38px; cursor: pointer; background: #fff; transition: border-color .15s, box-shadow .15s; font-size: 13px; margin: 0; }
+    .nx-room:hover { border-color: #a9b3f5; }
+    .nx-room.on { border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, .18); background: #f7f8ff; }
+    .nx-room.off { opacity: .45; cursor: not-allowed; }
+    .nx-room input { position: absolute; left: 13px; top: 13px; width: 16px; height: 16px; }
+    .nx-room b { font-size: 14.5px; }
+    .nx-room .nx-meta { color: #6c757d; font-size: 12px; }
+    .nx-room a { position: absolute; right: 9px; top: 7px; font-size: 12px; }
+    .nx-tree { border: 1px solid #e3e6f0; border-radius: 10px; max-height: 420px; overflow: auto; padding: 4px 0; }
+    .nx-tn { display: flex; align-items: center; gap: 8px; padding: 6px 12px; cursor: pointer; user-select: none; font-size: 14px; border-radius: 6px; margin: 0 4px; }
+    .nx-tn:hover, .nx-tn:focus { background: #f1f3fd; outline: none; }
+    .nx-tn .nx-car { width: 14px; color: #8a93a8; transition: transform .15s; flex: none; text-align: center; }
+    .nx-tn.open > .nx-car { transform: rotate(90deg); }
+    .nx-tn .nx-cnt { margin-left: auto; font-size: 12px; color: #8a93a8; white-space: nowrap; }
+    .nx-tn.l0 { font-weight: 700; color: #4e5bd6; }
+    .nx-tn.l1 { padding-left: 30px; font-weight: 600; }
+    .nx-tn.l2 { padding-left: 52px; }
+    .nx-tn.l2 .nx-code { color: #8a93a8; font-size: 12px; }
+    .nx-tn.l2.empty { color: #8a93a8; }
+    .nx-tn.l2.last { box-shadow: inset 3px 0 0 #667eea; }
+    .nx-tn mark { padding: 0; background: #fff3bf; }
+    .nx-tag { font-size: 10.5px; border-radius: 999px; padding: 0 7px; background: #eef0fd; color: #4e5bd6; border: 1px solid #cfd5fb; white-space: nowrap; }
+    .nx-tag.warn { background: #fff8e1; color: #8a5a00; border-color: #ffe08a; }
+    .nx-crumb { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; background: #f7f8ff; border: 1px solid #cfd5fb; border-radius: 10px; padding: 8px 12px; font-size: 14px; }
+    .nx-crumb .sep { color: #8a93a8; }
+    .nx-crumb b { color: #4e5bd6; }
+    .nx-crumb .btn { margin-left: auto; }
+    .nx-rl { border: 1px solid #e3e6f0; border-radius: 10px; overflow: hidden; margin-top: 8px; }
+    .nx-rr { display: grid; grid-template-columns: 26px minmax(130px, 1.2fr) minmax(120px, 1.3fr) 90px minmax(100px, 1.2fr) auto; gap: 10px; align-items: center; padding: 8px 12px; border-top: 1px solid #f1f3f8; cursor: pointer; font-size: 13.5px; margin: 0; }
+    .nx-rr:first-child { border-top: none; }
+    .nx-rr:hover { background: #fafbff; }
+    .nx-rr.on { background: #f1f3fd; box-shadow: inset 3px 0 0 #667eea; }
+    .nx-rr .nx-meta { font-size: 12px; color: #6c757d; }
+    .nx-rr .nx-ex { font-size: 12px; white-space: nowrap; }
+    @media (max-width: 767px) { .nx-rr { grid-template-columns: 26px 1fr auto; } .nx-rr .hide-sm { display: none; } }
+    .nx-exl { grid-column: 2 / -1; font-size: 12.5px; margin: 2px 0 0; padding: 0; list-style: none; display: none; }
+    .nx-rr.exopen .nx-exl { display: block; }
+    .nx-exl li { display: flex; gap: 8px; padding: 1px 0; }
+    .nx-exl li span { color: #8a93a8; }
+    body.dark-mode .nx-tree, body.dark-mode .nx-rl { border-color: #353b4d; }
+    body.dark-mode .nx-tn:hover, body.dark-mode .nx-rr:hover { background: #262b44; }
+    body.dark-mode .nx-rr.on, body.dark-mode .nx-crumb { background: #262b44; border-color: #3b4270; }
+    body.dark-mode .nx-tn mark { background: #6b5a00; color: #fff; }
+    .nx-discs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nx-dc { border: 2px solid #e3e6f0; border-radius: 10px; padding: 7px 12px; cursor: pointer; background: #fff; font-size: 13.5px; margin: 0; max-width: 340px; }
+    .nx-dc:hover { border-color: #a9b3f5; }
+    .nx-dc.on { border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, .18); background: #f7f8ff; }
+    .nx-dc input { margin-right: 6px; }
+    .nx-dc small { display: block; color: #6c757d; font-size: 11.5px; padding-left: 20px; }
+    .nx-dc.empty small { color: #8a5a00; }
+    body.dark-mode .nx-dc { background: #1f2330; border-color: #353b4d; color: #e4e6ef; }
+    body.dark-mode .nx-dc.on { background: #262b44; }
+    .nx-disc { font-size: 12.5px; font-weight: 700; color: #4e5bd6; margin: 12px 0 0; text-transform: uppercase; letter-spacing: .03em; }
+    .nx-flows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 767px) { .nx-flows { grid-template-columns: 1fr; } }
+    .nx-flow { position: relative; border: 2px solid #e3e6f0; border-radius: 12px; padding: 14px 14px 12px; cursor: pointer; background: #fff; margin: 0; transition: border-color .15s, box-shadow .15s; }
+    .nx-flow:hover { border-color: #a9b3f5; }
+    .nx-flow.on { border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, .18); background: #f7f8ff; }
+    .nx-flow input { position: absolute; opacity: 0; }
+    .nx-flow .nx-ic { font-size: 28px; line-height: 1; }
+    .nx-flow h6 { font-weight: 700; margin: 6px 0 4px; font-size: 15px; }
+    .nx-flow p { font-size: 12.5px; color: #5a6275; margin: 0; }
+    .nx-flow .nx-fn { font-size: 11px; color: #8a93a8; text-transform: uppercase; letter-spacing: .04em; }
+    .nx-flow .nx-rec { position: absolute; right: 10px; top: 10px; font-size: 11px; background: #e9f7ef; color: #1e7e34; border: 1px solid #b7e1c6; border-radius: 999px; padding: 0 8px; }
+    .nx-flow .nx-warn { font-size: 12px; color: #8a5a00; margin-top: 6px; }
+    .nx-lib { border: 1px solid #cfd5fb; border-radius: 12px; background: #f7f8ff; }
+    .nx-lib-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; cursor: pointer; user-select: none; }
+    .nx-lib-h b { font-size: 15px; }
+    .nx-lib-h .nx-car { color: #8a93a8; transition: transform .15s; }
+    .nx-lib.open .nx-lib-h .nx-car { transform: rotate(90deg); }
+    .nx-lib-b { display: none; padding: 0 14px 14px; }
+    .nx-lib.open .nx-lib-b { display: block; }
+    .nx-lib-f { display: flex; gap: 8px 12px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; font-size: 13px; }
+    .nx-lib-f select, .nx-lib-f input[type=search] { width: auto; }
+    .nx-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; max-height: 440px; overflow: auto; padding: 2px; }
+    .nx-xc { background: #fff; border: 1px solid #e3e6f0; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
+    .nx-xc:hover { border-color: #a9b3f5; box-shadow: 0 2px 8px rgba(102, 126, 234, .15); }
+    .nx-xc.on { border-color: #28a745; box-shadow: 0 0 0 3px rgba(40, 167, 69, .2); }
+    .nx-xc .t { font-weight: 700; font-size: 14px; }
+    .nx-xc .m { color: #6c757d; }
+    .nx-xc .a { display: flex; gap: 6px; margin-top: auto; padding-top: 6px; }
+    .nx-fl { font-size: 11px; border-radius: 999px; padding: 0 8px; border: 1px solid #cfd5fb; background: #eef0fd; color: #4e5bd6; white-space: nowrap; }
+    .nx-chosen { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; background: #e9f7ef; border: 1px solid #b7e1c6; border-radius: 12px; font-size: 14px; }
+    .nx-chosen .ml-auto { display: flex; gap: 6px; }
+    body.dark-mode .nx-lib { background: #1b1f2b; border-color: #3b4270; }
+    body.dark-mode .nx-xc { background: #1f2330; border-color: #353b4d; color: #e4e6ef; }
+    body.dark-mode .nx-chosen { background: #1d3326; border-color: #2f6b45; }
+    .nx-copy { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #fafbfe; border: 1px dashed #cfd5fb; border-radius: 10px; padding: 9px 12px; margin-top: 12px; font-size: 13.5px; }
+    .nx-copy select { max-width: 420px; }
+    .nx-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+    .nx-row > div { min-width: 120px; }
+    .nx-n { width: 90px; }
+    .nx-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px 14px; max-height: 280px; overflow: auto; border: 1px solid #eef0f6; border-radius: 8px; padding: 8px 10px; }
+    .nx-topics label { display: flex; align-items: baseline; gap: 7px; margin: 0; font-size: 13.5px; cursor: pointer; }
+    .nx-topics small { color: #8a93a8; white-space: nowrap; }
+    .nx-diff { display: grid; grid-template-columns: repeat(5, minmax(84px, 1fr)) minmax(150px, 1.4fr); gap: 8px; }
+    @media (max-width: 767px) { .nx-diff { grid-template-columns: repeat(3, 1fr); } }
+    .nx-d { border: 1px solid #e3e6f0; border-radius: 8px; padding: 7px 8px 6px; text-align: center; }
+    .nx-d label { font-size: 12px; color: #5a6275; margin: 0 0 3px; display: block; }
+    .nx-d input { text-align: center; font-weight: 700; }
+    .nx-d small { display: block; font-size: 11.5px; color: #6c757d; margin-top: 3px; }
+    .nx-d.bad { border-color: #f5c2c0; background: #fdecea; }
+    .nx-d.na { opacity: .5; }
+    .nx-d.tot { background: #f7f8ff; border-color: #cfd5fb; }
+    .nx-sheet { display: inline-flex; flex-direction: column; gap: 0; border: 1px solid #e3e6f0; border-radius: 8px; padding: 8px 10px; background: #fff; max-width: 100%; overflow: auto; }
+    .nx-blk { border: 1px solid #333; padding: 3px 5px; }
+    .nx-sr { display: flex; align-items: center; gap: 3px; font: 10px/1.25 monospace; }
+    .nx-sr b { width: 18px; text-align: right; margin-right: 2px; }
+    .nx-sr u { width: 11px; text-align: center; text-decoration: none; font-size: 8.5px; color: #555; display: inline-block; }
+    .nx-sr i.sq { border-radius: 2px; background: #ccc; width: 11px; height: 11px; position: relative; }
+    .nx-sr i.sq::after { content: ""; position: absolute; left: 1px; top: 1px; width: 7px; height: 7px; border: 1px solid #555; border-radius: 50%; background: #fff; }
+    .nx-sr i { width: 9px; height: 9px; border: 1px solid #555; border-radius: 50%; display: inline-block; }
+    .nx-sub { font-weight: 700; font-size: 14px; color: #4e5bd6; margin: 16px 0 8px; }
+    .nx-sub:first-child { margin-top: 0; }
+    .nx-radio label { display: block; font-size: 13.5px; margin: 0 0 4px; cursor: pointer; }
+    .nx-side { position: sticky; top: 14px; }
+    .nx-card { background: #fff; border: 1px solid #e3e6f0; border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(30, 40, 90, .05); }
+    .nx-card h6 { font-weight: 700; color: #4e5bd6; margin-bottom: 10px; }
+    .nx-card dl { margin: 0; font-size: 13px; }
+    .nx-card dt { font-weight: 600; color: #6c757d; font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; margin-top: 8px; }
+    .nx-card dd { margin: 0; }
+    .nx-miss { font-size: 12.5px; color: #c92a2a; margin-top: 10px; }
+    .nx-miss ul { margin: 2px 0 0; padding-left: 18px; }
+    .nx-over { font-size: 12.5px; color: #8a5a00; background: #fff8e1; border: 1px solid #ffe08a; border-radius: 8px; padding: 6px 9px; margin-top: 10px; }
+    .nx-create { width: 100%; font-weight: 700; margin-top: 12px; }
+    .nx-ok { color: #1e7e34; font-weight: 700; }
+    .nx-loading { color: #5a6275; padding: 14px 0; }
+    /* dark mode of the site */
+    body.dark-mode .nx-step, body.dark-mode .nx-card, body.dark-mode .nx-room, body.dark-mode .nx-flow, body.dark-mode .nx-sheet { background: #1f2330; border-color: #353b4d; color: #e4e6ef; }
+    body.dark-mode .nx-room.on, body.dark-mode .nx-flow.on { background: #262b44; }
+    body.dark-mode .nx-copy { background: #1b1f2b; }
+</style>
+
+<div class="nx">
+    <div class="nx-head">
+        <h3>🆕 <span class="tt-title"></span></h3>
+        <a class="ml-auto small tt-old" href="?version=5.3"></a>
+    </div>
+    <div class="nx-lead tt-lead"></div>
+    {% if messages %}{% for m in messages %}<div class="alert alert-danger py-2">⚠️ {{ m }}</div>{% endfor %}{% endif %}
+
+    <form method="post" id="nxForm" autocomplete="off">
+        {% csrf_token %}
+        <div class="nx-grid">
+            <div>
+                <!-- 1. name + classroom -->
+                <section class="nx-step" id="st1">
+                    <div class="nx-sh"><span class="nx-num">1</span><h5 class="tt-s1"></h5><span class="nx-sum" id="sum1"></span></div>
+                    <div class="nx-sb">
+                        <div id="nxPick">
+                            <div class="d-flex align-items-center flex-wrap mb-2" style="gap:8px 14px">
+                                <span class="nx-lbl mb-0"><span class="tt-discipline"></span></span>
+                                <input type="search" class="form-control form-control-sm" id="nxDiscSearch" style="max-width:320px">
+                                <small class="text-muted" id="nxTreeCount"></small>
+                            </div>
+                            <div id="nxTree" class="nx-tree" role="tree"></div>
+                        </div>
+                        <div id="nxCrumb" class="nx-crumb" style="display:none"></div>
+                        <div id="nxNoRoom"></div>
+
+                        <div id="nxRoomBox" style="display:none">
+                        <div class="d-flex align-items-center flex-wrap mt-3" style="gap:8px 14px">
+                            <span class="nx-lbl mb-0"><span class="tt-classrooms"></span></span>
+                            <input type="search" class="form-control form-control-sm" id="nxSearch" style="max-width:300px">
+                        </div>
+                        <div class="nx-help mt-1 tt-classTip"></div>
+                        <div id="nxRooms"></div>
+                        <a href="#" class="btn btn-sm btn-outline-primary mt-2" id="nxNewRoom">➕ <span class="tt-newRoom"></span></a>
+                        <small class="text-muted ml-2 tt-newRoomTip"></small>
+                        </div>
+
+                        <div id="nxNameBox" style="display:none">
+                        <label class="nx-lbl mt-3" for="nxName"><span class="tt-name"></span></label>
+                        <div class="d-flex align-items-center" style="gap:10px;max-width:520px">
+                            <input type="text" class="form-control" id="nxName" name="exam_name" maxlength="20" required>
+                            <small class="text-muted" id="nxNameN" style="white-space:nowrap">0/20</small>
+                        </div>
+                        <div class="nx-help mt-1"><span class="tt-nameTip"></span> <span class="tt-nameSugg"></span> <span id="nxSugg"></span></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. flow -->
+                <section class="nx-step locked" id="st2">
+                    <div class="nx-sh"><span class="nx-num">2</span><h5 class="tt-s2"></h5><span class="nx-sum" id="sum2"></span></div>
+                    <div class="nx-sb">
+                        <input type="hidden" name="copy_from" id="nxCopy" value="">
+                        <div class="nx-lib" id="nxLib" style="display:none"></div>
+                        <div class="nx-lbl tt-flowQ mb-2 mt-3"></div>
+                        <div class="nx-flows" id="nxFlows"></div>
+                        <div class="nx-help mt-2" id="nxBank"></div>
+                    </div>
+                </section>
+
+                <!-- 3. pre-fill -->
+                <section class="nx-step locked" id="st3">
+                    <div class="nx-sh"><span class="nx-num">3</span><h5 class="tt-s3"></h5><span class="nx-sum" id="sum3"></span></div>
+                    <div class="nx-sb" id="nxFill"></div>
+                </section>
+            </div>
+
+            <aside class="nx-side">
+                <div class="nx-card">
+                    <h6>📋 <span class="tt-summary"></span></h6>
+                    <dl id="nxSummary"></dl>
+                    <div id="nxMissing"></div>
+                    <button type="submit" class="btn btn-success btn-lg nx-create" id="nxCreate">✔ <span class="tt-create"></span></button>
+                    <div class="text-center mt-2"><small class="text-muted tt-kbd"></small></div>
+                    <div class="text-center mt-1"><a href="{% url 'exam:myexams' %}" class="small tt-back"></a></div>
+                </div>
+            </aside>
+        </div>
+    </form>
+</div>
+
+<script>
+(function ($) {
+    var T = {
+        showAll: "{% filter escapejs %}{% trans "show all the {n} classrooms" %}{% endfilter %}",
+        discipline: "{% filter escapejs %}{% trans "Discipline" %}{% endfilter %}",
+        searchDisc: "{% filter escapejs %}{% trans "Search institute, course or discipline..." %}{% endfilter %}",
+        oneRoom: "{% filter escapejs %}{% trans "1 classroom of yours" %}{% endfilter %}",
+        nRooms: "{% filter escapejs %}{% trans "{n} classrooms of yours" %}{% endfilter %}",
+        noRoomShort: "{% filter escapejs %}{% trans "no classroom of yours yet" %}{% endfilter %}",
+        noRoom: "{% filter escapejs %}{% trans "You have no classroom in {d} yet. Every exam belongs to a classroom: create the classroom first and you come back here." %}{% endfilter %}",
+        createRoom: "{% filter escapejs %}{% trans "Create classroom" %}{% endfilter %}",
+        redirIn: "{% filter escapejs %}{% trans "going there in {n} s..." %}{% endfilter %}",
+        stay: "{% filter escapejs %}{% trans "stay here" %}{% endfilter %}",
+        needDisc: "{% filter escapejs %}{% trans "choose the discipline" %}{% endfilter %}",
+        sheetTitle: "{% filter escapejs %}{% trans "Answer sheet" %}{% endfilter %}",
+        style: "{% filter escapejs %}{% trans "Layout of the blocks" %}{% endfilter %}",
+        styleHor: "{% filter escapejs %}{% trans "Horizontal" %}{% endfilter %}",
+        styleVer: "{% filter escapejs %}{% trans "Vertical" %}{% endfilter %}",
+        styleHorTip: "{% filter escapejs %}{% trans "Horizontal: each question is a column (its number on top) and the alternatives A, B, C... are the rows." %}{% endfilter %}",
+        styleVerTip: "{% filter escapejs %}{% trans "Vertical: each question is a row, with its alternatives A, B, C... side by side." %}{% endfilter %}",
+        sheetFromQM: "{% filter escapejs %}{% trans "{n} multiple-choice questions, from the amounts above" %}{% endfilter %}",
+        sheetEmpty: "{% filter escapejs %}{% trans "Ask multiple-choice questions above to see the answer sheet." %}{% endfilter %}",
+        noInst: "{% filter escapejs %}{% trans "Without institute" %}{% endfilter %}",
+        noCourse: "{% filter escapejs %}{% trans "Without course" %}{% endfilter %}",
+        nDiscs: "{% filter escapejs %}{% trans "{n} disciplines" %}{% endfilter %}",
+        nRoomsAll: "{% filter escapejs %}{% trans "{n} classrooms" %}{% endfilter %}",
+        lastUsed: "{% filter escapejs %}{% trans "last used" %}{% endfilter %}",
+        noDiscMatch: "{% filter escapejs %}{% trans "No discipline, course or institute matches the search." %}{% endfilter %}",
+        changeDisc: "{% filter escapejs %}{% trans "change" %}{% endfilter %}",
+        seeExams: "{% filter escapejs %}{% trans "see the exams of this classroom" %}{% endfilter %}",
+        noExams: "{% filter escapejs %}{% trans "no exam yet" %}{% endfilter %}",
+        reapply: "{% filter escapejs %}{% trans "Reapply" %}{% endfilter %}",
+        libTitle: "{% filter escapejs %}{% trans "Reapply an earlier exam" %}{% endfilter %}",
+        libCount: "{% filter escapejs %}{% trans "{n} exams of the discipline" %}{% endfilter %}",
+        libLead: "{% filter escapejs %}{% trans "or start from zero below" %}{% endfilter %}",
+        libSearch: "{% filter escapejs %}{% trans "Search name, classroom, author..." %}{% endfilter %}",
+        libAllFlows: "{% filter escapejs %}{% trans "all flows" %}{% endfilter %}",
+        libAllYears: "{% filter escapejs %}{% trans "all years" %}{% endfilter %}",
+        libMine: "{% filter escapejs %}{% trans "only mine" %}{% endfilter %}",
+        libShown: "{% filter escapejs %}{% trans "{n} of {t}" %}{% endfilter %}",
+        libNone: "{% filter escapejs %}{% trans "No exam matches the filters." %}{% endfilter %}",
+        libQs: "{% filter escapejs %}{% trans "{n} questions marked" %}{% endfilter %}",
+        libCorrected: "{% filter escapejs %}{% trans "corrected for {n} students" %}{% endfilter %}",
+        libPreview: "{% filter escapejs %}{% trans "Preview" %}{% endfilter %}",
+        libPreviewTip: "{% filter escapejs %}{% trans "Opens the exam in a new tab, with its preview" %}{% endfilter %}",
+        libChosen: "{% filter escapejs %}{% trans "chosen" %}{% endfilter %}",
+        libReapplying: "{% filter escapejs %}{% trans "Reapplying" %}{% endfilter %}",
+        libChange: "{% filter escapejs %}{% trans "change" %}{% endfilter %}",
+        libClear: "{% filter escapejs %}{% trans "start from zero" %}{% endfilter %}",
+        chooseNewRoom: "{% filter escapejs %}{% trans "choose the new classroom below" %}{% endfilter %}",
+        newRoom: "{% filter escapejs %}{% trans "New classroom in this discipline" %}{% endfilter %}",
+        newRoomTip: "{% filter escapejs %}{% trans "is it not in the list? Create it and you come back here with it already chosen" %}{% endfilter %}",
+        varTooMany: "{% filter escapejs %}{% trans "{v} variations for {s} students: each student receives one, so {s} are enough; the rest only takes space." %}{% endfilter %}",
+        title: "{% filter escapejs %}{% trans "New exam" %}{% endfilter %}",
+        oldVersion: "{% filter escapejs %}{% trans "previous version (5.3)" %}{% endfilter %}",
+        lead: "{% filter escapejs %}{% trans "Three steps and the exam is ready to use. Everything can be changed later on the exam screen." %}{% endfilter %}",
+        s1: "{% filter escapejs %}{% trans "Discipline, classroom and name" %}{% endfilter %}",
+        s2: "{% filter escapejs %}{% trans "Flow" %}{% endfilter %}",
+        s3: "{% filter escapejs %}{% trans "Pre-fill" %}{% endfilter %}",
+        name: "{% filter escapejs %}{% trans "Name of the exam" %}{% endfilter %}",
+        nameTip: "{% filter escapejs %}{% trans "Printed at the top of the exam and of the answer sheet (up to 20 characters)." %}{% endfilter %}",
+        nameSugg: "{% filter escapejs %}{% trans "Suggestions:" %}{% endfilter %}",
+        examN: "{% filter escapejs %}{% trans "Exam {n}" %}{% endfilter %}",
+        recov: "{% filter escapejs %}{% trans "Make-up exam" %}{% endfilter %}",
+        listN: "{% filter escapejs %}{% trans "List {n}" %}{% endfilter %}",
+        quiz: "{% filter escapejs %}{% trans "Quiz" %}{% endfilter %}",
+        classrooms: "{% filter escapejs %}{% trans "Classroom" %}{% endfilter %}",
+        classTip: "{% filter escapejs %}{% trans "Every exam belongs to one or more classrooms of the SAME discipline: their students are the ones who get the exam." %}{% endfilter %}",
+        search: "{% filter escapejs %}{% trans "Search classroom, discipline, room..." %}{% endfilter %}",
+        students: "{% filter escapejs %}{% trans "{n} students" %}{% endfilter %}",
+        exams: "{% filter escapejs %}{% trans "{n} exams" %}{% endfilter %}",
+        otherDisc: "{% filter escapejs %}{% trans "Another discipline: an exam has classrooms of only one discipline." %}{% endfilter %}",
+        noClass: "{% filter escapejs %}{% trans "You have no classroom. Ask the coordinator of your discipline to add you to a classroom." %}{% endfilter %}",
+        noMatch: "{% filter escapejs %}{% trans "No classroom matches the search." %}{% endfilter %}",
+        see: "{% filter escapejs %}{% trans "open the classroom in a new tab" %}{% endfilter %}",
+        flowQ: "{% filter escapejs %}{% trans "How will the exam be applied?" %}{% endfilter %}",
+        f1: "{% filter escapejs %}{% trans "Answer sheet only" %}{% endfilter %}",
+        f1d: "{% filter escapejs %}{% trans "You already have the questions (printed, on the board, from another system). MCTest prints the answer sheet with the QR code of each student and grades it." %}{% endfilter %}",
+        f2: "{% filter escapejs %}{% trans "Questions + answer sheet" %}{% endfilter %}",
+        f2d: "{% filter escapejs %}{% trans "MCTest draws multiple-choice questions (and written ones) from the bank, a different exam for each student, and grades the answer sheet." %}{% endfilter %}",
+        f3: "{% filter escapejs %}{% trans "Questions only" %}{% endfilter %}",
+        f3d: "{% filter escapejs %}{% trans "Written, parametric or programming (VPL/Moodle) questions, without answer sheet. E.g. exercise lists." %}{% endfilter %}",
+        flowN: "{% filter escapejs %}{% trans "Flow {n}" %}{% endfilter %}",
+        recommended: "{% filter escapejs %}{% trans "recommended" %}{% endfilter %}",
+        bankInfo: "{% filter escapejs %}{% trans "In the bank of {d}: {m} multiple-choice and {t} written questions." %}{% endfilter %}",
+        noQM: "{% filter escapejs %}{% trans "The discipline has no multiple-choice questions yet." %}{% endfilter %}",
+        noQT: "{% filter escapejs %}{% trans "The discipline has no written questions yet." %}{% endfilter %}",
+        copy: "{% filter escapejs %}{% trans "Start from a previous exam" %}{% endfilter %}",
+        copyTip: "{% filter escapejs %}{% trans "A new exam is created for the classroom you choose, with the configuration of this one (flow, topics, questions, amounts, instructions). The original exam stays with its classroom, grades and variations." %}{% endfilter %}",
+        copyNone: "{% filter escapejs %}{% trans "— no, start from zero —" %}{% endfilter %}",
+        mine: "{% filter escapejs %}{% trans "mine" %}{% endfilter %}",
+        copied: "{% filter escapejs %}{% trans "Configuration of {n} copied: check it below." %}{% endfilter %}",
+        nQuestions: "{% filter escapejs %}{% trans "Number of questions" %}{% endfilter %}",
+        answers: "{% filter escapejs %}{% trans "Alternatives per question" %}{% endfilter %}",
+        perBlock: "{% filter escapejs %}{% trans "Questions per block" %}{% endfilter %}",
+        blocksH: "{% filter escapejs %}{% trans "Blocks side by side" %}{% endfilter %}",
+        sheetPrev: "{% filter escapejs %}{% trans "How the answer sheet will look" %}{% endfilter %}",
+        topics: "{% filter escapejs %}{% trans "Topics of the exam" %}{% endfilter %}",
+        topicsTip: "{% filter escapejs %}{% trans "Questions are drawn only from the checked topics." %}{% endfilter %}",
+        allTopics: "{% filter escapejs %}{% trans "all the topics" %}{% endfilter %}",
+        noTopics: "{% filter escapejs %}{% trans "The discipline has no topics yet: create topics and questions, or use Flow 1." %}{% endfilter %}",
+        qmShort: "{% filter escapejs %}{% trans "{n} MC" %}{% endfilter %}",
+        qtShort: "{% filter escapejs %}{% trans "{n} written" %}{% endfilter %}",
+        qmTitle: "{% filter escapejs %}{% trans "Multiple-choice questions per difficulty" %}{% endfilter %}",
+        qmHelp: "{% filter escapejs %}{% trans "Each student gets this many questions of each difficulty. Available = questions without group + groups (one question per group in each exam)." %}{% endfilter %}",
+        diff: "{% filter escapejs %}{% trans "Difficulty" %}{% endfilter %}",
+        avail: "{% filter escapejs %}{% trans "{n} available" %}{% endfilter %}",
+        total: "{% filter escapejs %}{% trans "Total" %}{% endfilter %}",
+        distribute: "{% filter escapejs %}{% trans "Distribute" %}{% endfilter %}",
+        distributeTip: "{% filter escapejs %}{% trans "Spreads the total over the difficulties, in proportion to what is available" %}{% endfilter %}",
+        nQT: "{% filter escapejs %}{% trans "Written questions" %}{% endfilter %}",
+        variations: "{% filter escapejs %}{% trans "Variations" %}{% endfilter %}",
+        variationsTip: "{% filter escapejs %}{% trans "Different exams drawn (each student gets one)." %}{% endfilter %}",
+        qMode: "{% filter escapejs %}{% trans "Questions of the exam" %}{% endfilter %}",
+        qAll: "{% filter escapejs %}{% trans "All questions of the checked topics (MCTest draws among them)" %}{% endfilter %}",
+        qCopy: "{% filter escapejs %}{% trans "The same questions of the copied exam" %}{% endfilter %}",
+        qNone: "{% filter escapejs %}{% trans "None yet: I choose later, or with the AI (Build from a request)" %}{% endfilter %}",
+        common: "{% filter escapejs %}{% trans "Date, term and instructions" %}{% endfilter %}",
+        date: "{% filter escapejs %}{% trans "Date" %}{% endfilter %}",
+        term: "{% filter escapejs %}{% trans "Term" %}{% endfilter %}",
+        t1: "{% filter escapejs %}{% trans "First term" %}{% endfilter %}",
+        t2: "{% filter escapejs %}{% trans "Second term" %}{% endfilter %}",
+        t3: "{% filter escapejs %}{% trans "Third term" %}{% endfilter %}",
+        instr: "{% filter escapejs %}{% trans "Instructions printed on the exam" %}{% endfilter %}",
+        instrTip: "{% filter escapejs %}{% trans "One instruction per line; they are printed as (a), (b), (c)..." %}{% endfilter %}",
+        start: "{% filter escapejs %}{% trans "After creating, open" %}{% endfilter %}",
+        stScreen: "{% filter escapejs %}{% trans "the exam screen" %}{% endfilter %}",
+        stPreview: "{% filter escapejs %}{% trans "the preview of the exam" %}{% endfilter %}",
+        stCompose: "{% filter escapejs %}{% trans "Build from a request (AI)" %}{% endfilter %}",
+        stSimilar: "{% filter escapejs %}{% trans "Similar questions (groups)" %}{% endfilter %}",
+        summary: "{% filter escapejs %}{% trans "Summary" %}{% endfilter %}",
+        create: "{% filter escapejs %}{% trans "Create exam" %}{% endfilter %}",
+        back: "{% filter escapejs %}{% trans "Back" %}{% endfilter %}",
+        needName: "{% filter escapejs %}{% trans "write the name" %}{% endfilter %}",
+        needClass: "{% filter escapejs %}{% trans "choose a classroom" %}{% endfilter %}",
+        needFlow: "{% filter escapejs %}{% trans "choose the flow" %}{% endfilter %}",
+        needTopics: "{% filter escapejs %}{% trans "check at least one topic" %}{% endfilter %}",
+        needQ: "{% filter escapejs %}{% trans "ask at least one question" %}{% endfilter %}",
+        over: "{% filter escapejs %}{% trans "difficulty {d}: {a} asked, only {b} available" %}{% endfilter %}",
+        overQT: "{% filter escapejs %}{% trans "written: {a} asked, only {b} available" %}{% endfilter %}",
+        both3: "{% filter escapejs %}{% trans "Flow 2 needs at least 3 multiple-choice questions" %}{% endfilter %}",
+        missing: "{% filter escapejs %}{% trans "Missing:" %}{% endfilter %}",
+        warnOver: "{% filter escapejs %}{% trans "With more asked than available, Create-Variations cannot fill the exam. You can create it now and fix it later." %}{% endfilter %}",
+        sumFlow: "{% filter escapejs %}{% trans "Flow" %}{% endfilter %}",
+        sumQM: "{% filter escapejs %}{% trans "{n} multiple-choice" %}{% endfilter %}",
+        sumQT: "{% filter escapejs %}{% trans "{n} written" %}{% endfilter %}",
+        sumVar: "{% filter escapejs %}{% trans "{n} variations" %}{% endfilter %}",
+        sumTopics: "{% filter escapejs %}{% trans "{n} topics, {q} questions" %}{% endfilter %}",
+        sumSheet: "{% filter escapejs %}{% trans "answer sheet: {n} questions, {a} alternatives" %}{% endfilter %}",
+        loading: "{% filter escapejs %}{% trans "Loading the topics and questions of the discipline..." %}{% endfilter %}",
+        netError: "{% filter escapejs %}{% trans "Could not talk to MCTest. Check the connection and try again." %}{% endfilter %}",
+        creating: "{% filter escapejs %}{% trans "Creating..." %}{% endfilter %}",
+        kbd: "{% filter escapejs %}{% trans "Ctrl+Enter creates the exam" %}{% endfilter %}",
+        param: "{% filter escapejs %}{% trans "{n} parametric" %}{% endfilter %}",
+        created: "{% filter escapejs %}{% trans "Exam created. Check the configuration and, when ready, Create-Variations and Create-PDF." %}{% endfilter %}"
+    };
+    var D = {{ data_json|safe }};
+    function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function fmt(s, o) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
+    $('[class*="tt-"]').each(function () {
+        var m = this.className.match(/\btt-(\w+)/); if (m && T[m[1]] != null) $(this).text(T[m[1]]);
+    });
+    $('#nxSearch').attr('placeholder', T.search);
+
+    var S = {rooms: {}, disc: null, flow: '', info: null, infoFor: null, copy: null,
+             topics: {}, d: [0, 0, 0, 0, 0], nqt: 0, answers: 5, n_answ: 20, per_block: 10, blocks_h: 1,
+             variations: 2, mode: 'all', style: 'Hor', start: '', date: D.today, term: 't1', instr: D.instructions, touched: {}};
+    var allRooms = [], showAllRooms = false, ROOMS_FIRST = 9, redirectT = null;
+    D.disciplines.forEach(function (d) { d.classrooms.forEach(function (c) { c.dname = d.name; c.dcode = d.code; allRooms.push(c); }); });
+
+    // ---------------- discipline first, then its classrooms
+    // tree Institute > Course > Discipline (the classrooms open after choosing the discipline)
+    var LAST_KEY = 'mctest.create.lastDisc', lastDisc = null, openNodes = {};
+    try { lastDisc = +localStorage.getItem(LAST_KEY) || null; } catch (e) {}
+    function norm(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+    function hl(t, q) {
+        if (!q) return esc(t);
+        var i = norm(t).indexOf(q);
+        return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length));
+    }
+    function treeData() {
+        var inst = {}, order = [];
+        D.disciplines.forEach(function (d) {
+            var ik = d.institute ? 'i' + d.institute.id : 'i0', ck = ik + '|' + (d.course ? 'c' + d.course.id : 'c0');
+            if (!inst[ik]) { inst[ik] = {key: ik, name: d.institute ? d.institute.name : T.noInst, courses: {}, corder: []}; order.push(ik); }
+            var I = inst[ik];
+            if (!I.courses[ck]) { I.courses[ck] = {key: ck, name: d.course ? d.course.name : T.noCourse, discs: []}; I.corder.push(ck); }
+            I.courses[ck].discs.push(d);
+        });
+        order.sort(function (a, b) { return inst[a].name.localeCompare(inst[b].name); });
+        return order.map(function (k) {
+            var I = inst[k];
+            I.corder.sort(function (a, b) { return I.courses[a].name.localeCompare(I.courses[b].name); });
+            return {key: I.key, name: I.name, courses: I.corder.map(function (c) { return I.courses[c]; })};
+        });
+    }
+    var TREE = treeData();
+    // open by default: everything when it is small, else only the path of the last discipline used
+    (function () {
+        var nD = D.disciplines.length;
+        TREE.forEach(function (I) {
+            if (TREE.length === 1 || nD <= 12) openNodes[I.key] = true;
+            I.courses.forEach(function (C) {
+                if (nD <= 12 || I.courses.length === 1 && TREE.length === 1) openNodes[C.key] = true;
+                if (C.discs.some(function (d) { return d.id === lastDisc; })) { openNodes[I.key] = true; openNodes[C.key] = true; }
+            });
+        });
+    })();
+    function renderDiscs() {
+        var q = norm($.trim($('#nxDiscSearch').val() || '')), h = '', shown = 0;
+        $('#nxDiscSearch').attr('placeholder', T.searchDisc);
+        TREE.forEach(function (I) {
+            var ih = '', iN = 0, iR = 0;
+            I.courses.forEach(function (C) {
+                var cMatch = q && norm(C.name).indexOf(q) >= 0, iMatch = q && norm(I.name).indexOf(q) >= 0;
+                var ds = C.discs.filter(function (d) { return !q || cMatch || iMatch || norm(d.name + ' ' + d.code).indexOf(q) >= 0; });
+                if (!ds.length) return;
+                var nR = ds.reduce(function (x, d) { return x + d.classrooms.length; }, 0), open = q || openNodes[C.key];
+                iN += ds.length; iR += nR; shown += ds.length;
+                ih += '<div class="nx-tn l1' + (open ? ' open' : '') + '" role="treeitem" tabindex="0" aria-expanded="' + !!open + '" data-node="' + esc(C.key) + '"><span class="nx-car">▸</span>🎓 ' + hl(C.name, q) +
+                    '<span class="nx-cnt">' + esc(fmt(T.nDiscs, {n: ds.length})) + ' · ' + esc(fmt(T.nRoomsAll, {n: nR})) + '</span></div>';
+                if (open) ds.forEach(function (d) {
+                    var n = d.classrooms.length;
+                    ih += '<div class="nx-tn l2' + (n ? '' : ' empty') + (d.id === lastDisc ? ' last' : '') + '" role="treeitem" tabindex="0" data-disc="' + d.id + '">📘 <span>' + hl(d.name, q) +
+                        (d.code ? ' <span class="nx-code">· ' + hl(d.code, q) + '</span>' : '') + '</span>' +
+                        (d.id === lastDisc ? ' <span class="nx-tag">' + esc(T.lastUsed) + '</span>' : '') +
+                        '<span class="nx-cnt">' + (n ? esc(fmt(n === 1 ? T.oneRoom : T.nRooms, {n: n})) : '<span class="nx-tag warn">' + esc(T.noRoomShort) + '</span>') + '</span></div>';
+                });
+            });
+            if (!iN) return;
+            var open = q || openNodes[I.key];
+            h += '<div class="nx-tn l0' + (open ? ' open' : '') + '" role="treeitem" tabindex="0" aria-expanded="' + !!open + '" data-node="' + esc(I.key) + '"><span class="nx-car">▸</span>🏛️ ' + hl(I.name, q) +
+                '<span class="nx-cnt">' + esc(fmt(T.nDiscs, {n: iN})) + ' · ' + esc(fmt(T.nRoomsAll, {n: iR})) + '</span></div>' + (open ? ih : '');
+        });
+        $('#nxTree').html(h || '<div class="nx-help p-3">' + esc(T.noDiscMatch) + '</div>');
+        $('#nxTreeCount').text(fmt(T.nDiscs, {n: q ? shown : D.disciplines.length}));
+    }
+    $('#nxTree').on('click keydown', '.nx-tn', function (e) {
+        if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ' && e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        var node = $(this).data('node'), disc = $(this).data('disc');
+        if (disc) { chooseDisc(+disc); return; }
+        openNodes[node] = e.key === 'ArrowRight' ? true : e.key === 'ArrowLeft' ? false : !openNodes[node];
+        renderDiscs();
+        $('#nxTree .nx-tn[data-node="' + node + '"]').focus();
+    });
+    function renderCrumb() {
+        var d = D.disciplines.filter(function (x) { return x.id === S.disc; })[0];
+        $('#nxPick').toggle(!d); $('#nxCrumb').toggle(!!d);
+        if (!d) return;
+        $('#nxCrumb').html((d.institute ? '🏛️ ' + esc(d.institute.name) + ' <span class="sep">›</span> ' : '') +
+            (d.course ? '🎓 ' + esc(d.course.name) + ' <span class="sep">›</span> ' : '') +
+            '📘 <b>' + esc(d.name) + '</b>' + (d.code ? ' <span class="text-muted small">· ' + esc(d.code) + '</span>' : '') +
+            '<button type="button" class="btn btn-sm btn-outline-primary" id="nxChange">↺ ' + esc(T.changeDisc) + '</button>');
+    }
+    $('#nxCrumb').on('click', '#nxChange', function () {
+        clearTimeout(redirectT); S.disc = null; S.rooms = {}; $('#nxNoRoom').empty(); $('#nxRoomBox, #nxNameBox').hide();
+        S.flow = ''; S.info = null; S.infoFor = null;
+        renderCrumb(); renderDiscs(); renderFlows(); renderFill(); update();
+        $('#nxDiscSearch').focus();
+    });
+    function newRoomUrl(discId) {
+        var back = '/exam/exam/create/?discipline=' + discId + '&newroom=1' + (S.copy ? '&from=' + S.copy.id : (D.reapply ? '&from=' + D.reapply.id : ''));
+        return '/course/classroom/create/?discipline=' + discId + '&next=' + encodeURIComponent(back);
+    }
+    function keepTyped() {
+        try { sessionStorage.setItem('mctest.create.typed', JSON.stringify({name: $('#nxName').val() || '', disc: S.disc})); } catch (e) {}
+    }
+    $('#nxNewRoom').on('click', function (e) { e.preventDefault(); keepTyped(); location.href = newRoomUrl(S.disc); });
+    function chooseDisc(id) {
+        clearTimeout(redirectT);
+        S.disc = id; S.rooms = {}; showAllRooms = false; $('#nxSearch').val('');
+        var d = D.disciplines.filter(function (x) { return x.id === id; })[0];
+        if (d && d.classrooms.length) { lastDisc = id; try { localStorage.setItem(LAST_KEY, id); } catch (e) {} }
+        renderCrumb();
+        if (d && !d.classrooms.length) {   // no classroom of the teacher in this discipline: create it first
+            $('#nxRoomBox, #nxNameBox').hide();
+            var secs = 4;
+            $('#nxNoRoom').html('<div class="alert alert-warning mt-3 mb-0">⚠️ ' + esc(fmt(T.noRoom, {d: d.name})) +
+                '<div class="mt-2"><a class="btn btn-sm btn-primary" href="' + esc(newRoomUrl(d.id)) + '" onclick="return false" id="nxGoRoom">➕ ' + esc(T.createRoom) + '</a> ' +
+                '<span class="small ml-2" id="nxRedir"></span> <a href="#" class="small ml-2" id="nxStay">' + esc(T.stay) + '</a></div></div>');
+            (function tick() {
+                $('#nxRedir').text(fmt(T.redirIn, {n: secs}));
+                if (secs-- <= 0) { keepTyped(); location.href = newRoomUrl(d.id); return; }
+                redirectT = setTimeout(tick, 1000);
+            })();
+        } else {
+            $('#nxNoRoom').empty();
+            $('#nxRoomBox').show();
+            if (d && d.classrooms.length === 1) S.rooms[d.classrooms[0].id] = true;
+        }
+        S.flow = ''; S.info = null; S.infoFor = null; S.copy = null; S.touched = {};
+        renderRooms(); suggestNames(); loadInfo(); renderFlows(); renderFill(); update();
+    }
+    $('#nxDiscSearch').on('input', renderDiscs);
+    $('#nxNoRoom').on('click', '#nxGoRoom', function () { clearTimeout(redirectT); keepTyped(); location.href = newRoomUrl(S.disc); });
+    $('#nxNoRoom').on('click', '#nxStay', function (e) { e.preventDefault(); clearTimeout(redirectT); $('#nxRedir').text(''); $(this).remove(); });
+
+    // ---------------- step 1
+    function renderRooms() {
+        var q = $.trim($('#nxSearch').val() || '').toLowerCase(), h = '', shown = 0, hidden = 0;
+        D.disciplines.filter(function (d) { return d.id === S.disc; }).forEach(function (d) {
+            var cs = d.classrooms.filter(function (c) {
+                return !q || [d.name, d.code, c.code, c.room, c.days, c.profs, c.type].join(' ').toLowerCase().indexOf(q) >= 0;
+            }).filter(function (c) {   // the most recent first; the rest behind "show all" (the search looks in all)
+                var ok = q || showAllRooms || S.rooms[c.id] || shown < ROOMS_FIRST;
+                if (ok) shown++; else hidden++;
+                return ok;
+            });
+            if (!cs.length) return;
+            h += '<div class="nx-rl">';
+            var FN = {answ: 1, both: 2, ques: 3};
+            cs.forEach(function (c) {
+                var on = !!S.rooms[c.id];
+                h += '<label class="nx-rr' + (on ? ' on' : '') + '" data-room="' + c.id + '">' +
+                    '<input type="checkbox" name="classrooms" value="' + c.id + '"' + (on ? ' checked' : '') + '>' +
+                    '<span><b>' + esc(c.code) + '</b>' + (c.type ? '<br><span class="nx-meta">' + esc(c.type) + '</span>' : '') + '</span>' +
+                    '<span class="nx-meta hide-sm">' + esc([c.room, c.days].filter(Boolean).join(' · ')) + '</span>' +
+                    '<span class="nx-meta hide-sm">👥 ' + esc(fmt(T.students, {n: c.students})) + '</span>' +
+                    '<span class="nx-meta hide-sm text-truncate" title="' + esc(c.profs) + '">' + (c.profs ? '👤 ' + esc(c.profs) : '') + '</span>' +
+                    '<span class="nx-ex">' + (c.exams ? '<a href="#" class="nx-exbtn" title="' + esc(T.seeExams) + '">📄 ' + esc(fmt(T.exams, {n: c.exams})) + ' ▾</a>' : '<span class="text-muted">' + esc(T.noExams) + '</span>') +
+                    ' <a href="/course/classroom/' + c.id + '" target="_blank" rel="noopener" title="' + esc(T.see) + '" class="ml-1">↗</a></span>' +
+                    '<ul class="nx-exl">' + (c.exam_list || []).map(function (e) {
+                        return '<li>📄 <a href="/exam/exam/' + e.id + '/update/?version=5.4" target="_blank" rel="noopener">' + esc(e.name || '#' + e.id) + '</a>' +
+                            '<span>' + esc(fmt(T.flowN, {n: FN[e.flow] || '?'})) + (e.date ? ' · ' + esc(e.date.split('-').reverse().join('/')) : '') + '</span></li>';
+                    }).join('') + (c.exams > (c.exam_list || []).length ? '<li><span>…</span></li>' : '') + '</ul></label>';
+            });
+            h += '</div>';
+        });
+        if (hidden) h += '<button type="button" class="btn btn-link btn-sm px-0 mt-2" id="nxAllRooms">▾ ' + esc(fmt(T.showAll, {n: shown + hidden})) + '</button>';
+        $('#nxRooms').html(h || '<div class="nx-help mt-2">' + esc(T.noMatch) + '</div>');
+    }
+    function chosenRooms() { return allRooms.filter(function (c) { return S.rooms[c.id]; }); }
+    function suggestNames() {
+        var n = 1, cs = chosenRooms();
+        if (cs.length) n = Math.max.apply(null, cs.map(function (c) { return c.exams; })) + 1;
+        var s = [fmt(T.examN, {n: n}), fmt(T.examN, {n: n + 1}), T.recov, T.quiz, fmt(T.listN, {n: 1})];
+        $('#nxSugg').html(s.map(function (x) { return '<span class="nx-chip" role="button" tabindex="0">' + esc(x.slice(0, 20)) + '</span>'; }).join(''));
+    }
+    $('#nxSearch').on('input', renderRooms);
+    $('#nxRooms').on('click', '#nxAllRooms', function () { showAllRooms = true; renderRooms(); })
+        .on('click', '.nx-exbtn', function (e) { e.preventDefault(); e.stopPropagation(); $(this).closest('.nx-rr').toggleClass('exopen'); })
+        .on('click', '.nx-exl a, .nx-ex a[target]', function (e) { e.stopPropagation(); })
+        .on('click', '.nx-exl', function (e) { if (!$(e.target).is('a')) e.preventDefault(); });   // the list does not tick the classroom
+    $('#nxRooms').on('change', 'input[name=classrooms]', function () {
+        var c = allRooms.filter(function (x) { return x.id === +this.value; }.bind(this))[0];
+        if (this.checked) S.rooms[c.id] = true; else delete S.rooms[c.id];
+        renderRooms(); suggestNames(); loadInfo(); update();
+    });
+    $('#nxSugg').on('click keydown', '.nx-chip', function (e) {
+        if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault(); $('#nxName').val($(this).text()).trigger('input').focus();
+    });
+    $('#nxName').on('input', function () { $('#nxNameN').text(this.value.length + '/20'); update(); });
+
+    // ---------------- discipline info (topics, questions, previous exams)
+    function loadInfo() {   // by discipline: the library (♻️) is ready even before the classroom is chosen
+        var disc = S.disc, d = D.disciplines.filter(function (x) { return x.id === disc; })[0];
+        if (!d || !d.classrooms.length) { S.info = null; S.infoFor = null; renderLib(); renderFlows(); renderFill(); return; }
+        if (S.infoFor === disc) return;
+        S.infoFor = disc; S.info = null;
+        $('#nxBank').html('<span class="nx-loading"><i class="fa fa-circle-o-notch fa-spin"></i> ' + esc(T.loading) + '</span>');
+        $.getJSON(D.info_url, {discipline: disc}).done(function (r) {
+            if (!r.ok || S.infoFor !== disc) return;
+            S.info = r; S.topics = {}; S.copy = null;
+            r.topics.forEach(function (t) { S.topics[t.id] = true; });
+            var qm = r.questions.filter(function (q) { return !q[2]; }).length, qt = r.questions.length - qm;
+            if (!S.flow) S.flow = qm >= 3 ? 'both' : (qt ? 'ques' : 'answ');
+            $('#nxCopy').val(''); libOpen = false;
+            autoFill(); renderLib(); renderFlows(); renderFill(); update();
+            if (D.reapply && D.reapply.discipline === S.disc && !reapplied) { reapplied = true; applyCopy(D.reapply.id); }
+        }).fail(function () { $('#nxBank').html('<span class="text-danger">' + esc(T.netError) + '</span>'); S.infoFor = null; });
+    }
+
+    // ---------------- availability (one question per group in each exam, as Create-Variations)
+    function avail() {
+        var a = {qm: [0, 0, 0, 0, 0], qt: 0, nq: 0, nParam: 0}, seen = {};
+        if (!S.info) return a;
+        S.info.questions.forEach(function (q) {
+            if (!S.topics[q[1]]) return;
+            a.nq++; if (q[5]) a.nParam++;
+            var d = Math.min(Math.max(q[3], 1), 5), key = q[4] ? (q[2] ? 'T' : 'M' + d) + '|' + q[4] : null;
+            if (key) { if (seen[key]) return; seen[key] = 1; }
+            if (q[2]) a.qt++; else a.qm[d - 1]++;
+        });
+        return a;
+    }
+    function bank() {
+        var qm = 0, qt = 0;
+        (S.info ? S.info.questions : []).forEach(function (q) { if (q[2]) qt++; else qm++; });
+        return {qm: qm, qt: qt};
+    }
+    function distribute(n) {
+        var a = avail().qm, tot = a.reduce(function (x, y) { return x + y; }, 0), d = [0, 0, 0, 0, 0];
+        n = Math.min(n, tot); if (!tot) return d;
+        var rest = n;
+        a.forEach(function (v, i) { d[i] = Math.min(v, Math.floor(n * v / tot)); rest -= d[i]; });
+        while (rest > 0) {   // the remainder goes where there is most room left
+            var best = -1;
+            a.forEach(function (v, i) { if (v - d[i] > 0 && (best < 0 || v - d[i] > a[best] - d[best])) best = i; });
+            if (best < 0) break; d[best]++; rest--;
+        }
+        return d;
+    }
+    function autoFill() {   // sensible defaults for the flow, unless the teacher already typed them
+        var a = avail(), totQM = a.qm.reduce(function (x, y) { return x + y; }, 0);
+        if (!S.touched.d) S.d = S.flow === 'both' ? distribute(Math.min(10, totQM)) : [0, 0, 0, 0, 0];
+        if (!S.touched.nqt) S.nqt = S.flow === 'ques' ? Math.min(4, a.qt) : 0;
+        if (!S.touched.variations) S.variations = S.flow === 'ques' ? 1 : 2;
+    }
+
+    // ---------------- step 2
+    var FL = [{v: 'answ', n: 1, ic: '📄', t: 'f1', d: 'f1d'}, {v: 'both', n: 2, ic: '📝', t: 'f2', d: 'f2d'}, {v: 'ques', n: 3, ic: '✍️', t: 'f3', d: 'f3d'}];
+    function renderFlows() {
+        var b = bank(), rec = !S.info ? '' : (b.qm >= 3 ? 'both' : (b.qt ? 'ques' : 'answ'));
+        $('#nxFlows').html(FL.map(function (f) {
+            var warn = !S.info ? '' : (f.v === 'both' && b.qm < 3 ? T.noQM : (f.v === 'ques' && !b.qt && !b.qm ? T.noQT : ''));
+            return '<label class="nx-flow' + (S.flow === f.v ? ' on' : '') + '"><input type="radio" name="flow" value="' + f.v + '"' + (S.flow === f.v ? ' checked' : '') + '>' +
+                (rec === f.v ? '<span class="nx-rec">★ ' + esc(T.recommended) + '</span>' : '') +
+                '<div class="nx-ic">' + f.ic + '</div><div class="nx-fn">' + esc(fmt(T.flowN, {n: f.n})) + '</div><h6>' + esc(T[f.t]) + '</h6><p>' + esc(T[f.d]) + '</p>' +
+                (warn ? '<div class="nx-warn">⚠️ ' + esc(warn) + '</div>' : '') + '</label>';
+        }).join(''));
+        $('#nxBank').html(S.info ? esc(fmt(T.bankInfo, {d: S.info.discipline.name, m: b.qm, t: b.qt})) : '');
+    }
+    $('#nxFlows').on('change', 'input[name=flow]', function () {
+        S.flow = this.value; S.touched.d = S.touched.nqt = S.touched.variations = false;
+        autoFill(); renderFlows(); renderFill(); update();
+    });
+    // ---------------- ♻️ exam library of the discipline: reapply an earlier exam to a new classroom
+    var libOpen = false, reapplied = false, LF = {q: '', flow: '', mine: false, year: ''};
+    var FLN = {answ: 1, both: 2, ques: 3}, FLI = {answ: '📄', both: '📝', ques: '✍️'};
+    function libList() {
+        var q = norm(LF.q);
+        return (S.info ? S.info.exams : []).filter(function (e) {
+            return (!q || norm(e.name + ' ' + e.classrooms + ' ' + e.author + ' #' + e.id).indexOf(q) >= 0) &&
+                (!LF.flow || e.flow === LF.flow) && (!LF.mine || e.mine) && (!LF.year || (e.date || '').slice(0, 4) === LF.year);
+        });
+    }
+    function cardHtml(e) {
+        var on = S.copy && S.copy.id === e.id, nqm = e.d.reduce(function (x, y) { return x + y; }, 0);
+        return '<div class="nx-xc' + (on ? ' on' : '') + '" data-ex="' + e.id + '">' +
+            '<div class="d-flex align-items-start" style="gap:6px"><span class="t">' + esc(e.name || '#' + e.id) + '</span>' +
+            '<span class="nx-fl ml-auto">' + FLI[e.flow] + ' ' + esc(fmt(T.flowN, {n: FLN[e.flow] || '?'})) + '</span></div>' +
+            '<div class="m">#' + e.id + (e.date ? ' · ' + esc(e.date.split('-').reverse().join('/')) : '') + (e.classrooms ? ' · ' + esc(e.classrooms) : '') + '</div>' +
+            '<div class="m">👤 ' + esc(e.mine ? T.mine : e.author) + '</div>' +
+            '<div>' + [e.flow !== 'ques' && nqm ? fmt(T.sumQM, {n: nqm}) : '', e.n_qt ? fmt(T.sumQT, {n: e.n_qt}) : '',
+                        e.n_questions ? fmt(T.libQs, {n: e.n_questions}) : ''].filter(Boolean).map(esc).join(' · ') + '</div>' +
+            (e.corrected ? '<div class="text-success">✔ ' + esc(fmt(T.libCorrected, {n: e.corrected})) + '</div>' : '') +
+            '<div class="a"><a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="/exam/exam/' + e.id + '/update/?version=5.4&start=preview" title="' + esc(T.libPreviewTip) + '">👁️ ' + esc(T.libPreview) + '</a>' +
+            '<button type="button" class="btn btn-sm ' + (on ? 'btn-success' : 'btn-outline-success') + ' nx-reapply ml-auto">♻️ ' + esc(on ? T.libChosen : T.reapply) + '</button></div></div>';
+    }
+    function renderLib() {
+        var ex = S.info ? S.info.exams : [], $l = $('#nxLib');
+        $l.toggle(ex.length > 0);
+        if (!ex.length) return;
+        if (S.copy && !libOpen) {
+            $l.removeClass('open').html('<div class="nx-chosen">♻️ <span>' + esc(T.libReapplying) + ' <b>' + esc(S.copy.name) + '</b> <span class="text-muted">#' + S.copy.id +
+                ' · ' + esc(fmt(T.flowN, {n: FLN[S.copy.flow]})) + (S.copy.classrooms ? ' · ' + esc(S.copy.classrooms) : '') + '</span></span>' +
+                '<span class="ml-auto"><button type="button" class="btn btn-sm btn-outline-primary nx-lib-open">' + esc(T.libChange) + '</button>' +
+                '<button type="button" class="btn btn-sm btn-outline-secondary nx-lib-clear">' + esc(T.libClear) + '</button></span></div>' +
+                '<div class="nx-help px-1 pt-1">' + esc(T.copyTip) + '</div>');
+            return;
+        }
+        var years = {};
+        ex.forEach(function (e) { if (e.date) years[e.date.slice(0, 4)] = 1; });
+        var list = libList();
+        $l.toggleClass('open', libOpen).html('<div class="nx-lib-h nx-lib-toggle" role="button" tabindex="0" aria-expanded="' + libOpen + '"><span class="nx-car">▸</span>' +
+            '<b>♻️ ' + esc(T.libTitle) + '</b><span class="nx-tag">' + esc(fmt(T.libCount, {n: ex.length})) + '</span>' +
+            '<small class="text-muted">' + esc(T.libLead) + '</small></div>' +
+            '<div class="nx-lib-b"><div class="nx-lib-f">' +
+            '<input type="search" class="form-control form-control-sm nx-lib-q" placeholder="' + esc(T.libSearch) + '" value="' + esc(LF.q) + '">' +
+            '<select class="form-control form-control-sm nx-lib-flow"><option value="">' + esc(T.libAllFlows) + '</option>' +
+            FL.map(function (f) { return '<option value="' + f.v + '"' + (LF.flow === f.v ? ' selected' : '') + '>' + f.ic + ' ' + esc(fmt(T.flowN, {n: f.n})) + '</option>'; }).join('') + '</select>' +
+            '<select class="form-control form-control-sm nx-lib-year"><option value="">' + esc(T.libAllYears) + '</option>' +
+            Object.keys(years).sort().reverse().map(function (y) { return '<option' + (LF.year === y ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select>' +
+            '<label class="mb-0"><input type="checkbox" class="nx-lib-mine"' + (LF.mine ? ' checked' : '') + '> ' + esc(T.libMine) + '</label>' +
+            '<small class="text-muted ml-auto">' + esc(fmt(T.libShown, {n: list.length, t: ex.length})) + '</small></div>' +
+            '<div class="nx-cards">' + (list.map(cardHtml).join('') || '<div class="nx-help">' + esc(T.libNone) + '</div>') + '</div></div>');
+    }
+    function applyCopy(id) {
+        var e = S.info && S.info.exams.filter(function (x) { return x.id === +id; })[0];
+        S.copy = e || null; $('#nxCopy').val(e ? e.id : '');
+        if (!e) { S.touched = {}; S.mode = 'all'; autoFill(); renderLib(); renderFill(); update(); return; }
+        S.flow = e.flow; S.topics = {};
+        e.topics.forEach(function (t) { S.topics[t] = true; });
+        if (!e.topics.length && S.info) S.info.topics.forEach(function (t) { S.topics[t.id] = true; });
+        S.mode = e.n_questions ? 'copy' : 'all'; S.touched = {d: true, nqt: true, variations: true};
+        S.d = e.d.slice(); S.nqt = e.n_qt; S.variations = e.variations || 1; S.answers = e.answers;
+        S.n_answ = e.n_qm || 20; S.per_block = e.per_block; S.blocks_h = e.blocks_h;
+        S.instr = e.instructions; S.term = e.term; S.style = e.stylesheet || 'Hor';
+        if (!$.trim($('#nxName').val())) $('#nxName').val((e.name || '').slice(0, 20)).trigger('input');
+        libOpen = false;
+        renderLib(); renderFlows(); renderFill(); update();
+    }
+    $('#nxLib').on('click keydown', '.nx-lib-toggle', function (e) {
+        if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault(); libOpen = !libOpen; renderLib(); if (libOpen) $('#nxLib .nx-lib-q').focus();
+    }).on('click', '.nx-lib-open', function () { libOpen = true; renderLib(); $('#nxLib .nx-lib-q').focus(); })
+      .on('click', '.nx-lib-clear', function () { applyCopy(null); })
+      .on('click', '.nx-reapply', function () { applyCopy($(this).closest('.nx-xc').data('ex')); $('#st2')[0].scrollIntoView({behavior: 'smooth', block: 'start'}); })
+      .on('input', '.nx-lib-q', function () { LF.q = this.value; $('#nxLib .nx-cards').html(libList().map(cardHtml).join('') || '<div class="nx-help">' + esc(T.libNone) + '</div>'); })
+      .on('change', '.nx-lib-flow, .nx-lib-year, .nx-lib-mine', function () {
+          LF.flow = $('#nxLib .nx-lib-flow').val(); LF.year = $('#nxLib .nx-lib-year').val(); LF.mine = $('#nxLib .nx-lib-mine').is(':checked'); renderLib();
+      });
+
+    // ---------------- step 3
+    function numInput(id, val, min, max, attrs) {
+        return '<input type="number" class="form-control nx-n" id="' + id + '" value="' + val + '" min="' + min + '" max="' + max + '"' + (attrs || '') + '>';
+    }
+    function varHint() {   // one variation per student is enough; more only takes space
+        var st = chosenRooms().reduce(function (a, c) { return a + (c.students || 0); }, 0);
+        return st && S.variations > st ? '<small class="d-block" style="color:#9a6700">⚠️ ' + esc(fmt(T.varTooMany, {v: S.variations, s: st})) + '</small>' : '';
+    }
+    function sheetN() { return S.flow === 'both' ? (S.d || []).reduce(function (x, y) { return x + (y || 0); }, 0) : S.n_answ; }
+    function sheetHtml() {
+        var N = sheetN(), n = Math.min(N, 60), per = Math.max(1, S.per_block), h = Math.max(1, S.blocks_h), blocks = [], q = 1, L = 'ABCDEFGHIJ';
+        if (!N) return '<small class="text-muted">' + esc(T.sheetEmpty) + '</small>';
+        while (q <= n) {
+            var first = q, last = Math.min(n, q + per - 1), r = '';
+            if (S.style === 'Ver') {
+                r += '<div class="nx-sr"><b></b>' + L.slice(0, S.answers).split('').map(function (l) { return '<u>' + l + '</u>'; }).join('') + '</div>';
+                for (; q <= last; q++) { var c = ''; for (var a = 0; a < S.answers; a++) c += '<i></i>'; r += '<div class="nx-sr"><b>' + q + '</b>' + c + '</div>'; }
+            } else {
+                var head = '<div class="nx-sr"><b></b>';
+                for (var k = first; k <= last; k++) head += '<u>' + k + '</u>';
+                r += head + '</div>';
+                for (var a2 = 0; a2 < S.answers; a2++) {
+                    var row = '<div class="nx-sr"><b>' + L[a2] + '</b>';
+                    for (var k2 = first; k2 <= last; k2++) row += '<i class="sq"></i>';
+                    r += row + '</div>';
+                }
+                q = last + 1;
+            }
+            blocks.push('<div class="nx-blk">' + r + '</div>');
+        }
+        var lines = '';
+        for (var i = 0; i < blocks.length; i += h) lines += '<div class="d-flex" style="gap:8px;margin-bottom:6px">' + blocks.slice(i, i + h).join('') + '</div>';
+        return lines + (N > 60 ? '<small class="text-muted">…</small>' : '');
+    }
+    function sheetBox() {   // the answer-sheet settings, the same in Flow 1 and Flow 2
+        var st = [['Hor', T.styleHor, T.styleHorTip], ['Ver', T.styleVer, T.styleVerTip]];
+        return '<div class="nx-sub">🧾 ' + esc(T.sheetTitle) + '</div>' +
+            '<div class="nx-row">' +
+            (S.flow === 'answ' ? '<div><label class="nx-lbl" for="nxNA">' + esc(T.nQuestions) + '</label>' + numInput('nxNA', S.n_answ, 1, 300) + '</div>' : '') +
+            '<div><label class="nx-lbl" for="nxAns">' + esc(T.answers) + '</label>' + numInput('nxAns', S.answers, 2, 10) + '</div>' +
+            '<div><label class="nx-lbl" for="nxPB">' + esc(T.perBlock) + '</label>' + numInput('nxPB', S.per_block, 1, 99) + '</div>' +
+            '<div><label class="nx-lbl" for="nxBH">' + esc(T.blocksH) + '</label>' + numInput('nxBH', S.blocks_h, 1, 9) + '</div>' +
+            '<div><span class="nx-lbl">' + esc(T.style) + '</span><div class="btn-group btn-group-toggle" role="group">' +
+            st.map(function (o) {
+                return '<label class="btn btn-sm btn-outline-primary mb-0' + (S.style === o[0] ? ' active' : '') + '" title="' + esc(o[2]) + '">' +
+                    '<input type="radio" name="stylesheet" value="' + o[0] + '" class="d-none"' + (S.style === o[0] ? ' checked' : '') + '>' + esc(o[1]) + '</label>';
+            }).join('') + '</div></div></div>' +
+            '<div class="nx-help mt-1" id="nxStyleTip">' + esc(S.style === 'Ver' ? T.styleVerTip : T.styleHorTip) + '</div>' +
+            '<div class="nx-sub" style="font-size:13px">' + esc(T.sheetPrev) + (S.flow === 'both' ? ' <small class="text-muted font-weight-normal">(' + esc(fmt(T.sheetFromQM, {n: sheetN()})) + ')</small>' : '') + '</div>' +
+            '<div class="nx-sheet" id="nxSheet">' + sheetHtml() + '</div>';
+    }
+    function topicsHtml() {
+        if (!S.info.topics.length) return '<div class="alert alert-warning mb-0">' + esc(T.noTopics) + '</div>';
+        var per = {};
+        S.info.questions.forEach(function (q) { var p = per[q[1]] = per[q[1]] || {m: 0, t: 0}; if (q[2]) p.t++; else p.m++; });
+        var all = S.info.topics.every(function (t) { return S.topics[t.id]; });
+        return '<div class="d-flex align-items-baseline mb-1" style="gap:10px"><span class="nx-sub m-0">' + esc(T.topics) + '</span>' +
+            '<label class="small mb-0"><input type="checkbox" id="nxAllTopics"' + (all ? ' checked' : '') + '> ' + esc(T.allTopics) + '</label>' +
+            '<small class="text-muted">' + esc(T.topicsTip) + '</small></div><div class="nx-topics">' +
+            S.info.topics.map(function (t) {
+                var p = per[t.id] || {m: 0, t: 0};
+                return '<label><input type="checkbox" class="nx-topic" value="' + t.id + '"' + (S.topics[t.id] ? ' checked' : '') + '> <span>' + esc(t.name) +
+                    ' <small>' + esc([p.m ? fmt(T.qmShort, {n: p.m}) : '', p.t ? fmt(T.qtShort, {n: p.t}) : ''].filter(Boolean).join(' · ') || '0') + '</small></span></label>';
+            }).join('') + '</div>';
+    }
+    function diffHtml() {
+        var a = avail(), d = S.d || [0, 0, 0, 0, 0], tot = d.reduce(function (x, y) { return x + y; }, 0), h = '';
+        for (var i = 0; i < 5; i++) {
+            var bad = d[i] > a.qm[i];
+            h += '<div class="nx-d' + (bad ? ' bad' : '') + (!a.qm[i] && !d[i] ? ' na' : '') + '"><label for="nxD' + (i + 1) + '">' + esc(T.diff) + ' ' + (i + 1) + '</label>' +
+                '<input type="number" class="form-control form-control-sm nx-di" id="nxD' + (i + 1) + '" data-i="' + i + '" value="' + d[i] + '" min="0" max="300">' +
+                '<small>' + esc(fmt(T.avail, {n: a.qm[i]})) + '</small></div>';
+        }
+        h += '<div class="nx-d tot"><label for="nxTot">' + esc(T.total) + '</label><div class="d-flex" style="gap:6px">' +
+            '<input type="number" class="form-control form-control-sm" id="nxTot" value="' + tot + '" min="0" max="300">' +
+            '<button type="button" class="btn btn-sm btn-primary" id="nxDist" title="' + esc(T.distributeTip) + '">' + esc(T.distribute) + '</button></div>' +
+            '<small>' + esc(fmt(T.avail, {n: a.qm.reduce(function (x, y) { return x + y; }, 0)})) + '</small></div>';
+        return h;
+    }
+    function renderFill() {
+        var $f = $('#nxFill');
+        if (!S.flow || !S.info) { $f.html(S.info || !chosenRooms().length ? '' : '<div class="nx-loading"><i class="fa fa-circle-o-notch fa-spin"></i> ' + esc(T.loading) + '</div>'); return; }
+        var h = '';
+        if (S.flow === 'answ') {
+            h += sheetBox();
+        } else {
+            h += topicsHtml();
+            if (S.flow === 'both') {
+                h += '<div class="nx-sub">' + esc(T.qmTitle) + '</div><div class="nx-help mb-2">' + esc(T.qmHelp) + '</div><div class="nx-diff" id="nxDiff">' + diffHtml() + '</div>';
+            }
+            var a = avail();
+            h += '<div class="nx-row mt-3"><div><label class="nx-lbl" for="nxQT">' + esc(T.nQT) + '</label>' + numInput('nxQT', S.nqt, 0, 100) +
+                '<small class="d-block text-muted" id="nxQTa">' + esc(fmt(T.avail, {n: a.qt})) + '</small></div>' +
+                '<div><label class="nx-lbl" for="nxVar" title="' + esc(T.variationsTip) + '">' + esc(T.variations) + '</label>' + numInput('nxVar', S.variations, 1, 100) +
+                '<small class="d-block text-muted">' + esc(T.variationsTip) + '</small><span id="nxVarHint">' + varHint() + '</span></div></div>';
+            h += '<div class="nx-sub">' + esc(T.qMode) + '</div><div class="nx-radio">' +
+                '<label><input type="radio" name="questions_mode" value="all"' + (S.mode === 'all' ? ' checked' : '') + '> ' + esc(T.qAll) + '</label>' +
+                (S.copy ? '<label><input type="radio" name="questions_mode" value="copy"' + (S.mode === 'copy' ? ' checked' : '') + '> ' + esc(T.qCopy) + ' (' + esc(S.copy.name) + ')</label>' : '') +
+                '<label><input type="radio" name="questions_mode" value="none"' + (S.mode === 'none' ? ' checked' : '') + '> ' + esc(T.qNone) + '</label></div>';
+            if (S.flow === 'both') h += sheetBox();
+        }
+        h += '<details class="mt-3"' + (S.touched.common ? ' open' : '') + '><summary class="nx-sub d-inline-block m-0" style="cursor:pointer">🗓️ ' + esc(T.common) + '</summary>' +
+            '<div class="nx-row mt-2"><div><label class="nx-lbl" for="nxDate">' + esc(T.date) + '</label><input type="date" class="form-control" id="nxDate" name="date" value="' + esc(S.date) + '"></div>' +
+            '<div><label class="nx-lbl" for="nxTerm">' + esc(T.term) + '</label><select class="form-control" id="nxTerm" name="term">' +
+            ['t1', 't2', 't3'].map(function (t) { return '<option value="' + t + '"' + (S.term === t ? ' selected' : '') + '>' + esc(T[t]) + '</option>'; }).join('') + '</select></div></div>' +
+            '<label class="nx-lbl mt-2" for="nxInstr">' + esc(T.instr) + '</label><textarea class="form-control" id="nxInstr" name="instructions" rows="3">' + esc(S.instr) + '</textarea>' +
+            '<small class="text-muted">' + esc(T.instrTip) + '</small></details>';
+        var st = [['', T.stScreen]];
+        if (S.flow !== 'answ') st.push(['preview', T.stPreview], ['compose', '🤖 ' + T.stCompose], ['similar', '🧲 ' + T.stSimilar]);
+        if (S.flow === 'answ' && S.start) S.start = '';
+        h += '<div class="nx-sub">' + esc(T.start) + '</div><div class="nx-radio d-flex flex-wrap" style="gap:4px 18px">' +
+            st.map(function (o) { return '<label><input type="radio" name="start" value="' + o[0] + '"' + (S.start === o[0] ? ' checked' : '') + '> ' + esc(o[1]) + '</label>'; }).join('') + '</div>';
+        $f.html(h);
+    }
+    function refreshSheet() {
+        if (!$('#nxSheet').length) return;
+        $('#nxSheet').html(sheetHtml());
+        $('.nx-sheet').prev('.nx-sub').find('small').text('(' + fmt(T.sheetFromQM, {n: sheetN()}) + ')');
+    }
+    function refreshDiff() {
+        refreshSheet();
+        var $d = $('#nxDiff'); if (!$d.length) return;
+        var foc = document.activeElement && document.activeElement.id, pos = foc && document.activeElement.selectionStart;
+        $d.html(diffHtml());
+        if (foc && document.getElementById(foc)) { var el = document.getElementById(foc); el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} }
+    }
+    $('#nxFill').on('change', '.nx-topic', function () {
+        if (this.checked) S.topics[this.value] = true; else delete S.topics[this.value];
+        if (!S.touched.d && S.flow === 'both') S.d = distribute(Math.min(10, avail().qm.reduce(function (x, y) { return x + y; }, 0)));
+        $('#nxAllTopics').prop('checked', S.info.topics.every(function (t) { return S.topics[t.id]; }));
+        refreshDiff(); var a = avail(); $('#nxQTa').text(fmt(T.avail, {n: a.qt})); update();
+    }).on('change', '#nxAllTopics', function () {
+        var on = this.checked; S.topics = {};
+        if (on) S.info.topics.forEach(function (t) { S.topics[t.id] = true; });
+        $('.nx-topic').prop('checked', on);
+        if (!S.touched.d && S.flow === 'both') S.d = distribute(Math.min(10, avail().qm.reduce(function (x, y) { return x + y; }, 0)));
+        refreshDiff(); update();
+    }).on('input', '.nx-di', function () {
+        S.d = S.d || [0, 0, 0, 0, 0]; S.d[+$(this).data('i')] = Math.max(0, parseInt(this.value, 10) || 0); S.touched.d = true;
+        refreshDiff(); update();
+    }).on('click', '#nxDist', function () {
+        S.d = distribute(Math.max(0, parseInt($('#nxTot').val(), 10) || 0)); S.touched.d = true; refreshDiff(); update();
+    }).on('keydown', '#nxTot', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('#nxDist').click(); } })
+    .on('input', '#nxNA, #nxAns, #nxPB, #nxBH, #nxQT, #nxVar', function () {
+        var v = Math.max(0, parseInt(this.value, 10) || 0);
+        ({nxNA: function () { S.n_answ = v; }, nxAns: function () { S.answers = Math.min(Math.max(v, 2), 10); }, nxPB: function () { S.per_block = Math.max(v, 1); },
+          nxBH: function () { S.blocks_h = Math.min(Math.max(v, 1), 9); }, nxQT: function () { S.nqt = v; S.touched.nqt = true; },
+          nxVar: function () { S.variations = Math.max(v, 1); S.touched.variations = true; }})[this.id]();
+        refreshSheet();
+        update();
+    }).on('change', 'input[name=questions_mode]', function () { S.mode = this.value; update(); })
+    .on('change', 'input[name=start]', function () { S.start = this.value; })
+    .on('change', 'input[name=stylesheet]', function () {
+        S.style = this.value;
+        $(this).closest('.btn-group').find('label').removeClass('active'); $(this).closest('label').addClass('active');
+        $('#nxStyleTip').text(S.style === 'Ver' ? T.styleVerTip : T.styleHorTip); refreshSheet(); update();
+    })
+    .on('input change', '#nxDate', function () { S.date = this.value; }).on('change', '#nxTerm', function () { S.term = this.value; })
+    .on('input', '#nxInstr', function () { S.instr = this.value; })
+    .on('toggle', 'details', function () { S.touched.common = this.open; });
+
+    // ---------------- summary + validation
+    function problems() {
+        var miss = [], over = [];
+        // in the order of the screen: discipline -> classroom -> name -> flow
+        if (!S.disc) miss.push(T.needDisc);
+        else if (!chosenRooms().length) miss.push(T.needClass);
+        if (!$.trim($('#nxName').val())) miss.push(T.needName);
+        if (!S.flow) miss.push(T.needFlow);
+        if (S.flow && S.flow !== 'answ' && S.info) {
+            var a = avail(), d = S.d || [0, 0, 0, 0, 0], nqm = d.reduce(function (x, y) { return x + y; }, 0);
+            if (!Object.keys(S.topics).length && !S.copy) miss.push(T.needTopics);
+            if (S.flow === 'both' && nqm < 3) miss.push(T.both3);
+            if (S.flow === 'ques' && !S.nqt) miss.push(T.needQ);
+            if (S.mode === 'all') {
+                d.forEach(function (v, i) { if (v > a.qm[i]) over.push(fmt(T.over, {d: i + 1, a: v, b: a.qm[i]})); });
+                if (S.nqt > a.qt) over.push(fmt(T.overQT, {a: S.nqt, b: a.qt}));
+            }
+        }
+        if (S.flow === 'answ' && !S.n_answ) miss.push(T.needQ);
+        return {miss: miss, over: over};
+    }
+    function update() {
+        $('#nxVarHint').html(varHint());
+        var cs = chosenRooms(), p = problems(), d = S.d || [0, 0, 0, 0, 0], nqm = d.reduce(function (x, y) { return x + y; }, 0), a = avail();
+        var name = $.trim($('#nxName').val() || '');
+        var dsc = D.disciplines.filter(function (x) { return x.id === S.disc; })[0];
+        var ok1 = !!name && cs.length > 0;
+        if (cs.length && !$('#nxNameBox').is(':visible')) { $('#nxNameBox').show(); if (!name) setTimeout(function () { $('#nxName').focus(); }, 30); }
+        $('#st1').toggleClass('done', ok1);
+        $('#st2').toggleClass('locked', !cs.length).toggleClass('done', !!S.flow && ok1);
+        $('#st3').toggleClass('locked', !cs.length || !S.flow);
+        $('#sum1').text(dsc ? dsc.name + (cs.length ? ' · ' + cs.map(function (c) { return c.code; }).join(', ') : '') + (name ? ' · ' + name : '') : '');
+        var fl = FL.filter(function (f) { return f.v === S.flow; })[0];
+        $('#sum2').text(fl ? fl.ic + ' ' + fmt(T.flowN, {n: fl.n}) + ': ' + T[fl.t] : '');
+        var dl = '';
+        if (name) dl += '<dt>' + esc(T.name) + '</dt><dd><b>' + esc(name) + '</b></dd>';
+        if (dsc) dl += '<dt>' + esc(T.discipline) + '</dt><dd>' + esc(dsc.name) + '</dd>';
+        if (cs.length) dl += '<dt>' + esc(T.classrooms) + '</dt><dd>' + esc(cs.map(function (c) { return c.code; }).join(', ')) +
+            ' · 👥 ' + cs.reduce(function (x, c) { return x + c.students; }, 0) + '</dd>';
+        if (fl) dl += '<dt>' + esc(T.sumFlow) + '</dt><dd>' + fl.ic + ' ' + esc(fmt(T.flowN, {n: fl.n})) + ' · ' + esc(T[fl.t]) + '</dd>';
+        $('#nxReHint').remove();
+        if (S.copy && !cs.length) $('#nxRoomBox').before('<div id="nxReHint" class="nx-chosen mt-3">♻️ <span>' + esc(T.libReapplying) + ' <b>' + esc(S.copy.name) + '</b> — ' + esc(T.chooseNewRoom) + '</span></div>');
+        if (S.copy) dl += '<dt>♻️ ' + esc(T.libReapplying) + '</dt><dd>' + esc(S.copy.name) + ' (#' + S.copy.id + ')</dd>';
+        if (S.flow === 'answ') dl += '<dt>' + esc(T.s3) + '</dt><dd>' + esc(fmt(T.sumSheet, {n: S.n_answ, a: S.answers}) + ' · ' + (S.style === 'Ver' ? T.styleVer : T.styleHor)) + '</dd>';
+        else if (S.flow && S.info) {
+            var parts = [];
+            if (S.flow === 'both') parts.push(fmt(T.sumQM, {n: nqm}) + ' (' + d.map(function (v, i) { return v ? 'D' + (i + 1) + ':' + v : ''; }).filter(Boolean).join(' ') + ')');
+            if (S.nqt) parts.push(fmt(T.sumQT, {n: S.nqt}));
+            if (S.flow === 'both') parts.push(fmt(T.sumSheet, {n: nqm, a: S.answers}) + ' · ' + (S.style === 'Ver' ? T.styleVer : T.styleHor));
+            parts.push(fmt(T.sumVar, {n: S.variations}));
+            dl += '<dt>' + esc(T.s3) + '</dt><dd>' + parts.map(esc).join('<br>') + '</dd>';
+            dl += '<dt>' + esc(T.topics) + '</dt><dd>' + esc(fmt(T.sumTopics, {n: Object.keys(S.topics).length, q: S.mode === 'none' ? 0 : a.nq})) + '</dd>';
+        }
+        $('#nxSummary').html(dl);
+        $('#sum3').text(S.flow === 'answ' ? fmt(T.sumSheet, {n: S.n_answ, a: S.answers}) : (S.flow && S.info ? fmt(T.sumQM, {n: nqm}) + (S.nqt ? ' · ' + fmt(T.sumQT, {n: S.nqt}) : '') : ''));
+        $('#nxMissing').html((p.miss.length ? '<div class="nx-miss"><b>' + esc(T.missing) + '</b><ul>' + p.miss.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>' : '') +
+            (p.over.length ? '<div class="nx-over">⚠️ ' + p.over.map(esc).join('<br>⚠️ ') + '<br><small>' + esc(T.warnOver) + '</small></div>' : ''));
+        $('#nxCreate').prop('disabled', p.miss.length > 0);
+    }
+
+    // ---------------- submit: what the server reads
+    $('#nxForm').on('submit', function (e) {
+        if (problems().miss.length) { e.preventDefault(); return; }
+        var $f = $(this); $f.find('.nx-hidden').remove();
+        function hid(n, v) { $f.append($('<input type="hidden" class="nx-hidden">').attr('name', n).val(v)); }
+        if (S.flow !== 'answ') {
+            Object.keys(S.topics).forEach(function (t) { hid('topics', t); });
+            var d = S.d || [];
+            for (var i = 0; i < 5; i++) hid('d' + (i + 1), d[i] || 0);
+            hid('n_qt', S.nqt);
+            if (!$f.find('input[name=questions_mode]:checked').length) hid('questions_mode', S.mode);
+        } else {
+            hid('n_answ', S.n_answ);
+        }
+        if (S.flow !== 'ques') { hid('per_block', S.per_block); hid('blocks_h', S.blocks_h); if (!$f.find('input[name=stylesheet]:checked').length) hid('stylesheet', S.style); }
+        hid('answers', S.answers); hid('variations', S.flow === 'answ' ? 1 : S.variations);
+        if (!$('#nxDate').length) { hid('date', S.date); hid('term', S.term); hid('instructions', S.instr); }
+        $('#nxCreate').prop('disabled', true).html('<i class="fa fa-circle-o-notch fa-spin"></i> ' + esc(T.creating));
+    });
+    $(document).on('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!$('#nxCreate').prop('disabled')) $('#nxForm').trigger('submit'); } });
+    // Enter in the name goes on instead of sending a half-filled form
+    $('#nxName').on('keydown', function (e) { if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); $('#nxFlows input:checked, #nxFlows input').first().focus(); } });
+
+    renderDiscs(); renderFlows(); update();
+    var withRooms = D.disciplines.filter(function (d) { return d.classrooms.length; });
+    var typed = null;
+    try { typed = JSON.parse(sessionStorage.getItem('mctest.create.typed') || 'null'); sessionStorage.removeItem('mctest.create.typed'); } catch (e) {}
+    var startD = D.start_discipline && D.disciplines.filter(function (x) { return x.id === D.start_discipline; })[0];
+    var roomD = D.start_room && D.disciplines.filter(function (x) { return x.classrooms.some(function (c) { return c.id === D.start_room; }); })[0];
+    if (roomD) {   // 🆕 Exame from My classrooms: discipline open and that classroom ticked
+        chooseDisc(roomD.id);
+        S.rooms = {}; S.rooms[D.start_room] = true; renderRooms(); suggestNames(); loadInfo(); update();
+        setTimeout(function () { $('#nxName').focus(); }, 300);
+    } else if (startD && startD.classrooms.length) {   // back from ➕ New classroom: the newest classroom of the discipline comes first
+        chooseDisc(startD.id);
+        if (D.new_room) { S.rooms = {}; S.rooms[startD.classrooms[0].id] = true; renderRooms(); suggestNames(); loadInfo(); }
+        if (typed && typed.name && typed.disc === startD.id) $('#nxName').val(typed.name).trigger('input');
+        update();
+    } else if (D.reapply) chooseDisc(D.reapply.discipline);   // ♻️ Reapply from the list or the exam screen
+    else if (D.disciplines.length === 1 || withRooms.length === 1) chooseDisc((withRooms[0] || D.disciplines[0]).id);
+})(window.jQuery);
+</script>
+{% endblock %}

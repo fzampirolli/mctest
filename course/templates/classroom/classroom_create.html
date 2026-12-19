@@ -9,6 +9,8 @@
                     <div class="card-body">
 
                         <h5 class="card-title">{% trans "Created a new Classroom" %}</h5>
+                        {% if messages %}{% for m in messages %}<div class="alert alert-info py-2 mt-2">ℹ️ {{ m }}</div>{% endfor %}{% endif %}
+                        {% if request.GET.next %}<div class="alert alert-info py-2 mt-2">ℹ️ {% trans "After saving the classroom you go back to the New exam assistant." %}</div>{% endif %}
 
                         <hr>
 

@@ -1904,7 +1904,7 @@ msgstr ""
 "ecológico, então foi gerado uma questão por folha, certo? Se quiser enviar "
 "as correções feitas manualmente nos PDF's para cada estudante, então será "
 "necessário seguir alguns passos: (1) no passo da coluna anterior, ao fazer "
-"upload de todas os exames digitalizados, foi gerado um arquivo zip com uma "
+"upload de todos os exames digitalizados, foi gerado um arquivo zip com uma "
 "pasta para cada questão (ex. Download.zip). Dentro desta pasta foi gerado um "
 "pdf para cada estudante no formato _e1_c2_q3_p001_5.pdf, onde 1 é o ID do "
 "exame, 2 é o ID da turma, 3 é o ID da questão, 001 é a página e 5 é o ID do "
@@ -2465,7 +2465,7 @@ msgid ""
 "%(mins)d minute(s). You will receive the resulting ZIP by e-mail when it "
 "finishes (and any errors) -- no need to wait on this page."
 msgstr ""
-"Corrigindo a prova em segundo plano para %(n)d página(s). Tempo estimado: "
+"Corrigindo o exame em segundo plano para %(n)d página(s). Tempo estimado: "
 "cerca de %(mins)d minuto(s). Você receberá o ZIP resultante por e-mail "
 "quando terminar (e eventuais erros) -- não precisa esperar nesta página."
 
@@ -4708,7 +4708,7 @@ msgstr "Preencha as alternativas"
 
 #: topic/templates/question/question_update5.4.html
 msgid "The first answer is always the correct one; the others are distractors. MCTest shuffles them in each exam."
-msgstr "A primeira alternativa é sempre a correta; as demais são distratores. O MCTest embaralha as alternativas em cada prova."
+msgstr "A primeira alternativa é sempre a correta; as demais são distratores. O MCTest embaralha as alternativas em cada exame."
 
 #: topic/templates/question/question_update5.4.html
 msgid "Use the bar at the bottom of the page or Ctrl+S. A yellow dot means there are unsaved changes."
@@ -5204,7 +5204,7 @@ msgstr "Número de alternativas: ir para as Alternativas"
 
 #: topic/templates/question/question_update5.4.html
 msgid "Accuracy in the corrected exams: go to Statistics"
-msgstr "Taxa de acerto nas provas corrigidas: ir para Estatísticas"
+msgstr "Taxa de acerto nos exames corrigidos: ir para Estatísticas"
 
 #: topic/templates/question/question_update5.4.html
 msgid "There are warnings: go to the Description and the Answers to see them"
@@ -5628,7 +5628,7 @@ msgstr "Uma versão sorteada agora com o texto como está no editor (não salvo)
 #: topic
 #, python-format
 msgid "Repeated answers in %(n)d of %(t)d draws (two equal alternatives in the same exam). Example: %(ex)s"
-msgstr "Alternativas repetidas em %(n)d de %(t)d sorteios (duas alternativas iguais na mesma prova). Exemplo: %(ex)s"
+msgstr "Alternativas repetidas em %(n)d de %(t)d sorteios (duas alternativas iguais no mesmo exame). Exemplo: %(ex)s"
 
 #: topic
 msgid "Run the [[def:]] code 20 times (with the text as it is now, even unsaved) and check errors, repeated answers and the VPL test cases"
@@ -6617,3 +6617,1566 @@ msgid ""
 msgstr ""
 "O sandbox do servidor não está configurado: o código proposto pela IA não foi "
 "executado. Revise-o e use \"Testar código\"."
+
+msgid "1. Name and flow"
+msgstr "1. Nome e fluxo"
+
+msgid "2. Summary"
+msgstr "2. Resumo"
+
+msgid "3. Steps of the flow"
+msgstr "3. Passos do fluxo"
+
+msgid "4. Questions and AI"
+msgstr "4. Questões e IA"
+
+msgid "5. Exam attributes"
+msgstr "5. Atributos do exame"
+
+msgid "6. Save"
+msgstr "6. Salvar"
+
+msgid "A yellow dot means there are unsaved changes. Ctrl+S saves; leaving the page with unsaved changes asks first."
+msgstr "Um ponto amarelo indica alterações não salvas. Ctrl+S salva; sair da página com alterações não salvas pede confirmação."
+
+msgid "Back to the list of my exams (unsaved changes are lost)"
+msgstr "Voltar para a lista dos meus exames (alterações não salvas são perdidas)"
+
+msgid "classrooms"
+msgstr "turmas"
+
+msgid "topics"
+msgstr "tópicos"
+
+msgid "questions"
+msgstr "questões"
+
+msgid "variations"
+msgstr "variações"
+
+msgid "close this window or the tour"
+msgstr "fechar esta janela ou o tour"
+
+msgid "Each chip shows a number of the exam and jumps to its section: classrooms, topics, questions, attributes and instructions."
+msgstr "Cada etiqueta mostra um número do exame e leva à sua seção: turmas, tópicos, questões, atributos e instruções."
+
+msgid "Each question opens in the new question screen (5.4), with the AI assistant"
+msgstr "Cada questão abre na nova tela de questão (5.4), com o assistente de IA"
+
+msgid "Follow the steps in order: Create-Variations, Create-PDF and, after the exam, correct it. They use the saved version of the exam."
+msgstr "Siga os passos em ordem: Criar-Variações, Criar-PDF e, depois do exame, a correção. Eles usam a versão salva do exame."
+
+msgid "Go to the steps of the chosen flow (Create-Variations, Create-PDF, Correct)"
+msgstr "Ir para os passos do fluxo escolhido (Criar-Variações, Criar-PDF, Corrigir)"
+
+msgid "Mark the questions of the exam. The ID of each question opens it in the new question screen, with the AI assistant to improve the text, create distractors and fix the code."
+msgstr "Marque as questões do exame. O ID de cada questão a abre na nova tela de questão, com o assistente de IA para melhorar o enunciado, criar distratores e corrigir o código."
+
+msgid "Number of questions per difficulty, of answers, of variations, layout and stylesheet."
+msgstr "Número de questões por dificuldade, de alternativas, de variações, layout e estilo."
+
+msgid "Open the question in the new screen (5.4), with the AI assistant"
+msgstr "Abrir a questão na nova tela (5.4), com o assistente de IA"
+
+msgid "save the exam"
+msgstr "salvar o exame"
+
+msgid "Save the exam in the database (Ctrl+S)"
+msgstr "Salvar o exame no banco de dados (Ctrl+S)"
+
+msgid "The flow defines what is printed: answer sheet only (Flow 1), answer sheet + questions (Flow 2) or written questions only (Flow 3). The steps below change with it."
+msgstr "O fluxo define o que é impresso: só a folha de respostas (Fluxo 1), folha de respostas + questões (Fluxo 2) ou só questões dissertativas (Fluxo 3). Os passos abaixo mudam conforme o fluxo."
+
+msgid "Name of the exam, printed in the header of the PDF (e.g. Exam 1)."
+msgstr "Nome do exame, impresso no cabeçalho do PDF (ex.: Exame 1)."
+
+msgid "Flow 1: answer sheet only (the questions are yours). Flow 2: answer sheet + the questions drawn by MCTest. Flow 3: written questions only (manual correction or VPL+Moodle)."
+msgstr "Fluxo 1: só a folha de respostas (as questões são suas). Fluxo 2: folha de respostas + as questões sorteadas pelo MCTest. Fluxo 3: só questões dissertativas (correção manual ou VPL+Moodle)."
+
+msgid "Font size of the PDF, from 10 to 12 pt. Smaller fonts use fewer sheets. It is not saved with the exam: it is used when you click Create-PDF."
+msgstr "Tamanho da fonte do PDF, de 10 a 12 pt. Fontes menores usam menos folhas. Não é salvo com o exame: vale quando você clica em Criar-PDF."
+
+msgid "Yes: each student receives by e-mail the exam, with the header and all questions. Students need a registered e-mail."
+msgstr "Sim: cada aluno recebe por e-mail o exame, com o cabeçalho e todas as questões. Os alunos precisam de e-mail cadastrado."
+
+msgid "How many questions (or groups, if defined) of difficulty 1 each exam draws. The sum of difficulties 1 to 5 is the number of multiple-choice questions (QM)."
+msgstr "Quantas questões (ou grupos, se definidos) de dificuldade 1 cada exame sorteia. A soma das dificuldades 1 a 5 é o número de questões de múltipla escolha (QM)."
+
+msgid "How many questions (or groups) of difficulty 2 each exam draws."
+msgstr "Quantas questões (ou grupos) de dificuldade 2 cada exame sorteia."
+
+msgid "How many questions (or groups) of difficulty 3 each exam draws."
+msgstr "Quantas questões (ou grupos) de dificuldade 3 cada exame sorteia."
+
+msgid "How many questions (or groups) of difficulty 4 each exam draws."
+msgstr "Quantas questões (ou grupos) de dificuldade 4 cada exame sorteia."
+
+msgid "How many questions (or groups) of difficulty 5 each exam draws."
+msgstr "Quantas questões (ou grupos) de dificuldade 5 cada exame sorteia."
+
+msgid "Number of answers per multiple-choice question in the answer sheet (2 to 10)."
+msgstr "Número de alternativas por questão de múltipla escolha na folha de respostas (2 a 10)."
+
+msgid "How many written questions (QT) each exam draws, answered on paper and corrected by the teacher."
+msgstr "Quantas questões dissertativas (QT) cada exame sorteia, respondidas no papel e corrigidas pelo professor."
+
+msgid "How many different versions of the exam are created; the students are distributed among them."
+msgstr "Quantas versões diferentes do exame são criadas; os alunos são distribuídos entre elas."
+
+msgid "How many questions fit in each block of the answer sheet."
+msgstr "Quantas questões cabem em cada bloco da folha de respostas."
+
+msgid "How many blocks of the answer sheet side by side."
+msgstr "Quantos blocos da folha de respostas lado a lado."
+
+msgid "Horizontal or vertical presentation of the questions in the answer sheet."
+msgstr "Apresentação horizontal ou vertical das questões na folha de respostas."
+
+msgid "Yes: saves paper, with several questions per page. No: each written question on its own page (useful to correct them separately)."
+msgstr "Sim: economiza papel, com várias questões por página. Não: cada questão dissertativa em sua própria página (útil para corrigi-las separadamente)."
+
+msgid "Date and time of the exam (DD/MM/YYYY HH:MM:SS); the date is printed in the header."
+msgstr "Data e hora do exame (DD/MM/AAAA HH:MM:SS); a data é impressa no cabeçalho."
+
+msgid "Term of the exam (first, second or third)."
+msgstr "Período do exame (primeiro, segundo ou terceiro)."
+
+msgid "Teacher who created the exam."
+msgstr "Professor que criou o exame."
+
+msgid "Instructions printed at the top of the exam, in LaTeX, one per line, each starting with"
+msgstr "Instruções impressas no início do exame, em LaTeX, uma por linha, cada uma começando com"
+
+msgid "Date of the last change of the question."
+msgstr "Data da última alteração da questão."
+
+msgid "Tell the AI what to consider: level of the class, mistakes you see in class, style. The question on the screen is sent along; nothing is saved on its own."
+msgstr "Diga à IA o que considerar: nível da turma, erros que você vê em aula, estilo. A questão da tela é enviada junto; nada é salvo sozinho."
+
+msgid "Optional: a short comment (up to 200 characters) that explains why this answer is wrong (or, for the first one, why it is right)."
+msgstr "Opcional: um comentário curto (até 200 caracteres) que explica por que esta alternativa está errada (ou, na primeira, por que está certa)."
+
+msgid "Exam preview: one exam as a student receives it"
+msgstr "Prévia do exame: um exame como um aluno o recebe"
+
+msgid "Draw another exam"
+msgstr "Sortear outro exame"
+
+msgid "Another student: new draw of questions and of the order of the answers"
+msgstr "Outro aluno: novo sorteio das questões e da ordem das alternativas"
+
+msgid "Answer key"
+msgstr "Gabarito"
+
+msgid "Highlight the correct answer of each question (the student does not see this)"
+msgstr "Destacar a alternativa correta de cada questão (o aluno não vê isto)"
+
+msgid "Teacher details"
+msgstr "Detalhes do professor"
+
+msgid "Show ID, topic, difficulty and group of each question; the ID opens the question"
+msgstr "Mostrar ID, tópico, dificuldade e grupo de cada questão; o ID abre a questão"
+
+msgid "Print"
+msgstr "Imprimir"
+
+msgid "Drawing the questions the same way as Create-Variations..."
+msgstr "Sorteando as questões do mesmo jeito que o Criar-Variações..."
+
+msgid "The preview uses the SAVED exam. There are unsaved changes:"
+msgstr "A prévia usa o exame SALVO. Há alterações não salvas:"
+
+msgid "Save and see the preview"
+msgstr "Salvar e ver a prévia"
+
+msgid "Same draw as Create-Variations (difficulty, one question per group, shuffled answers, parametric values). Nothing is saved: each click draws again, and the real variations may have other questions."
+msgstr "Mesmo sorteio do Criar-Variações (dificuldade, uma questão por grupo, alternativas embaralhadas, valores paramétricos). Nada é salvo: cada clique sorteia de novo, e as variações reais podem ter outras questões."
+
+msgid "Flow 1: only the answer sheet is printed; the questions are yours."
+msgstr "Fluxo 1: só a folha de respostas é impressa; as questões são suas."
+
+msgid "QR code of the student"
+msgstr "QR code do aluno"
+
+msgid "Answer sheet"
+msgstr "Folha de respostas"
+
+msgid "{n} questions, blocks of {b}, {h} side by side"
+msgstr "{n} questões, blocos de {b}, {h} lado a lado"
+
+msgid "Multiple-choice questions"
+msgstr "Questões de múltipla escolha"
+
+msgid "space for the answer"
+msgstr "espaço para a resposta"
+
+msgid "{n} multiple-choice"
+msgstr "{n} de múltipla escolha"
+
+msgid "{n} written"
+msgstr "{n} dissertativas"
+
+msgid "{n} answers each"
+msgstr "{n} alternativas cada"
+
+msgid "{n} variations"
+msgstr "{n} variações"
+
+msgid "by difficulty"
+msgstr "por dificuldade"
+
+msgid "drawn in {ms} ms"
+msgstr "sorteada em {ms} ms"
+
+msgid "open the question in a new tab"
+msgstr "abrir a questão em nova aba"
+
+msgid "group"
+msgstr "grupo"
+
+msgid "Open question"
+msgstr "Abrir questão"
+
+msgid "Similar questions: suggested groups"
+msgstr "Questões parecidas: grupos sugeridos"
+
+msgid "How does it work?"
+msgstr "Como funciona?"
+
+msgid "Questions in the same group never appear together in the exam of a student: the draw takes at most one question per group. Use groups for questions that ask the same thing in other words."
+msgstr "Questões do mesmo grupo nunca aparecem juntas no exame de um aluno: o sorteio pega no máximo uma questão por grupo. Use grupos para questões que perguntam a mesma coisa com outras palavras."
+
+msgid "MCTest compares the questions of the topics of this exam: words in common and, with an AI server, also the meaning (embeddings). Similar questions form sets."
+msgstr "O MCTest compara as questões dos tópicos deste exame: palavras em comum e, com um servidor de IA, também o significado (embeddings). Questões parecidas formam conjuntos."
+
+msgid "Move the slider: higher, only very similar questions; lower, larger sets. Uncheck what does not belong, choose the name of the group and click Apply."
+msgstr "Mova o controle: mais alto, só questões muito parecidas; mais baixo, conjuntos maiores. Desmarque o que não pertence, escolha o nome do grupo e clique em Aplicar."
+
+msgid "Nothing changes until you click Apply. The group belongs to the question, so it applies in every exam that uses it."
+msgstr "Nada muda até você clicar em Aplicar. O grupo é da questão, então vale em todos os exames que a usam."
+
+msgid "Minimum similarity"
+msgstr "Semelhança mínima"
+
+msgid "more questions per set"
+msgstr "mais questões por conjunto"
+
+msgid "only near-identical"
+msgstr "só quase idênticas"
+
+msgid "Available for the draw (questions without group + groups) / asked by the exam"
+msgstr "Disponíveis para o sorteio (questões sem grupo + grupos) / pedidas pelo exame"
+
+msgid "With fewer available than asked, Create-Variations cannot fill the exam: loosen the groups or mark more questions."
+msgstr "Com menos disponíveis do que pedidas, o Criar-Variações não consegue completar o exame: afrouxe os grupos ou marque mais questões."
+
+msgid "words + meaning"
+msgstr "palavras + significado"
+
+msgid "words in common (no AI server online)"
+msgstr "palavras em comum (nenhum servidor de IA no ar)"
+
+msgid "Comparison"
+msgstr "Comparação"
+
+msgid "on"
+msgstr "em"
+
+msgid "only words"
+msgstr "só palavras"
+
+msgid "only questions marked in this exam"
+msgstr "só questões marcadas neste exame"
+
+msgid "hide sets already in one group"
+msgstr "esconder conjuntos já em um grupo"
+
+msgid "{n} sets with {q} questions"
+msgstr "{n} conjuntos com {q} questões"
+
+msgid "Set {n}"
+msgstr "Conjunto {n}"
+
+msgid "{n} questions"
+msgstr "{n} questões"
+
+msgid "similarity"
+msgstr "semelhança"
+
+msgid "already in the same group"
+msgstr "já no mesmo grupo"
+
+msgid "different groups"
+msgstr "grupos diferentes"
+
+msgid "without group"
+msgstr "sem grupo"
+
+msgid "in the exam"
+msgstr "no exame"
+
+msgid "almost identical"
+msgstr "quase idênticas"
+
+msgid "You cannot edit this question"
+msgstr "Você não pode editar esta questão"
+
+msgid "Apply group to {n} questions"
+msgstr "Aplicar grupo a {n} questões"
+
+msgid "Group {g} applied to {n} questions."
+msgstr "Grupo {g} aplicado a {n} questões."
+
+msgid "Remove group"
+msgstr "Remover grupo"
+
+msgid "Leave the marked questions without group (each one can be drawn)"
+msgstr "Deixar as questões marcadas sem grupo (cada uma pode ser sorteada)"
+
+msgid "Group removed from {n} questions."
+msgstr "Grupo removido de {n} questões."
+
+msgid "After this: difficulty {d} has {a} available for {b} asked."
+msgstr "Depois disto: a dificuldade {d} terá {a} disponíveis para {b} pedidas."
+
+msgid "No set at this similarity. Lower the slider to see less similar questions."
+msgstr "Nenhum conjunto com esta semelhança. Baixe o controle para ver questões menos parecidas."
+
+msgid "The topics of this exam have fewer than 2 questions."
+msgstr "Os tópicos deste exame têm menos de 2 questões."
+
+msgid "Only the first {n} of {t} questions were compared."
+msgstr "Só as primeiras {n} de {t} questões foram comparadas."
+
+msgid "Comparing the questions..."
+msgstr "Comparando as questões..."
+
+msgid "the first time with the AI server can take some seconds"
+msgstr "a primeira vez com o servidor de IA pode levar alguns segundos"
+
+msgid "Write the name of the group."
+msgstr "Escreva o nome do grupo."
+
+msgid "The marks of the exam come from the saved exam."
+msgstr "As marcações do exame vêm do exame salvo."
+
+msgid "value drawn for each student"
+msgstr "valor sorteado para cada aluno"
+
+msgid "VPL test cases (hidden from the student)"
+msgstr "Casos de teste do VPL (ocultos para o aluno)"
+
+msgid "Exam preview: one exam as a student receives it (Alt+P)"
+msgstr "Prévia do exame: um exame como um aluno o recebe (Alt+P)"
+
+msgid "Find similar questions and suggest groups, so that a student never gets two of them"
+msgstr "Encontrar questões parecidas e sugerir grupos, para que um aluno nunca receba duas delas"
+
+msgid "Similar questions"
+msgstr "Questões parecidas"
+
+msgid "Group similar questions"
+msgstr "Agrupar questões parecidas"
+
+msgid "Questions in the same group never appear together in the exam of a student. MCTest finds the similar ones (with AI, when available) and you decide."
+msgstr "Questões do mesmo grupo nunca aparecem juntas no exame de um aluno. O MCTest encontra as parecidas (com IA, quando disponível) e você decide."
+
+msgid "exam preview"
+msgstr "prévia do exame"
+
+msgid "👁️ Exam preview"
+msgstr "👁️ Prévia do exame"
+
+msgid "See one exam as a student receives it: header, answer sheet and the questions drawn the same way as Create-Variations. Draw again to see another student. Nothing is saved."
+msgstr "Veja um exame como um aluno o recebe: cabeçalho, folha de respostas e as questões sorteadas do mesmo jeito que o Criar-Variações. Sorteie de novo para ver outro aluno. Nada é salvo."
+
+msgid "🧲 Similar questions"
+msgstr "🧲 Questões parecidas"
+
+msgid "MCTest compares the questions of the topics (words and, with AI, meaning) and suggests groups: a student never gets two questions of the same group. You review and apply."
+msgstr "O MCTest compara as questões dos tópicos (palavras e, com IA, significado) e sugere grupos: um aluno nunca recebe duas questões do mesmo grupo. Você revisa e aplica."
+
+msgid "The questions of the exam are not enough for the attributes."
+msgstr "As questões do exame não bastam para os atributos."
+
+#, python-format
+msgid "Parametric question #%(id)s failed to generate: its code has an error or took too long. Open it, fix it and try again."
+msgstr "A questão paramétrica #%(id)s falhou ao ser gerada: o código tem erro ou demorou demais. Abra-a, corrija e tente de novo."
+
+msgid "Fewer multiple-choice questions were drawn than the exam asks for: check the difficulties and the groups of the questions."
+msgstr "Foram sorteadas menos questões de múltipla escolha do que o exame pede: confira as dificuldades e os grupos das questões."
+
+msgid "Font size of the PDF (the same as Font Size in PDF on the page): the preview follows it. It is used when you click Create-PDF."
+msgstr "Tamanho da fonte do PDF (o mesmo de Tamanho da Fonte no PDF na página): a prévia acompanha. Vale quando você clica em Criar-PDF."
+
+msgid "font {n} pt"
+msgstr "fonte {n} pt"
+
+msgid "Font"
+msgstr "Fonte"
+
+msgid "Feedback to the student"
+msgstr "Retorno ao aluno"
+
+msgid "Exam instructions"
+msgstr "Instruções do exame"
+
+msgid "The instructions must start with \\item (one \\item per instruction): without it, Create-PDF fails."
+msgstr "As instruções devem começar com \\item (um \\item por instrução): sem ele, o Criar-PDF falha."
+
+msgid "One instruction per line, each starting with \\item. They are printed as (a), (b), (c)..."
+msgstr "Uma instrução por linha, cada uma começando com \\item. Elas são impressas como (a), (b), (c)..."
+
+msgid "One instruction per line; they are printed as (a), (b), (c)... You may also start each one with \\item."
+msgstr "Uma instrução por linha; elas são impressas como (a), (b), (c)... Também pode começar cada uma com \\item."
+
+msgid "Instructions printed at the top of the exam, in LaTeX. One instruction per line; they are printed as (a), (b), (c)... You may also start each one with \\item."
+msgstr "Instruções impressas no início do exame, em LaTeX. Uma instrução por linha; elas são impressas como (a), (b), (c)... Também pode começar cada uma com \\item."
+
+msgid "Prints only this preview, to check the exam. It is not the exam to hand out: the final PDF, with the QR code of each student, the real layout and page breaks, comes from Create-PDF."
+msgstr "Imprime só esta prévia, para conferir o exame. Não é o exame a ser entregue aos alunos: o PDF final, com o QR code de cada aluno, o layout real e as quebras de página, sai do Criar-PDF."
+
+
+msgid "Build the exam from a request (AI)"
+msgstr "Montar o exame por pedido (IA)"
+
+msgid "Write what the exam must assess, one line per slot. Each student gets ONE question of each slot."
+msgstr "Escreva o que o exame deve avaliar, uma competência por linha. Cada aluno recebe UMA questão de cada competência avaliada."
+
+msgid "MCTest searches the questions of the topics of this exam by meaning and the AI checks, one by one, if each candidate assesses exactly what you asked, with a short reason."
+msgstr "O MCTest busca pelo significado nas questões dos tópicos deste exame, e a IA confere, uma a uma, se cada candidata avalia exatamente o que você pediu, com um motivo curto."
+
+msgid "For a fair draw, the questions of a slot must assess the same thing with similar difficulty: MCTest shows the declared difficulty, Bloom, the real hit rate and the IRT b, and warns when a slot mixes them."
+msgstr "Para o sorteio ser justo, as questões de uma competência devem avaliar a mesma coisa com dificuldade parecida: o MCTest mostra a dificuldade declarada, o Bloom, o índice de acerto real e o b da TRI, e avisa quando uma competência mistura."
+
+msgid "The AI only suggests: you check or uncheck. Nothing changes until you click Apply. The group belongs to the question, so it applies in every exam that uses it."
+msgstr "A IA só sugere: você marca ou desmarca. Nada muda até clicar em Aplicar. O grupo é da questão, então vale em todos os exames que a usam."
+
+msgid "What must the exam assess? One line per slot"
+msgstr "Que competências o exame deve avaliar? Uma por linha"
+
+msgid "a question about the average of an undefined amount of numbers (until a stop value)\na question about counting values inside a range"
+msgstr "uma questão sobre média de uma quantidade indefinida de números (até um valor de parada)\numa questão sobre contar valores dentro de uma faixa de valores"
+
+msgid "Search questions"
+msgstr "Buscar questões"
+
+msgid "the AI checks each candidate"
+msgstr "a IA confere cada candidata"
+
+msgid "no AI node online: the search by meaning still works, you choose"
+msgstr "nenhum nó de IA no ar: a busca por significado funciona, você escolhe"
+
+msgid "Searching the questions of the topics of this exam..."
+msgstr "Buscando nas questões dos tópicos deste exame..."
+
+msgid "Write at least one line: one line per question slot."
+msgstr "Escreva pelo menos uma linha: uma competência avaliada por linha."
+
+msgid "Slot {n}"
+msgstr "Competência avaliada {n}"
+
+msgid "the AI is checking the candidates..."
+msgstr "a IA está conferindo as candidatas..."
+
+msgid "AI failed on this slot: choose by hand."
+msgstr "A IA falhou nesta competência: escolha à mão."
+
+msgid "assesses what was asked"
+msgstr "avalia o que foi pedido"
+
+msgid "does not assess what was asked"
+msgstr "não avalia o que foi pedido"
+
+msgid "The AI did not accept any candidate: rewrite the request, or check by hand the ones that serve."
+msgstr "A IA não aceitou nenhuma candidata: reescreva o pedido, ou marque à mão as que servem."
+
+msgid "{n} chosen"
+msgstr "{n} escolhidas"
+
+msgid "fair: same type and difficulty"
+msgstr "justa: mesmo tipo e dificuldade"
+
+msgid "only one question: every student gets the same"
+msgstr "só uma questão: todos os alunos recebem a mesma"
+
+msgid "mixes multiple-choice and written"
+msgstr "mistura múltipla escolha e dissertativa"
+
+msgid "mixes difficulties {d}: the draw needs one level per slot"
+msgstr "mistura dificuldades {d}: o sorteio precisa de um nível por competência"
+
+msgid "hit rates far apart ({a}): some students may get a harder question"
+msgstr "índices de acerto distantes ({a}): alguns alunos podem pegar uma questão mais difícil"
+
+msgid "IRT b far apart ({b})"
+msgstr "b da TRI distantes ({b})"
+
+msgid "different Bloom levels ({b})"
+msgstr "níveis de Bloom diferentes ({b})"
+
+msgid "no hit rate yet: only the declared difficulty is compared"
+msgstr "ainda sem índice de acerto: só a dificuldade declarada é comparada"
+
+msgid "differs from the others of the slot"
+msgstr "destoa das outras da competência"
+
+msgid "ID|Question|Type|Dif.|Bloom|Hit rate|IRT b|Meaning|AI"
+msgstr "ID|Questão|Tipo|Dif.|Bloom|Acerto|b TRI|Significado|IA"
+
+msgid "{p}% right in {n} corrections"
+msgstr "{p}% de acerto em {n} correções"
+
+msgid "Only the creator of the question or a coordinator of the discipline can change its group. Use its group as the name of the slot to choose it."
+msgstr "Só quem criou a questão ou um coordenador da disciplina pode mudar o grupo dela. Use o grupo dela como nome da competência para escolhê-la."
+
+msgid "The exam keeps only these questions; the amounts per difficulty and of written questions follow the slots (recommended)"
+msgstr "O exame fica só com estas questões; as quantidades por dificuldade e de dissertativas seguem as competências (recomendado)"
+
+msgid "Only add these questions to the exam (amounts do not change)"
+msgstr "Só acrescentar estas questões ao exame (as quantidades não mudam)"
+
+msgid "The exam will draw: {p}"
+msgstr "O exame vai sortear: {p}"
+
+msgid "Apply: groups + questions of the exam"
+msgstr "Aplicar: grupos + questões do exame"
+
+msgid "There are unsaved changes on the page: save them before applying (Apply reloads the page)."
+msgstr "Há alterações não salvas na página: salve antes de aplicar (Aplicar recarrega a página)."
+
+msgid "Choose at least one question in a slot."
+msgstr "Escolha pelo menos uma questão em uma competência."
+
+msgid "Two slots have the same group name."
+msgstr "Duas competências têm o mesmo nome de grupo."
+
+msgid "Exam built from the request: {s} slots, {q} questions."
+msgstr "Exame montado pelo pedido: {s} competências avaliadas, {q} questões."
+
+msgid "Check before Create-Variations:"
+msgstr "Confira antes do Criar-Variações:"
+
+msgid "{n} candidates, the closest in meaning first"
+msgstr "{n} candidatas, as mais próximas em significado primeiro"
+
+msgid "Search"
+msgstr "Busca"
+
+msgid "meaning (embeddings) + words"
+msgstr "significado (embeddings) + palavras"
+
+msgid "Build the exam from a request: write what it must assess and the AI chooses equivalent questions for a fair draw. Each question also opens in the question screen 5.4, with the AI assistant."
+msgstr "Montar o exame por pedido: escreva o que ele deve avaliar e a IA escolhe questões equivalentes, para um sorteio justo. Cada questão também abre na tela da questão 5.4, com o assistente de IA."
+
+msgid "Build from a request (AI)"
+msgstr "Montar por pedido (IA)"
+
+msgid "Write what the exam must assess (one line per slot) and the AI chooses equivalent questions for each slot"
+msgstr "Escreva as competências que o exame deve avaliar (uma por linha) e a IA escolhe questões equivalentes para cada uma"
+
+msgid "No AI server is configured."
+msgstr "Nenhum servidor de IA configurado."
+
+msgid "Flow 1 (answer sheet only) has no questions drawn by MCTest."
+msgstr "O Fluxo 1 (só folha de respostas) não tem questões sorteadas pelo MCTest."
+
+msgid "Two slots have the same group name: %(g)s"
+msgstr "Duas competências têm o mesmo nome de grupo: %(g)s"
+
+msgid "Slot %(g)s: you cannot change the group of the questions %(ids)s (only their creator or a coordinator of the discipline can)."
+msgstr "Competência %(g)s: você não pode mudar o grupo das questões %(ids)s (só quem as criou ou um coordenador da disciplina pode)."
+
+msgid "Slot %(g)s mixes multiple-choice and written questions."
+msgstr "A competência %(g)s mistura questões de múltipla escolha e dissertativas."
+
+msgid "Slot %(g)s mixes difficulty levels (%(d)s): the draw by difficulty needs one level per slot."
+msgstr "A competência %(g)s mistura níveis de dificuldade (%(d)s): o sorteio por dificuldade precisa de um nível por competência."
+
+msgid "What is a slot?"
+msgstr "O que é uma competência avaliada?"
+
+msgid "A slot is a place of the exam that every student gets, filled with ONE question drawn from a set of equivalent questions. E.g. the slot range of values with questions #1600 and #1576: some students get #1600, others #1576. In MCTest, each slot is a group of questions."
+msgstr "É o que o exame mede em todo aluno: cada competência recebe UMA questão sorteada de um conjunto de questões equivalentes (mesma habilidade, mesma dificuldade). Ex.: a competência contar valores numa faixa, com as questões #1600 e #1576: uns alunos recebem a #1600, outros a #1576. No MCTest, cada competência é um grupo de questões."
+
+msgid "New exam"
+msgstr "Novo exame"
+
+msgid "previous version (5.3)"
+msgstr "versão anterior (5.3)"
+
+msgid "Three steps and the exam is ready to use. Everything can be changed later on the exam screen."
+msgstr "Três passos e o exame já sai pronto para usar. Tudo pode ser mudado depois, na tela do exame."
+
+msgid "Name and classroom"
+msgstr "Nome e turma"
+
+msgid "Flow"
+msgstr "Fluxo"
+
+msgid "Pre-fill"
+msgstr "Pré-preenchimento"
+
+msgid "Name of the exam"
+msgstr "Nome do exame"
+
+msgid "Printed at the top of the exam and of the answer sheet (up to 20 characters)."
+msgstr "Sai no topo do exame e da folha de respostas (até 20 caracteres)."
+
+msgid "Suggestions:"
+msgstr "Sugestões:"
+
+msgid "Exam {n}"
+msgstr "Exame {n}"
+
+msgid "Make-up exam"
+msgstr "Recuperação"
+
+msgid "List {n}"
+msgstr "Lista {n}"
+
+msgid "Quiz"
+msgstr "Simulado"
+
+msgid "Every exam belongs to one or more classrooms of the SAME discipline: their students are the ones who get the exam."
+msgstr "Todo exame fica abaixo de uma ou mais turmas da MESMA disciplina: os alunos delas é que recebem o exame."
+
+msgid "Search classroom, discipline, room..."
+msgstr "Buscar turma, disciplina, sala..."
+
+msgid "{n} students"
+msgstr "{n} alunos"
+
+msgid "{n} exams"
+msgstr "{n} exames"
+
+msgid "Another discipline: an exam has classrooms of only one discipline."
+msgstr "Outra disciplina: um exame tem turmas de uma só disciplina."
+
+msgid "You have no classroom. Ask the coordinator of your discipline to add you to a classroom."
+msgstr "Você não tem turmas. Peça ao coordenador da sua disciplina para incluir você numa turma."
+
+msgid "No classroom matches the search."
+msgstr "Nenhuma turma corresponde à busca."
+
+msgid "open the classroom in a new tab"
+msgstr "abrir a turma numa nova aba"
+
+msgid "How will the exam be applied?"
+msgstr "Como o exame vai ser aplicado?"
+
+msgid "Answer sheet only"
+msgstr "Só folha de respostas"
+
+msgid "You already have the questions (printed, on the board, from another system). MCTest prints the answer sheet with the QR code of each student and grades it."
+msgstr "Você já tem as questões (impressas, no quadro, de outro sistema). O MCTest imprime a folha de respostas com o QR code de cada aluno e corrige."
+
+msgid "Questions + answer sheet"
+msgstr "Questões + folha de respostas"
+
+msgid "MCTest draws multiple-choice questions (and written ones) from the bank, a different exam for each student, and grades the answer sheet."
+msgstr "O MCTest sorteia questões de múltipla escolha (e dissertativas) do banco, um exame diferente por aluno, e corrige a folha de respostas."
+
+msgid "Questions only"
+msgstr "Só questões"
+
+msgid "Written, parametric or programming (VPL/Moodle) questions, without answer sheet. E.g. exercise lists."
+msgstr "Questões dissertativas, paramétricas ou de programação (VPL/Moodle), sem folha de respostas. Ex.: listas de exercícios."
+
+msgid "Flow {n}"
+msgstr "Fluxo {n}"
+
+msgid "In the bank of {d}: {m} multiple-choice and {t} written questions."
+msgstr "No banco de {d}: {m} questões de múltipla escolha e {t} dissertativas."
+
+msgid "The discipline has no multiple-choice questions yet."
+msgstr "A disciplina ainda não tem questões de múltipla escolha."
+
+msgid "The discipline has no written questions yet."
+msgstr "A disciplina ainda não tem questões dissertativas."
+
+msgid "Start from a previous exam"
+msgstr "Começar de um exame anterior"
+
+msgid "Copies the configuration (flow, topics, amounts, instructions...). The new exam has its own grading and variations."
+msgstr "Copia a configuração (fluxo, tópicos, quantidades, instruções...). O novo exame tem correção e variações próprias."
+
+msgid "— no, start from zero —"
+msgstr "— não, começar do zero —"
+
+msgid "mine"
+msgstr "minha"
+
+msgid "Configuration of {n} copied: check it below."
+msgstr "Configuração de {n} copiada: confira abaixo."
+
+msgid "Number of questions"
+msgstr "Número de questões"
+
+msgid "Alternatives per question"
+msgstr "Alternativas por questão"
+
+msgid "Questions per block"
+msgstr "Questões por bloco"
+
+msgid "Blocks side by side"
+msgstr "Blocos lado a lado"
+
+msgid "How the answer sheet will look"
+msgstr "Como fica a folha de respostas"
+
+msgid "Topics of the exam"
+msgstr "Tópicos do exame"
+
+msgid "Questions are drawn only from the checked topics."
+msgstr "As questões são sorteadas só dos tópicos marcados."
+
+msgid "The discipline has no topics yet: create topics and questions, or use Flow 1."
+msgstr "A disciplina ainda não tem tópicos: crie tópicos e questões, ou use o Fluxo 1."
+
+msgid "{n} MC"
+msgstr "{n} ME"
+
+msgid "Multiple-choice questions per difficulty"
+msgstr "Questões de múltipla escolha por dificuldade"
+
+msgid "Each student gets this many questions of each difficulty. Available = questions without group + groups (one question per group in each exam)."
+msgstr "Cada aluno recebe esta quantidade de cada dificuldade. Disponíveis = questões sem grupo + grupos (uma questão por grupo em cada exame)."
+
+msgid "{n} available"
+msgstr "{n} disponíveis"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Distribute"
+msgstr "Distribuir"
+
+msgid "Spreads the total over the difficulties, in proportion to what is available"
+msgstr "Espalha o total pelas dificuldades, na proporção do que está disponível"
+
+msgid "Written questions"
+msgstr "Questões dissertativas"
+
+msgid "Different exams drawn (each student gets one)."
+msgstr "Exames diferentes sorteados (cada aluno recebe um)."
+
+msgid "Questions of the exam"
+msgstr "Questões do exame"
+
+msgid "All questions of the checked topics (MCTest draws among them)"
+msgstr "Todas as questões dos tópicos marcados (o MCTest sorteia entre elas)"
+
+msgid "The same questions of the copied exam"
+msgstr "As mesmas questões do exame copiado"
+
+msgid "None yet: I choose later, or with the AI (Build from a request)"
+msgstr "Nenhuma por enquanto: escolho depois, ou com a IA (Montar por pedido)"
+
+msgid "Date, term and instructions"
+msgstr "Data, período e instruções"
+
+msgid "Instructions printed on the exam"
+msgstr "Instruções impressas no exame"
+
+msgid "One instruction per line; they are printed as (a), (b), (c)..."
+msgstr "Uma instrução por linha; elas são impressas como (a), (b), (c)..."
+
+msgid "After creating, open"
+msgstr "Depois de criar, abrir"
+
+msgid "the exam screen"
+msgstr "a tela do exame"
+
+msgid "the preview of the exam"
+msgstr "a prévia do exame"
+
+msgid "Similar questions (groups)"
+msgstr "Questões parecidas (grupos)"
+
+msgid "Summary"
+msgstr "Resumo"
+
+msgid "Create exam"
+msgstr "Criar exame"
+
+msgid "write the name"
+msgstr "escreva o nome"
+
+msgid "choose a classroom"
+msgstr "escolha uma turma"
+
+msgid "choose the flow"
+msgstr "escolha o fluxo"
+
+msgid "check at least one topic"
+msgstr "marque pelo menos um tópico"
+
+msgid "ask at least one question"
+msgstr "peça pelo menos uma questão"
+
+msgid "difficulty {d}: {a} asked, only {b} available"
+msgstr "dificuldade {d}: {a} pedidas, só {b} disponíveis"
+
+msgid "written: {a} asked, only {b} available"
+msgstr "dissertativas: {a} pedidas, só {b} disponíveis"
+
+msgid "Flow 2 needs at least 3 multiple-choice questions"
+msgstr "o Fluxo 2 precisa de pelo menos 3 questões de múltipla escolha"
+
+msgid "Missing:"
+msgstr "Falta:"
+
+msgid "With more asked than available, Create-Variations cannot fill the exam. You can create it now and fix it later."
+msgstr "Com mais pedidas do que disponíveis, o Criar-Variações não consegue montar o exame. Dá para criar agora e corrigir depois."
+
+msgid "{n} topics, {q} questions"
+msgstr "{n} tópicos, {q} questões"
+
+msgid "answer sheet: {n} questions, {a} alternatives"
+msgstr "folha de respostas: {n} questões, {a} alternativas"
+
+msgid "Loading the topics and questions of the discipline..."
+msgstr "Carregando os tópicos e as questões da disciplina..."
+
+msgid "Creating..."
+msgstr "Criando..."
+
+msgid "Ctrl+Enter creates the exam"
+msgstr "Ctrl+Enter cria o exame"
+
+msgid "{n} parametric"
+msgstr "{n} paramétricas"
+
+msgid "Exam created. Check the configuration and, when ready, Create-Variations and Create-PDF."
+msgstr "Exame criado. Confira a configuração e, quando estiver pronto, Criar-Variações e Criar-PDF."
+
+msgid "Turn off the phone."
+msgstr "Desligar o celular."
+
+msgid "Write the name of the exam."
+msgstr "Escreva o nome do exame."
+
+msgid "Choose at least one classroom: every exam belongs to classrooms."
+msgstr "Escolha pelo menos uma turma: todo exame fica abaixo de turmas."
+
+msgid "The classrooms of an exam must be of the same discipline."
+msgstr "As turmas de um exame devem ser da mesma disciplina."
+
+msgid "all the topics"
+msgstr "todos"
+
+msgid "show all the {n} classrooms"
+msgstr "mostrar todas as {n} turmas"
+
+msgid "To create an exam you need a classroom first: create your classroom and then the exam."
+msgstr "Para criar um exame é preciso ter uma turma: crie sua turma e depois o exame."
+
+msgid "After saving the classroom you go back to the New exam assistant."
+msgstr "Depois de salvar a turma, você volta para o assistente Novo exame."
+
+msgid "Search discipline..."
+msgstr "Buscar disciplina..."
+
+msgid "1 classroom of yours"
+msgstr "1 turma sua"
+
+msgid "{n} classrooms of yours"
+msgstr "{n} turmas suas"
+
+msgid "no classroom of yours yet"
+msgstr "ainda sem turma sua"
+
+msgid "You have no classroom in {d} yet. Every exam belongs to a classroom: create the classroom first and you come back here."
+msgstr "Você ainda não tem turma em {d}. Todo exame fica abaixo de uma turma: crie a turma primeiro e você volta para cá."
+
+msgid "Create classroom"
+msgstr "Criar turma"
+
+msgid "going there in {n} s..."
+msgstr "indo para lá em {n} s..."
+
+msgid "stay here"
+msgstr "ficar aqui"
+
+msgid "choose the discipline"
+msgstr "escolha a disciplina"
+
+msgid "Discipline, classroom and name"
+msgstr "Disciplina, turma e nome"
+
+msgid "Type of question"
+msgstr "Tipo de questão"
+
+msgid "All types"
+msgstr "Todas"
+
+msgid "Multiple-choice (QM)"
+msgstr "Múltipla escolha (QM)"
+
+msgid "Written (QT)"
+msgstr "Dissertativa (QT)"
+
+msgid "Programming (QT + VPL)"
+msgstr "Programação (QT + VPL)"
+
+msgid "The topics of this exam have no question of this type."
+msgstr "Os tópicos deste exame não têm questão deste tipo."
+
+msgid "Horizontal"
+msgstr "Horizontal"
+
+msgid "Vertical"
+msgstr "Vertical"
+
+msgid "Layout of the blocks"
+msgstr "Apresentação dos quadros"
+
+msgid "Horizontal: each question is a column (its number on top) and the alternatives A, B, C... are the rows."
+msgstr "Horizontal: cada questão é uma coluna (o número em cima) e as alternativas A, B, C... são as linhas."
+
+msgid "Vertical: each question is a row, with its alternatives A, B, C... side by side."
+msgstr "Vertical: cada questão é uma linha, com as alternativas A, B, C... lado a lado."
+
+msgid "{n} multiple-choice questions, from the amounts above"
+msgstr "{n} questões de múltipla escolha, pelas quantidades acima"
+
+msgid "Ask multiple-choice questions above to see the answer sheet."
+msgstr "Peça questões de múltipla escolha acima para ver a folha de respostas."
+
+msgid "Without institute"
+msgstr "Sem instituto"
+
+msgid "Without course"
+msgstr "Sem curso"
+
+msgid "{n} disciplines"
+msgstr "{n} disciplinas"
+
+msgid "{n} classrooms"
+msgstr "{n} turmas"
+
+msgid "last used"
+msgstr "última usada"
+
+msgid "No discipline, course or institute matches the search."
+msgstr "Nenhuma disciplina, curso ou instituto corresponde à busca."
+
+msgid "see the exams of this classroom"
+msgstr "ver os exames desta turma"
+
+msgid "no exam yet"
+msgstr "nenhum exame ainda"
+
+msgid "Search institute, course or discipline..."
+msgstr "Buscar instituto, curso ou disciplina..."
+
+msgid "change"
+msgstr "trocar"
+
+msgid "Reapply"
+msgstr "Reaplicar"
+
+msgid "Reapply: create a new exam for another classroom, copied from this one (the original keeps its classroom, grades and variations)"
+msgstr "Reaplicar: criar um novo exame para outra turma, copiado deste (o original continua com a turma, as notas e as variações dele)"
+
+msgid "Reapply an earlier exam"
+msgstr "Reaplicar um exame anterior"
+
+msgid "{n} exams of the discipline"
+msgstr "{n} exames da disciplina"
+
+msgid "or start from zero below"
+msgstr "ou comece do zero abaixo"
+
+msgid "Search name, classroom, author..."
+msgstr "Buscar nome, turma, autor..."
+
+msgid "all flows"
+msgstr "todos os fluxos"
+
+msgid "all years"
+msgstr "todos os anos"
+
+msgid "only mine"
+msgstr "só os meus"
+
+msgid "{n} of {t}"
+msgstr "{n} de {t}"
+
+msgid "No exam matches the filters."
+msgstr "Nenhum exame corresponde aos filtros."
+
+msgid "{n} questions marked"
+msgstr "{n} questões marcadas"
+
+msgid "corrected for {n} students"
+msgstr "corrigido para {n} alunos"
+
+msgid "Opens the exam in a new tab, with its preview"
+msgstr "Abre o exame numa nova aba, com a prévia"
+
+msgid "chosen"
+msgstr "escolhido"
+
+msgid "Reapplying"
+msgstr "Reaplicando"
+
+msgid "start from zero"
+msgstr "começar do zero"
+
+msgid "A new exam is created for the classroom you choose, with the configuration of this one (flow, topics, questions, amounts, instructions). The original exam stays with its classroom, grades and variations."
+msgstr "Um novo exame é criado para a turma que você escolher, com a configuração deste (fluxo, tópicos, questões, quantidades, instruções). O exame original continua com a turma, as notas e as variações dele."
+
+msgid "This exam has no classroom (its old classroom was deleted). Choose a new classroom in Classrooms List and save, or use Reapply to create a new exam from this one."
+msgstr "Este exame está sem turma (a turma antiga foi apagada). Escolha uma turma nova em Listar Turmas e salve, ou use Reaplicar para criar um novo exame a partir deste."
+
+msgid "choose the new classroom below"
+msgstr "escolha a turma nova abaixo"
+
+msgid "New classroom in this discipline"
+msgstr "Nova turma nesta disciplina"
+
+msgid "is it not in the list? Create it and you come back here with it already chosen"
+msgstr "não está na lista? Crie e você volta para cá com ela já escolhida"
+
+msgid "Use the format YEAR.TERM, for example 2026.3. The classroom is valid for 5 years after this period."
+msgstr "Use o formato ANO.QUADRIMESTRE, por exemplo 2026.3. A turma vale por 5 anos depois desse período."
+
+msgid "Classroom expired (5 years after its period). It no longer receives new exams; you can delete it: its exams stay in the list of whoever created them, with grades and variations, ready to be reapplied."
+msgstr "Turma vencida (5 anos depois do período). Ela não recebe mais exames novos; você pode apagá-la: os exames dela ficam na lista de quem os criou, com notas e variações, prontos para reaplicar."
+
+msgid "expired"
+msgstr "vencida"
+
+msgid "The classroom is valid for 5 years after its period. To keep it longer, edit its period."
+msgstr "A turma vale por 5 anos depois do período. Para mantê-la por mais tempo, edite o período."
+
+msgid "until"
+msgstr "até"
+
+msgid "period out of format"
+msgstr "período fora do formato"
+
+msgid "%(n)s student in the classroom"
+msgid_plural "%(n)s students in the classroom"
+msgstr[0] "%(n)s aluno na turma"
+msgstr[1] "%(n)s alunos na turma"
+
+msgid "No exam is deleted. The exams that only had this classroom stay without classroom, in the list of whoever created them, with grades and variations: they can be reapplied to a new classroom (♻️ Reapply) at any time."
+msgstr "Nenhum exame é apagado. Os exames que só tinham esta turma ficam sem turma, na lista de quem os criou, com notas e variações: podem ser reaplicados numa turma nova (♻️ Reaplicar) a qualquer momento."
+
+msgid "After deleting"
+msgstr "Depois de apagar"
+
+msgid "you"
+msgstr "você"
+
+msgid "continues in"
+msgstr "continua em"
+
+msgid "without classroom (archived)"
+msgstr "sem turma (arquivado)"
+
+msgid "Other teachers of the discipline stop seeing the archived exams; their authors keep seeing them."
+msgstr "Os outros professores da disciplina deixam de ver os exames arquivados; os autores continuam vendo."
+
+msgid "This classroom has no exams."
+msgstr "Esta turma não tem exames."
+
+msgid "Delete classroom"
+msgstr "Apagar turma"
+
+msgid "(archive %(n)s exam)"
+msgid_plural "(archive %(n)s exams)"
+msgstr[0] "(arquivar %(n)s exame)"
+msgstr[1] "(arquivar %(n)s exames)"
+
+msgid "without classroom"
+msgstr "sem turma"
+
+msgid "Author"
+msgstr "Autor"
+
+msgid "Search institute, course, discipline, classroom or exam..."
+msgstr "Buscar instituto, curso, disciplina, turma ou exame..."
+
+msgid "most recent first"
+msgstr "mais recentes primeiro"
+
+msgid "by name"
+msgstr "por nome"
+
+msgid "by space used"
+msgstr "por espaço ocupado"
+
+msgid "exams"
+msgstr "exames"
+
+msgid "disciplines"
+msgstr "disciplinas"
+
+msgid "of variations stored"
+msgstr "de variações guardadas"
+
+msgid "with expired classroom"
+msgstr "com turma vencida"
+
+msgid "can be freed"
+msgstr "podem ser liberados"
+
+msgid "Variations of exams without an active classroom: open the exam and use 🧹 Free space (grades are kept)."
+msgstr "Variações de exames sem turma ativa: abra o exame e use 🧹 Liberar espaço (as notas ficam)."
+
+msgid "Click to show only these"
+msgstr "Clique para mostrar só estes"
+
+msgid "No discipline"
+msgstr "Sem disciplina"
+
+msgid "No institute / course"
+msgstr "Sem instituto / curso"
+
+msgid "{n} corrected"
+msgstr "{n} corrigidos"
+
+msgid "not corrected"
+msgstr "não corrigido"
+
+msgid "{n} var."
+msgstr "{n} var."
+
+msgid "valid until {d}"
+msgstr "vale até {d}"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Details"
+msgstr "Detalhes"
+
+msgid "expand all"
+msgstr "expandir tudo"
+
+msgid "collapse all"
+msgstr "recolher tudo"
+
+msgid "You have no exams yet. Create the first one: it takes three steps."
+msgstr "Você ainda não tem exames. Crie o primeiro: são três passos."
+
+msgid "1 discipline"
+msgstr "1 disciplina"
+
+msgid "1 exam"
+msgstr "1 exame"
+
+msgid "{n} variations stored · {mb} MB"
+msgstr "{n} variações guardadas · {mb} MB"
+
+msgid "No variations stored (Create Variations draws them)."
+msgstr "Nenhuma variação guardada (Criar Variações as sorteia)."
+
+msgid "{s} students in the classrooms of the exam"
+msgstr "{s} alunos nas turmas do exame"
+
+msgid "{v} variations for {s} students: each student receives one, so {s} are enough; the rest only takes space."
+msgstr "{v} variações para {s} alunos: cada aluno recebe uma, então {s} bastam; o resto só ocupa espaço."
+
+msgid "use {s}"
+msgstr "usar {s}"
+
+msgid "Free space"
+msgstr "Liberar espaço"
+
+msgid "Deletes the variations of this archived exam. The grades and the answers of the students are kept; to print again, Create Variations draws new ones (old printed sheets can no longer be read)."
+msgstr "Apaga as variações deste exame arquivado. As notas e as respostas dos alunos ficam; para imprimir de novo, Criar Variações sorteia outras (folhas antigas impressas não poderão mais ser lidas)."
+
+msgid "Delete the {n} variations of this exam ({mb} MB)? The grades and the answers of the students are kept. Old printed sheets can no longer be corrected; to print again, Create Variations draws new ones."
+msgstr "Apagar as {n} variações deste exame ({mb} MB)? As notas e as respostas dos alunos ficam. Folhas antigas impressas não poderão mais ser corrigidas; para imprimir de novo, Criar Variações sorteia outras."
+
+msgid "Network error. Try again."
+msgstr "Erro de rede. Tente de novo."
+
+msgid "Only the author of the exam can free this space."
+msgstr "Só o autor do exame pode liberar este espaço."
+
+msgid "Available when the exam has no classroom, or when all its classrooms expired (5 years after the period): until then the variations are needed to print and to correct."
+msgstr "Disponível quando o exame fica sem turma, ou quando todas as turmas dele vencem (5 anos depois do período): até lá as variações são necessárias para imprimir e corrigir."
+
+msgid "There are no variations to delete."
+msgstr "Não há variações para apagar."
+
+msgid "%(n)d variations deleted (%(mb)s MB freed). Grades and answers of the students were kept."
+msgstr "%(n)d variações apagadas (%(mb)s MB liberados). As notas e as respostas dos alunos foram mantidas."
+
+msgid "Free space: only when the exam has no active classroom"
+msgstr "Liberar espaço: só quando o exame não tiver turma ativa"
+
+msgid "Click Create-Variations to draw the variations of this exam (it may take a while)."
+msgstr "Clique em Criar-Variações para sortear as variações deste exame (pode demorar um pouco)."
+
+msgid "Flow 1 has no variations (only the answer sheet)."
+msgstr "O Fluxo 1 não tem variações (só a folha de respostas)."
+
+msgid "Opens the exam at Create-Variations (needed to print). Each variation takes space: one per student is enough."
+msgstr "Abre o exame em Criar-Variações (necessário para imprimir). Cada variação ocupa espaço: uma por aluno basta."
+
+msgid "Recreate"
+msgstr "Recriar"
+
+msgid "Opens the exam at Create-Variations: drawing again replaces the current variations (sheets already printed stop matching)."
+msgstr "Abre o exame em Criar-Variações: sortear de novo substitui as variações atuais (folhas já impressas deixam de corresponder)."
+
+msgid "Free"
+msgstr "Liberar"
+
+msgid "Delete the {n} variations of the exam {name} ({size})? The grades and the answers of the students are kept. Old printed sheets can no longer be corrected; to print again, Create Variations draws new ones."
+msgstr "Apagar as {n} variações do exame {name} ({size})? As notas e as respostas dos alunos ficam. Folhas antigas impressas não poderão mais ser corrigidas; para imprimir de novo, Criar Variações sorteia outras."
+
+msgid "Create"
+msgstr "Criar"
+
+msgid "Delete variations"
+msgstr "Apagar variações"
+
+msgid "The exam still has an active classroom: delete only if the exam was already corrected, or if it was not printed yet. Grades and answers are kept."
+msgstr "O exame ainda tem turma ativa: apague só se o exame já foi corrigido, ou se ainda não foi impresso. As notas e as respostas ficam."
+
+msgid "ATTENTION: this exam still has an active classroom. If the sheets were printed and not corrected yet, they can no longer be read after this."
+msgstr "ATENÇÃO: este exame ainda tem turma ativa. Se as folhas foram impressas e ainda não corrigidas, elas não poderão mais ser lidas depois disto."
+
+msgid "No student of this exam was corrected yet."
+msgstr "Nenhum aluno deste exame foi corrigido ainda."
+
+msgid "Why delete variations?"
+msgstr "Por que apagar variações?"
+
+msgid "The variations are by far what takes most space in the MCTest database, which is shared by all teachers: each variation stores the full text of all the questions drawn."
+msgstr "As variações são, de longe, o que mais ocupa espaço no banco de dados do MCTest, que é compartilhado por todos os professores: cada variação guarda o texto completo de todas as questões sorteadas."
+
+msgid "Each student receives only one variation: creating more variations than students only takes space."
+msgstr "Cada aluno recebe só uma variação: criar mais variações do que alunos só ocupa espaço."
+
+msgid "After the exam is corrected, the grades and the answers of the students do not depend on the variations: you can delete them."
+msgstr "Depois que o exame é corrigido, as notas e as respostas dos alunos não dependem mais das variações: você pode apagá-las."
+
+msgid "Delete them before correcting only if the exam was not printed yet: printed sheets need their variations to be read."
+msgstr "Antes da correção, apague só se o exame ainda não foi impresso: as folhas impressas precisam das variações para serem lidas."
+
+msgid "Need to print again? Create Variations draws new ones; the questions of the exam are kept."
+msgstr "Precisa imprimir de novo? Criar Variações sorteia outras; as questões do exame continuam as mesmas."
+
+msgid "Why delete variations? Click to read"
+msgstr "Por que apagar variações? Clique para ler"
+
+msgid "Variations of exams without an active classroom: they can be deleted without risk (grades are kept). Click to show only these."
+msgstr "Variações de exames sem turma ativa: podem ser apagadas sem risco (as notas ficam). Clique para mostrar só estes."
+
+msgid "Filter by the space the variations take in the database"
+msgstr "Filtrar pelo espaço que as variações ocupam no banco de dados"
+
+msgid "any space"
+msgstr "qualquer espaço"
+
+msgid "with variations"
+msgstr "com variações"
+
+msgid "the 10 largest"
+msgstr "os 10 maiores"
+
+msgid "without variations"
+msgstr "sem variações"
+
+msgid "The exams that take most space first"
+msgstr "Os exames que mais ocupam espaço primeiro"
+
+msgid "My classrooms"
+msgstr "Minhas turmas"
+
+msgid "How long does a classroom last?"
+msgstr "Quanto tempo dura uma turma?"
+
+msgid "A classroom is valid for 5 years after its period (YEAR.TERM, for example 2026.3 → until 31/12/2031). To keep it longer, edit its period."
+msgstr "Uma turma vale por 5 anos depois do período (ANO.QUADRIMESTRE, por exemplo 2026.3 → até 31/12/2031). Para mantê-la por mais tempo, edite o período."
+
+msgid "An expired classroom no longer receives new exams. You can delete it: no exam is deleted; the exams that only had this classroom stay in the list of whoever created them, with grades and variations, ready to be reapplied (♻️)."
+msgstr "Uma turma vencida não recebe mais exames novos. Você pode apagá-la: nenhum exame é apagado; os exames que só tinham esta turma ficam na lista de quem os criou, com notas e variações, prontos para reaplicar (♻️)."
+
+msgid "Before deleting, think about the variations of its exams (💾): they are what takes most space in the database, and after the correction they can be deleted in My exams."
+msgstr "Antes de apagar, pense nas variações dos exames dela (💾): são o que mais ocupa o banco de dados e, depois da correção, podem ser apagadas em Meus exames."
+
+msgid "Search institute, course, discipline, classroom, room or professor..."
+msgstr "Buscar instituto, curso, disciplina, turma, sala ou professor..."
+
+msgid "all periods"
+msgstr "todos os períodos"
+
+msgid "all types"
+msgstr "todos os tipos"
+
+msgid "Theoretical Class"
+msgstr "Turma teórica"
+
+msgid "Practical Class"
+msgstr "Turma prática"
+
+msgid "most recent period first"
+msgstr "período mais recente primeiro"
+
+msgid "by code"
+msgstr "por código"
+
+msgid "by number of students"
+msgstr "por número de alunos"
+
+msgid "expiring soon"
+msgstr "vencendo em breve"
+
+msgid "without exams"
+msgstr "sem exames"
+
+msgid "How long does a classroom last? Click to read"
+msgstr "Quanto tempo dura uma turma? Clique para ler"
+
+msgid "validity"
+msgstr "validade"
+
+msgid "1 classroom"
+msgstr "1 turma"
+
+msgid "last exam {d}"
+msgstr "último exame {d}"
+
+msgid "New exam for this classroom (opens New exam with it already chosen)"
+msgstr "Novo exame para esta turma (abre o Novo exame com ela já escolhida)"
+
+msgid "Expired classroom: it no longer receives new exams. Edit its period to renew it."
+msgstr "Turma vencida: não recebe mais exames novos. Edite o período para renová-la."
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "of variations in their exams"
+msgstr "de variações nos exames delas"
+
+msgid "No classroom matches the filters."
+msgstr "Nenhuma turma corresponde aos filtros."
+
+msgid "You have no classrooms yet. Create the first one: every exam belongs to a classroom."
+msgstr "Você ainda não tem turmas. Crie a primeira: todo exame pertence a uma turma."
+
+msgid "The classrooms whose exams take most space first"
+msgstr "As turmas cujos exames mais ocupam espaço primeiro"
+
+msgid "coordinator"
+msgstr "coordenador"
+
+msgid "Import"
+msgstr "Importar"
+
+msgid "How the exam draw uses these fields"
+msgstr "Como o sorteio do exame usa estes campos"
+
+msgid "The exam chooses topics; the questions are drawn only from them."
+msgstr "O exame escolhe tópicos; as questões são sorteadas só deles."
+
+msgid "The exam asks for how many questions of each difficulty (1 to 5); every variation gets the same amount of each one, so the students are treated fairly."
+msgstr "O exame pede quantas questões de cada dificuldade (1 a 5); toda variação recebe a mesma quantidade de cada uma, para os alunos serem tratados com justiça."
+
+msgid "Questions of the same group are alternatives of each other: at most one question per group is drawn in each variation. Use it for versions of the same question."
+msgstr "Questões do mesmo grupo são alternativas umas das outras: no máximo uma questão por grupo é sorteada em cada variação. Use para versões da mesma questão."
+
+msgid "Multiple choice (corrected by the answer sheet; the first alternative is always the correct one, the MCTest shuffles them) or text question (dissertative, corrected by hand or by VPL)."
+msgstr "Múltipla escolha (corrigida pela folha de respostas; a primeira alternativa é sempre a correta, o MCTest embaralha) ou questão textual (dissertativa, corrigida à mão ou pelo VPL)."
+
+msgid "Text question with test cases: a programming exercise exported to Moodle VPL and corrected automatically."
+msgstr "Questão textual com casos de teste: exercício de programação exportado ao VPL do Moodle e corrigido automaticamente."
+
+msgid "Parametric: Python code ([[def: ...]]) draws different values for each student."
+msgstr "Paramétrica: código Python ([[def: ...]]) sorteia valores diferentes para cada aluno."
+
+msgid "In how many exams the question was used and, when corrected, the hit rate of the students."
+msgstr "Em quantos exames a questão foi usada e, quando corrigida, a taxa de acerto dos alunos."
+
+msgid "Search #id, description, group, topic or statement..."
+msgstr "Buscar #id, descrição, grupo, tópico ou enunciado..."
+
+msgid "multiple choice"
+msgstr "múltipla escolha"
+
+msgid "text"
+msgstr "textual"
+
+msgid "programming"
+msgstr "programação"
+
+msgid "any difficulty"
+msgstr "qualquer dificuldade"
+
+msgid "parametric or not"
+msgstr "paramétrica ou não"
+
+msgid "used or not"
+msgstr "usada ou não"
+
+msgid "used in exams"
+msgstr "usadas em exames"
+
+msgid "never used"
+msgstr "nunca usada"
+
+msgid "Import questions"
+msgstr "Importar questões"
+
+msgid "from a TXT file (MCTest4 format) or a JSON file"
+msgstr "de um arquivo TXT (formato MCTest4) ou JSON"
+
+msgid "1 question"
+msgstr "1 questão"
+
+msgid "{n} topics"
+msgstr "{n} tópicos"
+
+msgid "1 topic"
+msgstr "1 tópico"
+
+msgid "Loading..."
+msgstr "Carregando..."
+
+msgid "{n} alt."
+msgstr "{n} alt."
+
+msgid "Difficulty {n} of 5"
+msgstr "Dificuldade {n} de 5"
+
+msgid "{p}% hit rate ({n} corrections)"
+msgstr "{p}% de acerto ({n} correções)"
+
+msgid "updated {d}"
+msgstr "atualizada em {d}"
+
+msgid "No question matches the filters."
+msgstr "Nenhuma questão corresponde aos filtros."
+
+msgid "You have no questions yet. Create the first one, or import a TXT/JSON file below."
+msgstr "Você ainda não tem questões. Crie a primeira, ou importe um arquivo TXT/JSON abaixo."
+
+msgid "{n} questions found"
+msgstr "{n} questões encontradas"
+
+msgid "showing the first {n}: refine the search"
+msgstr "mostrando as {n} primeiras: refine a busca"
+
+msgid "Searching..."
+msgstr "Buscando..."
+
+msgid "{n} of {t} shown with the filters"
+msgstr "{n} de {t} com os filtros"
+
+msgid "Open a discipline to see its questions, or search above."
+msgstr "Abra uma disciplina para ver as questões dela, ou busque acima."
+
+msgid "questions with errors"
+msgstr "questões com erro"
+
+msgid "The previous screen, with all the fields"
+msgstr "A tela anterior, com todos os campos"
+
+msgid "version 5.3"
+msgstr "versão 5.3"
+
+msgid "Only the essentials here; the question itself (statement, answers, parametric code, PDF preview and the AI assistant) is written on the next screen."
+msgstr "Aqui só o essencial; a questão em si (enunciado, alternativas, código paramétrico, prévia em PDF e o assistente de IA) é escrita na próxima tela."
+
+msgid "Search institute, course, discipline or topic..."
+msgstr "Buscar instituto, curso, disciplina ou tópico..."
+
+msgid "Opens Create topic in a new tab; then come back and reload this page"
+msgstr "Abre Criar tópico numa nova aba; depois volte e recarregue esta página"
+
+msgid "New topic"
+msgstr "Novo tópico"
+
+msgid "The exam chooses topics and draws the questions from them: put the question in the topic of the content it assesses."
+msgstr "O exame escolhe tópicos e sorteia as questões deles: coloque a questão no tópico do conteúdo que ela avalia."
+
+msgid "Multiple choice"
+msgstr "Múltipla escolha"
+
+msgid "Corrected by the answer sheet. The first alternative is always the correct one; the MCTest shuffles them in each exam."
+msgstr "Corrigida pela folha de respostas. A primeira alternativa é sempre a correta; o MCTest as embaralha em cada exame."
+
+msgid "Dissertative, corrected by hand. With test cases it becomes a programming exercise (VPL, corrected automatically in Moodle)."
+msgstr "Dissertativa, corrigida à mão. Com casos de teste vira exercício de programação (VPL, corrigido automaticamente no Moodle)."
+
+msgid "Short description and difficulty"
+msgstr "Descrição curta e dificuldade"
+
+msgid "e.g. matrix sum, average of N values"
+msgstr "ex.: soma da matriz, média de N valores"
+
+msgid "Only you see it: it identifies the question in the lists (up to 50 characters)."
+msgstr "Só você vê: identifica a questão nas listas (até 50 caracteres)."
+
+msgid "The exam asks for how many questions of each difficulty; every variation gets the same amount of each one, so the students are treated fairly."
+msgstr "O exame pede quantas questões de cada dificuldade; toda variação recebe a mesma quantidade de cada uma, para os alunos serem tratados com justiça."
+
+msgid "More options (optional)"
+msgstr "Mais opções (opcional)"
+
+msgid "Then, on the question screen"
+msgstr "Depois, na tela da questão"
+
+msgid "ask the AI to write a first version"
+msgstr "pedir à IA uma primeira versão"
+
+msgid "write the statement myself"
+msgstr "escrever eu mesmo o enunciado"
+
+msgid "Create and open the question"
+msgstr "Criar e abrir a questão"
+
+msgid "On the next screen"
+msgstr "Na próxima tela"
+
+msgid "statement in LaTeX, with live preview in PDF"
+msgstr "enunciado em LaTeX, com prévia em PDF"
+
+msgid "alternatives (QM) or test cases (VPL)"
+msgstr "alternativas (QM) ou casos de teste (VPL)"
+
+msgid "parametric code in Python ([[def: ...]])"
+msgstr "código paramétrico em Python ([[def: ...]])"
+
+msgid "AI assistant: create, improve, distractors, follow a model"
+msgstr "assistente de IA: criar, melhorar, distratores, seguir um modelo"
+
+msgid "{n} of yours"
+msgstr "{n} suas"
+
+msgid "No discipline or topic matches the search."
+msgstr "Nenhuma disciplina ou tópico corresponde à busca."
+
+msgid "No topic in this discipline yet: create one (➕ New topic)."
+msgstr "Ainda não há tópico nesta disciplina: crie um (➕ Novo tópico)."
+
+msgid "choose the topic"
+msgstr "escolha o tópico"
+
+msgid "choose the type"
+msgstr "escolha o tipo"
+
+msgid "write the short description"
+msgstr "escreva a descrição curta"
+
+msgid "difficult"
+msgstr "difícil"
+
+msgid "very difficult"
+msgstr "muito difícil"
+
+msgid "Question created! Now write it here: statement, answers, preview in PDF and the AI assistant."
+msgstr "Questão criada! Agora escreva-a aqui: enunciado, alternativas, prévia em PDF e o assistente de IA."
+
+msgid "used last time"
+msgstr "usado da última vez"

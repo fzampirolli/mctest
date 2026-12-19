@@ -1234,18 +1234,29 @@ class Utils(object):
         return str1
 
     @staticmethod
+    def normalizeInstructions(text):
+        """Instruções da prova sem \\item: cada linha não vazia vira um \\item (o texto entra num
+        enumerate, que sem \\item dá erro no LaTeX). Com algum \\item, o texto fica como está."""
+        t = (text or '').replace('\r', '').strip()
+        if not t or re.search(r'\\item(?![a-zA-Z])', t):
+            return t
+        return '\n'.join('\\item ' + line.strip() for line in t.split('\n') if line.strip())
+
+    @staticmethod
     def drawInstructions(exam):
         str1 = '\n\n'
-        if (exam.exam_instructions != ""):
+        instructions = Utils.normalizeInstructions(exam.exam_instructions)
+        if instructions:
             inst = _("Instructions")
             str1 = "\n%drawInstructions\n"
-            str1 = str1 + '\\vspace{3mm}\\noindent{\\small\\textbf{%s:}\\vspace{-1mm}' % inst
+            # compacto: sem espaço extra antes/entre/depois dos itens (nosep), marcadores junto da margem
+            str1 = str1 + '\\vspace{2mm}\\noindent{\\small\\textbf{%s:}' % inst
             str1 = str1 + '''
-\\begin{enumerate}[label=(\\alph*)]\n\\itemsep0pt\\parskip0pt\\parsep0pt
+\\begin{enumerate}[label=(\\alph*),nosep,leftmargin=*]
 _inst1_
-\\end{enumerate}}\\normalsize\n
+\\end{enumerate}}\\normalsize\\par\\vspace{1mm}\n
             '''
-            str1 = str1.replace("_inst1_", exam.exam_instructions)
+            str1 = str1.replace("_inst1_", instructions)
         return str1
 
     @staticmethod
@@ -1938,6 +1949,9 @@ _inst1_
 
     @staticmethod
     def validateProf(exam, user):
+        # quem criou o exame sempre o vê, mesmo sem turma (turma antiga apagada)
+        if exam.exam_who_created_id is not None and exam.exam_who_created_id == getattr(user, 'pk', None):
+            return None
         profs = []  # pega todos os profs da disciplina
         if len(exam.classrooms.all()):
             for p in exam.classrooms.all()[0].discipline.discipline_profs.all():

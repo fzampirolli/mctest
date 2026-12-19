@@ -134,6 +134,81 @@
         .general-instructions p:last-child {
             margin-bottom: 0;
         }
+
+        /* ---------- summary chips (same pattern as the question screen 5.4) ---------- */
+        .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+        .chip {
+            display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px;
+            background: #f7f8fc; border: 1px solid #e3e6f0; color: #2d3748; font-size: 12px; cursor: pointer;
+            transition: background .15s, border-color .15s;
+        }
+        .chip:hover { border-color: #667eea; background: #eef0fd; text-decoration: none; color: #2d3748; }
+        .chip b { font-weight: 600; }
+        .chip-action { background: #667eea; border-color: #667eea; color: white; }
+        .chip-action:hover { background: #5568d3; border-color: #5568d3; color: white; }
+
+        /* ---------- student feedback: compact pill on the right, highlighted ---------- */
+        .fb-box {
+            margin-left: auto; display: flex; align-items: center; gap: 6px; padding: 3px 4px 3px 12px;
+            border: 1.5px solid #17a2b8; border-radius: 999px; background: #e8f7fa; box-shadow: 0 1px 4px rgba(23, 162, 184, .18);
+            transition: background .2s, border-color .2s;
+        }
+        .fb-box label { margin: 0; font-weight: 700; font-size: 12.5px; color: #117a8b; white-space: nowrap; }
+        .fb-box select { width: auto; max-width: 210px; height: 28px; padding: 0 24px 0 10px; border-radius: 999px; font-size: 12.5px; border-color: #9fdbe6; }
+        .fb-box .fb-mail { display: none; font-size: 15px; margin-right: 4px; }
+        .fb-box.on { border-color: #28a745; background: #e9f7ef; box-shadow: 0 1px 4px rgba(40, 167, 69, .25); }
+        .fb-box.on label { color: #1e7e34; }
+        .fb-box.on .fb-mail { display: inline; }
+        @media (max-width: 767px) { .fb-box { margin-left: 0; } }
+
+        /* Flow 1 (answer sheet only): MCTest draws no questions, so the tools about questions are hidden */
+        .flow1 .needs-questions { display: none !important; }
+
+        /* ---------- sticky action bar: the only Save button ---------- */
+        .action-bar {
+            position: sticky; bottom: 0; z-index: 20; background: rgba(255, 255, 255, .96); backdrop-filter: blur(4px);
+            border-top: 1px solid #e3e6f0; box-shadow: 0 -4px 12px rgba(0, 0, 0, .06); padding: 10px 16px;
+            margin: 0 -20px -20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        }
+        .dirty-indicator { font-size: 13px; color: #6c757d; }
+        .dirty-indicator .dot {
+            display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #28a745; margin-right: 6px; vertical-align: middle;
+        }
+        .dirty .dirty-indicator { color: #8a5a00; font-weight: 600; }
+        .dirty .dirty-indicator .dot { background: #f0ad00; }
+        kbd.k { background: #f1f3f5; color: #495057; border: 1px solid #dee2e6; box-shadow: none; font-size: 11px; padding: 1px 5px; }
+
+        /* ---------- toast, shortcuts, tour ---------- */
+        .q-toast {
+            position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(20px); opacity: 0; z-index: 1080;
+            background: #1f2937; color: #fff; border-radius: 22px; padding: 8px 18px; font-size: 14px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .25); transition: all .2s ease; pointer-events: none;
+        }
+        .q-toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .kbd-table td { padding: 5px 10px 5px 0; vertical-align: top; }
+        .kbd-table kbd { background: #f1f3f5; color: #212529; border: 1px solid #ced4da; border-bottom-width: 2px; font-size: 12px; }
+        .tour-ring {
+            position: fixed; z-index: 1085; border-radius: 10px; pointer-events: none;
+            box-shadow: 0 0 0 4px #4e5bd6, 0 0 0 9999px rgba(17, 24, 39, .55); transition: all .25s ease;
+        }
+        .tour-card {
+            position: fixed; z-index: 1086; width: min(340px, calc(100vw - 24px)); background: #fff; border-radius: 10px;
+            padding: 14px 16px; box-shadow: 0 14px 40px rgba(0, 0, 0, .3); font-size: 14px;
+        }
+        .tour-card h6 { font-weight: 700; margin-bottom: 4px; }
+        .tour-card .tour-nav { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+        .tour-card .tour-nav .dots { margin-right: auto; color: #adb5bd; font-size: 12px; }
+        @media (max-width: 575px) {
+            .action-bar { flex-wrap: wrap; gap: 6px; }
+            .action-bar #saveBtn { width: 100%; }
+        }
+        .btn:focus-visible, .chip:focus-visible, .workflow-header:focus-visible { outline: 3px solid #4e5bd6; outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { .q-toast, .tour-ring { transition: none; } }
+
+        /* ---------- hover help on each field ---------- */
+        label.hh, .input-group-text.hh, th.hh { cursor: help; }
+        label.hh, th.hh { text-decoration: underline dotted #adb5bd; text-underline-offset: 3px; }
+        .tooltip.hh-tip .tooltip-inner { max-width: 360px; text-align: left; font-size: 13px; line-height: 1.4; padding: 7px 10px; }
     </style>
 
     <div class="container mt-5">
@@ -154,18 +229,20 @@
                                 </div>
 
                                 <div class="btn-group">
+                                    <button type="button" class="btn btn-primary font-weight-bold js-exam-preview" id="previewBtnTop"
+                                            title="{% trans "Exam preview: one exam as a student receives it (Alt+P)" %}">👁️ <span class="d-none d-md-inline">{% trans "Preview" %}</span></button>
+                                    <a href="{% url 'exam:exam-create' %}?from={{ examinst.pk }}" class="btn btn-outline-success" id="reapplyBtnTop"
+                                       title="{% trans "Reapply: create a new exam for another classroom, copied from this one (the original keeps its classroom, grades and variations)" %}">♻️ <span class="d-none d-lg-inline">{% trans "Reapply" %}</span></a>
+                                    <button type="button" class="btn btn-outline-secondary" id="tourBtnTop"
+                                            title="{% trans "A quick tour of this page (30 seconds)" %}"><i class="fa fa-map-signs"></i></button>
                                     <a href="?version=5.3" class="btn btn-outline-secondary"
                                        title="Voltar para Versão Antiga (5.3)">
                                         <i class="fa fa-history"></i> {% trans "version" %} 5.3
                                     </a>
-                                    <a href="{% url 'exam:myexams' %}" class="btn btn-outline-secondary">
+                                    <a href="{% url 'exam:myexams' %}" class="btn btn-outline-secondary"
+                                       title="{% trans "Back to the list of my exams (unsaved changes are lost)" %}">
                                         <i class="fa fa-arrow-left"></i> {% trans "Back" %}
                                     </a>
-                                    <button type="submit" id="saveBtn" class="btn btn-success font-weight-bold"
-                                            title="{% trans "Save Changes" %} (Ctrl+S)">
-                                        <i class="fa fa-save"></i> {% trans "Save Changes" %}
-                                        <small class="d-none d-md-inline ml-1" style="opacity:.8">Ctrl+S</small>
-                                    </button>
 
                                     {% if user.groups.all.0.name == 'professor' %}
                                         <button type="button" class="btn btn-outline-danger" data-toggle="modal"
@@ -226,30 +303,53 @@
                                     </div>
                                 </div>
 
+                                <!-- ===== Summary chips (left) + student feedback (right, compact) ===== -->
+                                <div class="d-flex align-items-start flex-wrap mb-3" style="gap:10px;">
+                                <div class="chip-row mb-0" id="chipRow" style="flex:1 1 420px;">
+                                    <a class="chip chip-action" data-jump="#flowCurrent" id="chipFlow"
+                                       title="{% trans "Go to the steps of the chosen flow (Create-Variations, Create-PDF, Correct)" %}">
+                                        🚀 <b id="chipFlowText"></b>
+                                    </a>
+                                    <a class="chip chip-action js-exam-preview" href="#" title="{% trans "Exam preview: one exam as a student receives it (Alt+P)" %}">
+                                        👁️ <b>{% trans "Preview" %}</b>
+                                    </a>
+                                    <a class="chip chip-action js-exam-similar needs-questions" href="#" title="{% trans "Find similar questions and suggest groups, so that a student never gets two of them" %}">
+                                        🧲 <b>{% trans "Similar questions" %}</b>
+                                    </a>
+                                    <a class="chip chip-action js-exam-compose needs-questions" href="#" role="button"
+                                       title="{% trans "Build the exam from a request: write what it must assess and the AI chooses equivalent questions for a fair draw. Each question also opens in the question screen 5.4, with the AI assistant." %}">
+                                        🤖 <b>{% trans "Build from a request (AI)" %}</b>
+                                    </a>
+                                    <a class="chip" data-jump="#secClassrooms" title="{% trans "Classrooms List" %}">
+                                        📚 <span id="chipClassrooms"></span>
+                                    </a>
+                                    <a class="chip" data-jump="#secTopics" title="{% trans "Topics List" %}">
+                                        📋 <span id="chipTopics"></span>
+                                    </a>
+                                    <a class="chip" data-jump="#secQuestions" title="{% trans "Questions List" %}">
+                                        ❓ <span id="chipQuestions"></span>
+                                    </a>
+                                    <a class="chip" data-jump="#secAttributes" title="{% trans "Exam Attributes" %}">
+                                        ⚙️ <span id="chipAttr"></span>
+                                    </a>
+                                    <a class="chip" data-jump="#secInstructions" title="{% trans "Instructions printed on Exam" %}">
+                                        📝 {% trans "Exam instructions" %}
+                                    </a>
+                                </div>
                                 <!-- Student Feedback Configuration -->
-                                <div class="row mt-2 mb-4">
-                                    <div class="col-12">
-                                        <div class="card border-info">
-                                            <div class="card-body bg-light p-3">
-                                                <div class="row align-items-center">
-                                                    <div class="col-md-7">
-                                                        <label class="text-info font-weight-bold mb-1"
-                                                               style="font-size: 15px;">
-                                                            <i class="fa fa-commenting-o"></i> {% trans "Student Feedback Configuration" %}
-                                                        </label>
-                                                        <small class="text-muted d-block" style="line-height: 1.2;">
-                                                            {% trans "Defines if/how students will receive their corrected exams and scores automatically via email." %}
-                                                        </small>
-                                                    </div>
-                                                    <div class="col-md-5">
-                                                        {% render_field form.exam_student_feedback class+="form-control" %}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                                <div class="fb-box" id="fbBox">
+                                    <label for="id_exam_student_feedback">💬 {% trans "Feedback to the student" %}</label>
+                                    {% render_field form.exam_student_feedback class+="form-control form-control-sm" %}
+                                    <span class="fb-mail" aria-hidden="true">📧</span>
+                                </div>
                                 </div>
 
+                                {% if not examinst.classrooms.exists %}
+                                <div class="alert alert-warning d-flex align-items-center flex-wrap" style="gap:10px">
+                                    <span>⚠️ {% trans "This exam has no classroom (its old classroom was deleted). Choose a new classroom in Classrooms List and save, or use Reapply to create a new exam from this one." %}</span>
+                                    <a class="btn btn-sm btn-success ml-auto" href="{% url 'exam:exam-create' %}?from={{ examinst.pk }}">♻️ {% trans "Reapply" %}</a>
+                                </div>
+                                {% endif %}
                                 <!-- General Instructions (Collapsible) -->
                                 <div class="workflow-section">
                                     <div class="workflow-header" data-toggle="collapse" data-target="#workflow0"
@@ -744,7 +844,7 @@
                                 </div>
 
                                 <!-- Classrooms Section -->
-                                <div class="workflow-section">
+                                <div class="workflow-section" id="secClassrooms">
                                     <div class="workflow-header" data-toggle="collapse" data-target="#classroomsSection"
                                          aria-expanded="false">
                                         <h5>📚 {% trans "Classrooms List" %}</h5>
@@ -851,7 +951,7 @@
                                 </div>
 
                                 <!-- Topics Section -->
-                                <div class="workflow-section">
+                                <div class="workflow-section" id="secTopics">
                                     <div class="workflow-header" data-toggle="collapse" data-target="#topicsSection"
                                          aria-expanded="false">
                                         <h5>📋 {% trans "Topics List" %}</h5>
@@ -920,7 +1020,7 @@
                                 </div>
 
                                 <!-- Questions Section -->
-                                <div class="workflow-section">
+                                <div class="workflow-section" id="secQuestions">
                                     <div class="workflow-header" data-toggle="collapse" data-target="#questionsSection"
                                          aria-expanded="false">
                                         <h5>❓ {% trans "Questions List" %}</h5>
@@ -958,6 +1058,17 @@
                                         }
                                     </script>
                                     <div id="questionsSection" class="collapse">
+                                        <div class="d-flex align-items-center flex-wrap px-3 pt-3 pb-1 needs-questions" id="similarBar" style="gap:10px;">
+                                            <button type="button" class="btn btn-sm btn-primary font-weight-bold js-exam-similar" id="similarBtn"
+                                                    title="{% trans "Find similar questions and suggest groups, so that a student never gets two of them" %}">
+                                                🧲 {% trans "Group similar questions" %}
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-primary font-weight-bold js-exam-compose" id="composeBtn"
+                                                    title="{% trans "Write what the exam must assess (one line per slot) and the AI chooses equivalent questions for each slot" %}">
+                                                🤖 {% trans "Build from a request (AI)" %}
+                                            </button>
+                                            <small class="text-muted">{% trans "Questions in the same group never appear together in the exam of a student. MCTest finds the similar ones (with AI, when available) and you decide." %}</small>
+                                        </div>
                                         <table id="example1" class="table table-striped table-bordered"
                                                style="width:100%">
                                             <thead class="thead-light">
@@ -1023,7 +1134,7 @@
                                                     </td>
                                                     <td class="text-center">
                                                         <script>
-                                                            document.write("<a href=\"/topic/question/" + get_ID(count) + "/update/\"");
+                                                            document.write("<a href=\"/topic/question/" + get_ID(count) + "/update/?version=5.4\" title=\"{% trans "Open the question in the new screen (5.4), with the AI assistant" %}\" ");
                                                             document.write("class=\"btn btn-outline-primary btn-sm\"");
                                                             document.write(" target=\"_blank\">" + get_ID(count++) + "</a>");
                                                         </script>
@@ -1039,7 +1150,7 @@
                                 <p></p>
 
                                 <!-- Exam Attributes Table -->
-                                <div class="workflow-section">
+                                <div class="workflow-section" id="secAttributes">
                                     <div class="workflow-header" data-toggle="collapse" data-target="#collapseAttributes"
                                          aria-expanded="false">
                                         <h5>⚙️ {% trans "Exam Attributes" %}</h5>
@@ -1106,6 +1217,7 @@
                                                         </div>
                                                         {% render_field form.exam_variations class+="form-control" %}
                                                     </div>
+                                                    <div id="varStore" class="small mb-2" style="display:none"></div>
                                                 </div>
 
                                                 <div class="col-md-6">
@@ -1169,7 +1281,7 @@
                                 </div>
 
                                 <!-- Instructions printed on Exam -->
-                                <div class="workflow-section">
+                                <div class="workflow-section" id="secInstructions">
                                     <div class="workflow-header" data-toggle="collapse" data-target="#collapseInstructions"
                                          aria-expanded="false">
                                         <h5>📝 {% trans "Instructions printed on Exam" %}</h5>
@@ -1177,7 +1289,8 @@
                                     </div>
                                     <div id="collapseInstructions" class="collapse">
                                         <div class="p-3">
-                                            {% render_field form.exam_instructions class+="form-control" rows="5" %}
+                                            {% render_field form.exam_instructions class+="form-control" rows="5" spellcheck="true" %}
+                                            <div class="small mt-1" id="instrLint" role="status" aria-live="polite"></div>
                                         </div>
                                     </div>
                                 </div>
@@ -1185,6 +1298,24 @@
                                 {% if user.groups.all.0.name == 'professor' %}
                                     </form>
                                 {% endif %}
+
+                                <!-- ===== Sticky action bar: the ONLY Save button ===== -->
+                                <div class="action-bar" id="actionBar">
+                                    <div class="dirty-indicator" id="dirtyIndicator" aria-live="polite">
+                                        <span class="dot"></span><span id="dirtyText">{% trans "No unsaved changes" %}</span>
+                                    </div>
+                                    <div>
+                                        <button type="button" class="btn btn-sm btn-link text-muted" id="tourBtn"
+                                                title="{% trans "A quick tour of this page (30 seconds)" %}"><i class="fa fa-map-signs"></i> {% trans "Tour" %}</button>
+                                        <button type="button" class="btn btn-sm btn-link text-muted" id="kbdBtn"
+                                                title="{% trans "Keyboard shortcuts (?)" %}"><i class="fa fa-keyboard-o"></i> ?</button>
+                                        <span class="small text-muted d-none d-md-inline mr-2"><kbd class="k">Ctrl</kbd>+<kbd class="k">S</kbd></span>
+                                        <button type="submit" form="mainForm" id="saveBtn" class="btn btn-success font-weight-bold px-4"
+                                                title="{% trans "Save the exam in the database (Ctrl+S)" %}">
+                                            <i class="fa fa-save"></i> {% trans "Save Changes" %}
+                                        </button>
+                                    </div>
+                                </div>
 
                             {% else %}
                             {% endif %}
@@ -1227,17 +1358,12 @@
         $(document).ready(function () {
             console.log('=== MCTest Exam Update Script Loaded ===');
 
-            // Ctrl+S (ou Cmd+S) salva a prova, como na tela da questão
-            $(document).on('keydown', function (e) {
-                if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
-                    e.preventDefault();
-                    $('#saveBtn').trigger('click');
-                }
-            });
-
             // ===== WORKFLOW DISPLAY LOGIC =====
             function updateWorkflowDisplay() {
                 var examType = $('#id_exam_print').val();
+                // Flow 1 = anything that is not Both/Questions (same rule as below)
+                var flow1 = ['both', 'Both', 'B', 'ques', 'Questions', 'Q'].indexOf(examType) < 0;
+                $('#mainForm').toggleClass('flow1', flow1);
                 console.log('Exam type selected:', examType);
 
                 // Hide all flows
@@ -1330,8 +1456,241 @@
             // Initialize on load
             updateWorkflowDisplay();
 
+            // =====================================================================
+            // Same pattern as the question screen 5.4: chips, unsaved changes,
+            // single Save (Ctrl+S), leave warning, shortcuts (?) and tour
+            // =====================================================================
+            var S = {
+                noChanges: "{% trans "No unsaved changes" %}",
+                unsaved: "{% trans "Unsaved changes" %}",
+                saving: "{% trans "Saving..." %}",
+                saved: "{% trans "Saved" %}",
+                classrooms: "{% trans "classrooms" %}",
+                topics: "{% trans "topics" %}",
+                questions: "{% trans "questions" %}",
+                variations: "{% trans "variations" %}",
+                close: "{% trans "Close" %}",
+                back: "{% trans "Back" %}",
+                next: "{% trans "Next" %}",
+                done: "{% trans "Done" %}",
+                kbdTitle: "{% trans "Keyboard shortcuts" %}",
+                kSave: "{% trans "save the exam" %}",
+                kEsc: "{% trans "close this window or the tour" %}",
+                kHelp: "{% trans "this help" %}",
+                kPreview: "{% trans "exam preview" %}",
+                itemTip: "{% filter escapejs %}{% trans "One instruction per line; they are printed as (a), (b), (c)... You may also start each one with \\item." %}{% endfilter %}",
+                tPv: "{% trans "👁️ Exam preview" %}",
+                tPvd: "{% trans "See one exam as a student receives it: header, answer sheet and the questions drawn the same way as Create-Variations. Draw again to see another student. Nothing is saved." %}",
+                tSim: "{% trans "🧲 Similar questions" %}",
+                tSimd: "{% trans "MCTest compares the questions of the topics (words and, with AI, meaning) and suggests groups: a student never gets two questions of the same group. You review and apply." %}",
+                t1: "{% trans "1. Name and flow" %}",
+                t1d: "{% trans "The flow defines what is printed: answer sheet only (Flow 1), answer sheet + questions (Flow 2) or written questions only (Flow 3). The steps below change with it." %}",
+                t2: "{% trans "2. Summary" %}",
+                t2d: "{% trans "Each chip shows a number of the exam and jumps to its section: classrooms, topics, questions, attributes and instructions." %}",
+                t3: "{% trans "3. Steps of the flow" %}",
+                t3d: "{% trans "Follow the steps in order: Create-Variations, Create-PDF and, after the exam, correct it. They use the saved version of the exam." %}",
+                t4: "{% trans "4. Questions and AI" %}",
+                t4d: "{% trans "Mark the questions of the exam. The ID of each question opens it in the new question screen, with the AI assistant to improve the text, create distractors and fix the code." %}",
+                t5: "{% trans "5. Exam attributes" %}",
+                t5d: "{% trans "Number of questions per difficulty, of answers, of variations, layout and stylesheet." %}",
+                t6: "{% trans "6. Save" %}",
+                t6d: "{% trans "A yellow dot means there are unsaved changes. Ctrl+S saves; leaving the page with unsaved changes asks first." %}"
+            };
+
+            function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+            function isTyping(el) { return el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable); }
+            var toastEl = $('<div class="q-toast" role="status" aria-live="polite"></div>').appendTo('body')[0], toastT;
+            function toast(msg) {
+                toastEl.textContent = msg; toastEl.className = 'q-toast on';
+                clearTimeout(toastT); toastT = setTimeout(function () { toastEl.className = 'q-toast'; }, 3500);
+            }
+
+            // ----- chips -----
+            function currentFlow() { return $('#flow1:visible, #flow2:visible, #flow3:visible').first(); }
+            function refreshChips() {
+                var n = function (name) { return $('#mainForm input[name="' + name + '"]:checked').length; };
+                $('#chipFlowText').text($('#id_exam_print option:selected').text());
+                $('#chipClassrooms').text(n('classrooms') + ' ' + S.classrooms);
+                $('#chipTopics').text(n('topics') + ' ' + S.topics);
+                $('#chipQuestions').text(n('questions') + ' ' + S.questions);
+                $('#chipAttr').text(($('#id_exam_variations').val() || '?') + ' ' + S.variations);
+            }
+            function openSection($sec) {
+                var $h = $sec.find('.workflow-header').first(), $b = $($h.data('target'));
+                if ($b.length && !$b.is(':visible')) $h.trigger('click');
+            }
+            $('.chip[data-jump]').on('click', function (e) {
+                e.preventDefault();
+                var sel = $(this).data('jump'), $sec = sel === '#flowCurrent' ? currentFlow() : $(sel);
+                if (!$sec.length) return;
+                openSection($sec);
+                $('html, body').animate({scrollTop: $sec.offset().top - 70}, 300);
+            });
+            $('#mainForm').on('change', 'input[type=checkbox], select, #id_exam_variations', refreshChips);
+            $('#mass_select_all').on('change', function () { setTimeout(function () { refreshChips(); updateDirty(); }, 0); });
+            refreshChips();
+
+            // instructions: one per line (\item optional), the same rule as the PDF (Utils.normalizeInstructions)
+            $('#instrLint').addClass('text-muted').text(S.itemTip);
+            function refreshFeedback() { $('#fbBox').toggleClass('on', $('#id_exam_student_feedback').val() === 'yes'); }
+            $('#id_exam_student_feedback').on('change', refreshFeedback);
+            refreshFeedback();
+
+            // ----- unsaved changes: only the exam fields (not the PDF/export options of each flow) -----
+            var formEl = document.getElementById('mainForm'), submitting = false;
+            function snapshot() {
+                return $(formEl.elements).filter(function () {
+                    return this.name && (/^exam_/.test(this.name) || /^(classrooms|topics|questions)$/.test(this.name));
+                }).serialize();
+            }
+            var initial = snapshot();
+            function isDirty() { return snapshot() !== initial; }
+            window.MCTestE = window.MCTestE || {};
+            window.MCTestE.isDirty = isDirty;
+            window.MCTestE.toast = toast;
+            function updateDirty() {
+                var d = isDirty();
+                $('#actionBar').toggleClass('dirty', d);
+                $('#dirtyText').text(d ? S.unsaved : S.noChanges);
+            }
+            $('#mainForm').on('input change', updateDirty);
+
+            $(document).on('keydown', function (e) {
+                if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+                    e.preventDefault();
+                    $('#saveBtn').trigger('click');
+                }
+            });
+            $('#mainForm').on('submit', function (e) {
+                var sub = e.originalEvent && e.originalEvent.submitter;
+                if (sub && (sub.getAttribute('formtarget') || '') === '_blank') return;   // tools open in a new tab: this page stays
+                submitting = true;
+                if (!sub || sub.id === 'saveBtn') {
+                    $('#saveBtn').html('<i class="fa fa-spinner fa-spin"></i> ' + esc(S.saving));
+                    $('#dirtyText').text(S.saving);
+                    try { sessionStorage.setItem('mctest.e54.saved', location.pathname); } catch (e) {}
+                }
+            });
+            $(window).on('beforeunload', function (e) {
+                if (!submitting && isDirty()) { e.preventDefault(); return ''; }
+            });
+            try {   // the Save reloads this page: confirm it with a toast
+                if (sessionStorage.getItem('mctest.e54.saved') === location.pathname) toast('✔ ' + S.saved);
+                sessionStorage.removeItem('mctest.e54.saved');
+            } catch (e) {}
+
+            // ----- keyboard shortcuts (?) -----
+            function showKeys() {
+                var rows = [['Ctrl', 'S', S.kSave], ['Alt', 'P', S.kPreview], ['Esc', '', S.kEsc], ['?', '', S.kHelp]];
+                var $o = $('<div class="tour-ring" style="box-shadow:0 0 0 9999px rgba(17,24,39,.55);left:50%;top:50%;width:0;height:0;"></div>' +
+                    '<div class="tour-card" role="dialog" aria-modal="true" style="left:50%;top:30%;transform:translateX(-50%);resize:both;overflow:auto;min-width:260px;min-height:150px;max-width:96vw;max-height:90vh;">' +
+                    '<h6>⌨️ ' + esc(S.kbdTitle) + '</h6><table class="kbd-table">' + rows.map(function (r) {
+                        return '<tr><td style="white-space:nowrap;"><kbd>' + esc(r[0]) + '</kbd>' + (r[1] ? ' + <kbd>' + esc(r[1]) + '</kbd>' : '') + '</td><td>' + esc(r[2]) + '</td></tr>';
+                    }).join('') + '</table><div class="tour-nav"><span class="dots"></span>' +
+                    '<button type="button" class="btn btn-sm btn-primary k-close">' + esc(S.close) + '</button></div></div>').appendTo('body');
+                function end() { $o.remove(); $(document).off('keydown.keys'); }
+                $o.find('.k-close').on('click', end).focus();
+                $(document).on('keydown.keys', function (e) { if (e.key === 'Escape') end(); });
+            }
+            $('#kbdBtn').on('click', showKeys);
+            $(document).on('keydown', function (e) {
+                var isHelp = e.key === '?' || (e.shiftKey && (e.key === '/' || e.code === 'Slash' || e.code === 'IntlRo'));
+                if (isHelp && !isTyping(e.target) && !$('.tour-card').length) { e.preventDefault(); showKeys(); }
+                if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key || '').toLowerCase() === 'p' && !$('.xp-overlay').length) {
+                    e.preventDefault(); window.MCTestE.openPreview();
+                }
+            });
+
+            // ----- tour -----
+            var STEPS = [
+                {sel: '#id_exam_print', t: S.t1, d: S.t1d},
+                {sel: '#chipRow', t: S.t2, d: S.t2d},
+                {sel: '#previewBtnTop', t: S.tPv, d: S.tPvd},
+                {sel: '#chipRow .js-exam-similar', t: S.tSim, d: S.tSimd},
+                {sel: '#flowCurrent', t: S.t3, d: S.t3d},
+                {sel: '#secQuestions .workflow-header', t: S.t4, d: S.t4d},
+                {sel: '#secAttributes .workflow-header', t: S.t5, d: S.t5d},
+                {sel: '#saveBtn', t: S.t6, d: S.t6d}
+            ];
+            function stepEl(s) { return s.sel === '#flowCurrent' ? currentFlow().find('.workflow-header').first() : $(s.sel); }
+            function tour() {
+                if ($('.tour-card').length) return;
+                var steps = STEPS.filter(function (s) { return stepEl(s).is(':visible'); }), i = 0;
+                if (!steps.length) return;
+                var $ring = $('<div class="tour-ring"></div>').appendTo('body');
+                var $card = $('<div class="tour-card" role="dialog" aria-live="polite"></div>').appendTo('body');
+                function end() { $ring.remove(); $card.remove(); $(document).off('keydown.tour'); $(window).off('resize.tour'); try { localStorage.setItem('mctest.e54.tour', '1'); } catch (e) {} }
+                function show() {
+                    var s = steps[i], el = stepEl(s)[0];
+                    el.scrollIntoView({block: 'center'});
+                    setTimeout(function () {
+                        var r = el.getBoundingClientRect(), pad = 6;
+                        $ring.css({left: r.left - pad, top: r.top - pad, width: r.width + 2 * pad, height: r.height + 2 * pad});
+                        $card.html('<h6>' + esc(s.t) + '</h6><div>' + esc(s.d) + '</div><div class="tour-nav"><span class="dots">' + (i + 1) + ' / ' + steps.length + '</span>' +
+                            (i ? '<button type="button" class="btn btn-sm btn-light t-back">' + esc(S.back) + '</button>' : '<button type="button" class="btn btn-sm btn-light t-end">' + esc(S.close) + '</button>') +
+                            '<button type="button" class="btn btn-sm btn-primary t-next">' + esc(i === steps.length - 1 ? S.done : S.next) + '</button></div>');
+                        var cw = $card.outerWidth(), ch = $card.outerHeight();
+                        var top = r.bottom + 14 + ch < window.innerHeight ? r.bottom + 14 : Math.max(8, r.top - ch - 14);
+                        $card.css({left: Math.max(8, Math.min(window.innerWidth - cw - 8, r.left)), top: top});
+                        $card.find('.t-next').focus();
+                    }, 260);
+                }
+                $card.on('click', '.t-next', function () { if (++i >= steps.length) end(); else show(); })
+                    .on('click', '.t-back', function () { i = Math.max(0, i - 1); show(); })
+                    .on('click', '.t-end', end);
+                $(document).on('keydown.tour', function (e) {
+                    if (e.key === 'Escape') end();
+                    if (e.key === 'ArrowRight') $card.find('.t-next').click();
+                    if (e.key === 'ArrowLeft') $card.find('.t-back').click();
+                });
+                $(window).on('resize.tour', show);
+                show();
+            }
+            $('#tourBtn, #tourBtnTop').on('click', tour);
+            try { if (!localStorage.getItem('mctest.e54.tour')) setTimeout(tour, 1400); } catch (e) {}
+
+            // ===== Hover help on each field: label, field and prefix show the explanation =====
+            function hoverHelp(id, txt, $extra) {
+                txt = $.trim(String(txt || '').replace(/\s+/g, ' '));
+                if (!txt) return;
+                var $f = $('[id="' + id + '"]');
+                var $t = $f.add($('label[for="' + id + '"]')).add($f.closest('.input-group').find('.input-group-text')).add($extra || $());
+                $t.each(function () {
+                    if (this.getAttribute('title')) return;      // keeps the tooltips the page already has
+                    $(this).attr('title', txt).addClass('hh');
+                });
+            }
+            function startHoverHelp() {
+                if (!$.fn.tooltip) return;                       // without Bootstrap, the native title still works
+                $('.hh').tooltip({trigger: 'hover', placement: 'top', container: 'body', boundary: 'window',
+                    delay: {show: 250, hide: 0}, template: '<div class="tooltip hh-tip" role="tooltip"><div class="arrow"></div><div class="tooltip-inner"></div></div>'});
+                $(document).on('input keydown mousedown', '.hh', function () { $(this).tooltip('hide'); });
+            }
+            hoverHelp('id_exam_name', "{% trans "Name of the exam, printed in the header of the PDF (e.g. Exam 1)." %}");
+            hoverHelp('id_exam_print', "{% trans "Flow 1: answer sheet only (the questions are yours). Flow 2: answer sheet + the questions drawn by MCTest. Flow 3: written questions only (manual correction or VPL+Moodle)." %}");
+            hoverHelp('font_size', "{% trans "Font size of the PDF, from 10 to 12 pt. Smaller fonts use fewer sheets. It is not saved with the exam: it is used when you click Create-PDF." %}");
+            hoverHelp('id_exam_student_feedback', "{% trans "Yes: each student receives by e-mail the exam, with the header and all questions. Students need a registered e-mail." %}");
+            hoverHelp('id_exam_number_of_questions_var1', "{% trans "How many questions (or groups, if defined) of difficulty 1 each exam draws. The sum of difficulties 1 to 5 is the number of multiple-choice questions (QM)." %}");
+            hoverHelp('id_exam_number_of_questions_var2', "{% trans "How many questions (or groups) of difficulty 2 each exam draws." %}");
+            hoverHelp('id_exam_number_of_questions_var3', "{% trans "How many questions (or groups) of difficulty 3 each exam draws." %}");
+            hoverHelp('id_exam_number_of_questions_var4', "{% trans "How many questions (or groups) of difficulty 4 each exam draws." %}");
+            hoverHelp('id_exam_number_of_questions_var5', "{% trans "How many questions (or groups) of difficulty 5 each exam draws." %}");
+            hoverHelp('id_exam_number_of_anwsers_question', "{% trans "Number of answers per multiple-choice question in the answer sheet (2 to 10)." %}");
+            hoverHelp('id_exam_number_of_questions_text', "{% trans "How many written questions (QT) each exam draws, answered on paper and corrected by the teacher." %}");
+            hoverHelp('id_exam_variations', "{% trans "How many different versions of the exam are created; the students are distributed among them." %}");
+            hoverHelp('id_exam_max_questions_square', "{% trans "How many questions fit in each block of the answer sheet." %}");
+            hoverHelp('id_exam_max_squares_horizontal', "{% trans "How many blocks of the answer sheet side by side." %}");
+            hoverHelp('id_exam_stylesheet', "{% trans "Horizontal or vertical presentation of the questions in the answer sheet." %}");
+            hoverHelp('id_exam_print_eco', "{% trans "Yes: saves paper, with several questions per page. No: each written question on its own page (useful to correct them separately)." %}");
+            hoverHelp('id_exam_hour', "{% trans "Date and time of the exam (DD/MM/YYYY HH:MM:SS); the date is printed in the header." %}");
+            hoverHelp('id_exam_term', "{% trans "Term of the exam (first, second or third)." %}");
+            hoverHelp('id_exam_who_created', "{% trans "Teacher who created the exam." %}");
+            hoverHelp('id_exam_instructions', "{% filter escapejs %}{% trans "Instructions printed at the top of the exam, in LaTeX. One instruction per line; they are printed as (a), (b), (c)... You may also start each one with \\item." %}{% endfilter %}");
+            startHoverHelp();
+
             console.log('=== Script initialization complete ===');
         });
     </script>
 
+    {% include "exam/_exam54_tools.html" %}
 {% endblock %}

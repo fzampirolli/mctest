@@ -88,6 +88,14 @@ class QuestionCreateForm(forms.ModelForm):
             self.fields['topic'].queryset = (t1 | t2).distinct()
         except:
             pass
+        # tela nova de criar: só o essencial; o resto se completa na tela de atualizar (com a IA)
+        for f in ('question_group', 'question_text', 'question_bloom_taxonomy'):
+            self.fields[f].required = False
+        self.fields['question_parametric'].required = False
+        self.fields['question_bloom_taxonomy'].choices = [('', '—')] + [c for c in self.fields['question_bloom_taxonomy'].choices if c[0]]
+
+    def clean_question_parametric(self):
+        return self.cleaned_data.get('question_parametric') or 'no'
 
 
 class UpdateQuestionForm(forms.Form):

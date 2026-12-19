@@ -1454,6 +1454,7 @@
         /* resizable dialog (3 versions): drag the bottom-right corner, or ⤢ to fill the screen */
         .chg-box.m-resizable { resize: both; overflow: hidden; min-width: 360px; min-height: 240px; max-width: 98vw; max-height: 94vh; }
         .chg-box.m-resizable .m-body { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+        .chg-box.m-resizable .chg-body { flex: 1 1 auto; min-height: 0; }
         .chg-box.m-resizable .v3-grid { flex: 1 1 auto; min-height: 0; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
         .chg-box.m-resizable .v3-grid .v3 { max-height: none; }
         .chg-box.m-max { width: 98vw !important; height: 94vh !important; max-width: 98vw !important; }
@@ -1511,6 +1512,11 @@
             outline: 3px solid #4e5bd6; outline-offset: 2px;
         }
         @media (prefers-reduced-motion: reduce) { .q-toast, .tour-ring { transition: none; } }
+
+        /* ---------- hover help on each field ---------- */
+        label.hh, .input-group-text.hh, th.hh { cursor: help; }
+        label.hh, th.hh { text-decoration: underline dotted #adb5bd; text-underline-offset: 3px; }
+        .tooltip.hh-tip .tooltip-inner { max-width: 360px; text-align: left; font-size: 13px; line-height: 1.4; padding: 7px 10px; }
     </style>
 
     <div class="container mt-5">
@@ -1531,6 +1537,8 @@
                             </div>
 
                             <div class="btn-group mt-2 mt-md-0">
+                                <button type="button" class="btn btn-outline-secondary" id="tourBtnTop"
+                                        title="{% trans "A quick tour of this page (30 seconds)" %}"><i class="fa fa-map-signs"></i></button>
                                 <a href="?version=5.3" class="btn btn-outline-secondary"
                                    title="Voltar para Versão Antiga (5.3)">
                                     <i class="fa fa-history"></i> {% trans "version" %} 5.3
@@ -2355,11 +2363,14 @@ x0 = random.choice([3, 4, 5, 6, 7])
                             <!-- ===== Changes since the saved version ===== -->
                             <div class="chg-overlay" id="chgOverlay" style="display:none;" role="dialog" aria-modal="true"
                                  aria-labelledby="chgTitle">
-                                <div class="chg-box">
+                                <div class="chg-box m-resizable" tabindex="-1">
                                     <div class="chg-head">
                                         <b id="chgTitle"><i class="fa fa-columns"></i> {% trans "Changes not saved yet" %}</b>
                                         <span class="ai-diff-legend small"><ins>{% trans "added" %}</ins> <del>{% trans "removed" %}</del></span>
-                                        <button type="button" class="close ml-auto" id="chgClose" aria-label="close"
+                                        <span class="m-grip-hint ml-auto d-none d-md-inline">{% trans "drag the corner to resize" %}</span>
+                                        <button type="button" class="m-tool m-maxbtn" id="chgMax" aria-pressed="false"
+                                                title="{% trans "Fill the screen / restore" %}" aria-label="{% trans "Fill the screen / restore" %}">⤢</button>
+                                        <button type="button" class="close" id="chgClose" aria-label="close"
                                                 title="{% trans "Close" %}">&times;</button>
                                     </div>
                                     <div class="chg-body" id="chgBody"></div>
@@ -2503,6 +2514,25 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     var top = $(sel).offset().top - 70;
                     $('html, body').animate({scrollTop: top}, 300);
                 });
+
+                // ===== Arriving from Create question (?created=1&start=ai|text): open the right section =====
+                (function () {
+                    var qp = new URLSearchParams(location.search), st = qp.get('start'), created = qp.get('created');
+                    if (!created && !st) return;
+                    setTimeout(function () {
+                        var Qx = window.MCTestQ || {};
+                        if (created && Qx.toast) Qx.toast("{% filter escapejs %}{% trans "Question created! Now write it here: statement, answers, preview in PDF and the AI assistant." %}{% endfilter %}");
+                        var sec = st === 'ai' ? '#secAI' : (st === 'text' ? '#secDescription' : '');
+                        if (sec && $(sec).length) {
+                            openSection(sec);
+                            $('html, body').animate({scrollTop: $(sec).offset().top - 70}, 300);
+                            if (st === 'ai') $('input[name=ai_mode][value=create]').prop('checked', true).trigger('change');
+                            if (st === 'text') setTimeout(function () { $('#id_question_text').focus(); }, 350);
+                        }
+                        qp.delete('created'); qp.delete('start');
+                        history.replaceState(null, '', location.pathname + (qp.toString() ? '?' + qp.toString() : '') + location.hash);
+                    }, 600);
+                })();
 
                 // ===== Field help (?) =====
                 $('.help-btn').on('click', function () {
@@ -4043,15 +4073,44 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     return html || '<p class="text-muted mb-0">' + esc(C.nothing) + '</p>';
                 }
 
+                // size of this dialog: drag the corner or ⤢; remembered per browser (same as the other dialogs)
+                var chgBox = $('#chgOverlay .chg-box')[0], CHG_KEY = 'mctest.q54.size.chg';
+                function chgSize(apply) {
+                    var v = null;
+                    try { v = JSON.parse(localStorage.getItem(CHG_KEY) || 'null'); } catch (e) {}
+                    if (!apply) return v;
+                    var max = !!(v && v.max);
+                    $(chgBox).toggleClass('m-max', max); $('#chgOverlay').toggleClass('m-max-o', max);
+                    $('#chgMax').attr('aria-pressed', max ? 'true' : 'false').text(max ? '⤡' : '⤢');
+                    if (v && v.w) chgBox.style.width = Math.min(v.w, window.innerWidth * 0.98) + 'px';
+                    if (v && v.h) chgBox.style.height = Math.min(v.h, window.innerHeight * 0.94) + 'px';
+                }
+                function chgRemember() {
+                    if (!$('#chgOverlay').is(':visible')) return;
+                    var old = chgSize(false) || {}, max = $(chgBox).hasClass('m-max');
+                    var v = max ? {w: old.w, h: old.h, max: true} : {w: chgBox.style.width ? chgBox.offsetWidth : null, h: chgBox.style.height ? chgBox.offsetHeight : null, max: false};
+                    try { localStorage.setItem(CHG_KEY, JSON.stringify(v)); } catch (e) {}
+                }
+                $('#chgMax').on('click', function () {
+                    var on = !$(chgBox).hasClass('m-max');
+                    $(chgBox).toggleClass('m-max', on); $('#chgOverlay').toggleClass('m-max-o', on);
+                    $(this).attr('aria-pressed', on ? 'true' : 'false').text(on ? '⤡' : '⤢');
+                    chgRemember();
+                });
+                $('#chgOverlay').on('show.chg', function () { chgSize(true); });
                 function openChanges() {
                     $('#chgBody').html(diffHtml(saved, snapshot()));
+                    chgSize(true);
                     $('#chgOverlay').show();
                     $('#chgClose').focus();
                 }
-                function closeChanges() { $('#chgOverlay').hide(); $('#showChanges').focus(); }
+                function closeChanges() { chgRemember(); $('#chgOverlay').hide(); $('#showChanges').focus(); }
                 $('#showChanges').on('click', openChanges);
                 $('#chgClose').on('click', closeChanges);
-                $('#chgOverlay').on('click', function (e) { if (e.target === this) closeChanges(); });
+                // close on a click on the dark background, but not when a resize drag ends outside the box
+                var chgDownOnBg = false;
+                $('#chgOverlay').on('mousedown', function (e) { chgDownOnBg = e.target === this; });
+                $('#chgOverlay').on('click', function (e) { if (e.target === this && chgDownOnBg) closeChanges(); });
                 $(document).on('keydown', function (e) { if (e.key === 'Escape' && $('#chgOverlay').is(':visible')) closeChanges(); });
                 $('#chgSave').on('click', function () { closeChanges(); $('#saveBtn').trigger('click'); });
                 $('#chgRevert').on('click', function () {
@@ -4115,7 +4174,7 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     $('#draftDiscard').on('click', function () { try { localStorage.removeItem(KEY); } catch (e) {} $b.remove(); });
                     $('#draftSee').on('click', function () {
                         $('#chgBody').html('<p class="small text-muted">' + esc(C.compare) + '</p>' + diffHtml(saved, draft.data));
-                        $('#chgOverlay').show();
+                        $('#chgOverlay').trigger('show.chg').show();
                     });
                 }
             });
@@ -4243,8 +4302,9 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     var saved = null;
                     if (resizeKey) { try { saved = JSON.parse(localStorage.getItem('mctest.q54.size.' + resizeKey) || 'null'); } catch (e) { saved = null; } }
                     var style = 'padding:16px 20px;' + (resizeKey
-                        ? (saved && saved.w ? 'width:' + Math.min(saved.w, window.innerWidth * 0.98) + 'px;height:' + Math.min(saved.h, window.innerHeight * 0.94) + 'px;'
-                                            : 'width:min(1100px, 98vw);height:min(720px, 86vh);')
+                        ? (saved && (saved.w || saved.h) ? (saved.w ? 'width:' + Math.min(saved.w, window.innerWidth * 0.98) + 'px;' : (wide ? 'width:min(1100px, 98vw);' : 'width:min(560px, 96vw);')) +
+                                                             (saved.h ? 'height:' + Math.min(saved.h, window.innerHeight * 0.94) + 'px;' : '')
+                                            : (wide ? 'width:min(1100px, 98vw);height:min(720px, 86vh);' : 'width:min(560px, 96vw);'))
                         : (wide ? 'max-width:1100px;width:100%;' : 'max-width:560px;width:100%;'));
                     var tools = resizeKey ? '<span class="m-grip-hint ml-auto mr-2 d-none d-md-inline">' + esc(S.resizeHint) + '</span>' +
                         '<button type="button" class="m-tool m-maxbtn" title="' + esc(S.maximize) + '" aria-label="' + esc(S.maximize) + '" aria-pressed="false">⤢</button>' : '';
@@ -4259,7 +4319,8 @@ x0 = random.choice([3, 4, 5, 6, 7])
                     function remember() {
                         if (!resizeKey) return;
                         var max = $(box).hasClass('m-max'), old = saved || {};
-                        var v = max ? {w: old.w, h: old.h, max: true} : {w: box.offsetWidth, h: box.offsetHeight, max: false};
+                        // only what the user set (corner drag or a size restored): the natural height follows the content
+                        var v = max ? {w: old.w, h: old.h, max: true} : {w: box.style.width ? box.offsetWidth : null, h: box.style.height ? box.offsetHeight : null, max: false};
                         try { localStorage.setItem('mctest.q54.size.' + resizeKey, JSON.stringify(v)); } catch (e) {}
                     }
                     $o.find('.m-maxbtn').on('click', function () {
@@ -5032,7 +5093,7 @@ plt.close(fig)
                         ['🖱️', '', S.kHover], ['Alt', 'P', S.kPrev], ['Alt', 'T', S.kTest], ['Alt', 'G', S.kPdf], ['Alt', '→', S.kNext], ['Esc', '', S.kEsc], ['?', '', S.kHelp]];
                     modal('⌨️ ' + esc(S.kbdTitle), '<table class="kbd-table">' + rows.map(function (r) {
                         return '<tr><td style="white-space:nowrap;"><kbd>' + esc(r[0]) + '</kbd>' + (r[1] ? ' + <kbd>' + esc(r[1]) + '</kbd>' : '') + '</td><td>' + esc(r[2]) + '</td></tr>';
-                    }).join('') + '</table>');
+                    }).join('') + '</table>', false, 'kbd');
                 }
                 $('#kbdBtn').on('click', showKeys);
                 $(document).on('keydown', function (e) {
@@ -5091,8 +5152,41 @@ plt.close(fig)
                     $(window).on('resize.tour', show);
                     show();
                 }
-                $('#tourBtn').on('click', tour);
+                $('#tourBtn, #tourBtnTop').on('click', tour);
                 try { if (!localStorage.getItem('mctest.q54.tour')) setTimeout(tour, 1400); } catch (e) {}
+
+                // ===== Hover help on each field: label, field and prefix show the explanation =====
+                function hoverHelp(id, txt, $extra) {
+                    txt = $.trim(String(txt || '').replace(/\s+/g, ' '));
+                    if (!txt) return;
+                    var $f = $('[id="' + id + '"]');
+                    var $t = $f.add($('label[for="' + id + '"]')).add($f.closest('.input-group').find('.input-group-text')).add($extra || $());
+                    $t.each(function () {
+                        if (this.getAttribute('title')) return;      // keeps the tooltips the page already has
+                        $(this).attr('title', txt).addClass('hh');
+                    });
+                }
+                function startHoverHelp() {
+                    if (!$.fn.tooltip) return;                       // without Bootstrap, the native title still works
+                    $('.hh').tooltip({trigger: 'hover', placement: 'top', container: 'body', boundary: 'window',
+                        delay: {show: 250, hide: 0}, template: '<div class="tooltip hh-tip" role="tooltip"><div class="arrow"></div><div class="tooltip-inner"></div></div>'});
+                    $(document).on('input keydown mousedown', '.hh', function () { $(this).tooltip('hide'); });
+                }
+
+                // fields with a (?) explanation or a note under them
+                $('.help-btn').each(function () {
+                    var id = $(this).prevAll('label[for]').first().attr('for');
+                    if (id) hoverHelp(id, $($(this).data('help')).text());
+                });
+                $('label[for^="id_question_"]').each(function () {
+                    var id = $(this).attr('for');
+                    hoverHelp(id, $(this).closest('.stat-tile, .irt-param, .form-group').find('.irt-explain').first().text());
+                });
+                hoverHelp('id_question_last_update', "{% trans "Date of the last change of the question." %}");
+                hoverHelp('aiInstructions', "{% trans "Tell the AI what to consider: level of the class, mistakes you see in class, style. The question on the screen is sent along; nothing is saved on its own." %}");
+                $('#answersWrapper thead th').eq(1).attr('title', "{% trans "The first answer is always the correct one; the others are distractors. MCTest shuffles them in each exam." %}").addClass('hh');
+                $('#answersWrapper thead th').eq(2).attr('title', "{% trans "Optional: a short comment (up to 200 characters) that explains why this answer is wrong (or, for the first one, why it is right)." %}").addClass('hh');
+                startHoverHelp();
             });
         })(window.jQuery);
     </script>

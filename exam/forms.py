@@ -228,4 +228,14 @@ class UpdateExamForm(forms.Form):
 
             self.fields['classrooms'].queryset = qs
         except:
-            pass
+            # exame sem turma (a turma antiga foi apagada): em vez de listar TODAS as turmas do sistema,
+            # só as do professor, para ele escolher a turma nova
+            usuario = (kwargs.get('initial') or {}).get('exam_who_created')
+            if usuario is not None:
+                from exam.views_create import allowed_classrooms
+                mine = allowed_classrooms(usuario)
+                self.fields['classrooms'].queryset = Classroom.objects.filter(pk__in=mine.values('pk'))
+                self.fields['topics'].queryset = Topic.objects.filter(
+                    discipline__classrooms2__in=mine.values('pk')).distinct()
+                self.fields['questions'].queryset = Question.objects.filter(
+                    topic__id__in=self.initial.get('topics', [])).distinct().order_by('id')

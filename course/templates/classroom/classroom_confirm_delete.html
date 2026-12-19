@@ -1,73 +1,43 @@
 {% extends "base_generic.html" %}
 {% load i18n %}
-{% load widget_tweaks %}
 {% block content %}
-    <div class="container mt-5">
+    <div class="container mt-5" style="max-width:860px">
         <div class="card">
             <div class="card-body">
-
-                <h5 class="card-title">{% trans "Delete Classroom" %}</h5>
-
+                <h5 class="card-title">🗑️ {% trans "Delete Classroom" %}</h5>
                 <hr>
-                <p>{% trans "Classroom" %}: <code>{{ classroom }}</code></p>
+                <p class="mb-1"><b>{{ classroom.classroom_code }}</b> · {{ classroom.discipline }} · {% trans "Period" %} {{ classroom.classroom_days }} {% include "classroom/_validity.html" %}</p>
+                <p class="text-muted small">{% blocktrans count n=n_students %}{{ n }} student in the classroom{% plural %}{{ n }} students in the classroom{% endblocktrans %}</p>
 
-                {% if user.groups.all.0.name == 'professor' %}
-
-                    <p>{% trans "An exam cannot exist without a marked classroom!!!" %} </p>
-                    <p>{% trans "Before deleting, MAKE SURE you do not have any other exams associated with this class." %} </p>
-                    {% trans "Exams associated with this class" %}: <br>
-                    <script> var count = 0; </script>
-                    {% for c in classroom.discipline.classrooms2.all %}
-                        {% for e in c.exams2.all %}
-                            {% if classroom == c %}
-                                <script>
-                                    count++;
-                                    document.write(count)
-                                </script>
-                                - Exame associado a essa turma: <a href="/exam/exam/{{ e.id }}/update/" target="_blank">{{ e }}</a><br>
-                                {% if c.exams2.all.count == 1 %}
-                                    <br> {% trans "Remove this exam first or add another class to this exam" %}
-
-                                    <hr/>
-                                    <p>
-                                        {% trans "Classrooms from discipline" %}
-                                        <code>{{ classroom.discipline.discipline_name }}</code>
-                                    </p>
-                                    {% trans "Exam " %} <code>{{ e.exam_name }}</code>
-                                    {% trans "has ONLY ONE classroom: " %} <code>{{ c }}</code><br>
-                                {% endif %}
-                            {% endif %}
+                {% if exam_rows %}
+                    <div class="alert alert-info">
+                        📦 {% trans "No exam is deleted. The exams that only had this classroom stay without classroom, in the list of whoever created them, with grades and variations: they can be reapplied to a new classroom (♻️ Reapply) at any time." %}
+                    </div>
+                    <table class="table table-sm">
+                        <thead class="thead-light"><tr><th>{% trans "Exam" %}</th><th>{% trans "Author" %}</th><th>{% trans "After deleting" %}</th></tr></thead>
+                        <tbody>
+                        {% for r in exam_rows %}
+                            <tr>
+                                <td><a href="/exam/exam/{{ r.exam.pk }}/update/?version=5.4" target="_blank">{{ r.exam.exam_name }}</a> <small class="text-muted">#{{ r.exam.pk }}</small></td>
+                                <td>{% if r.mine %}{% trans "you" %}{% else %}{{ r.exam.exam_who_created.get_full_name|default:r.exam.exam_who_created.email }}{% endif %}</td>
+                                <td>{% if r.others %}✔ {% trans "continues in" %} {% for c in r.others %}<code>{{ c.classroom_code }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}
+                                    {% else %}📦 {% trans "without classroom (archived)" %}{% endif %}</td>
+                            </tr>
                         {% endfor %}
-                    {% endfor %}
-
-                    <form method="post">
-                        {% csrf_token %}
-
-                        <hr/>
-
-                        <div class="text-left">
-                            <a href="{% url 'course:classroom-mylist' %}" class="btn btn-outline-danger">
-                                {% trans "Cancel" %}
-                            </a>
-                        </div>
-
-                        <div class="text-right">
-
-                            <script>
-                                if (count == 0) {
-                                    document.write("<button class=\"btn btn-danger\">");
-                                    document.write("{%  trans 'Delete' %}</button>")
-                                }
-                            </script>
-                        </div>
-
-                    </form>
-
+                        </tbody>
+                    </table>
+                    {% if n_orphans %}<p class="small text-muted">{% trans "Other teachers of the discipline stop seeing the archived exams; their authors keep seeing them." %}</p>{% endif %}
+                {% else %}
+                    <p class="text-muted">{% trans "This classroom has no exams." %}</p>
                 {% endif %}
 
+                <form method="post" class="d-flex mt-3">
+                    {% csrf_token %}
+                    <a href="{% url 'course:classroom-mylist' %}" class="btn btn-outline-secondary">{% trans "Cancel" %}</a>
+                    <button class="btn btn-danger ml-auto">🗑️ {% trans "Delete classroom" %}{% if n_orphans %} {% blocktrans count n=n_orphans %}(archive {{ n }} exam){% plural %}(archive {{ n }} exams){% endblocktrans %}{% endif %}</button>
+                </form>
                 <hr>
-                {% trans "Only teacher registered in a discipline" %}<br>
-                {% trans "Contact your discipline coordinator" %}
+                <small class="text-muted">{% trans "Only teacher registered in a discipline" %}. {% trans "Contact your discipline coordinator" %}</small>
             </div>
         </div>
     </div>

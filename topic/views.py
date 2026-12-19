@@ -1156,6 +1156,10 @@ class LoanedQuestionByUserListView(LoginRequiredMixin, generic.ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        # árvore instituto › curso › disciplina › tópico com as contagens (topic/views_myquestions.py);
+        # as questões de cada disciplina vêm por JSON quando ela é aberta
+        from topic.views_myquestions import tree_data
+        context['my_tree'] = tree_data(self.request.user)
 
         # 2. ALTERAÇÃO AQUI:
         # Carrega apenas disciplinas onde o usuário é Professor OU Coordenador
@@ -1190,6 +1194,11 @@ class LoanedQuestionByUserListView(LoginRequiredMixin, generic.ListView):
         return context
 
     def get_queryset(self):
+        # a tela nova (árvore) não usa esta lista: as questões de cada disciplina vêm por JSON
+        # (topic/views_myquestions.py) só quando o professor abre a disciplina
+        return Question.objects.none()
+
+    def _old_get_queryset(self):
         # Base: Questões criadas pelo professor
         qs = Question.objects.filter(question_who_created=self.request.user)
 
@@ -1742,6 +1751,23 @@ class QuestionCreate(LoginRequiredMixin, generic.CreateView):
         q1 = Question.objects.filter(topic__discipline__discipline_profs=self.request.user)
         q2 = Question.objects.filter(topic__discipline__discipline_coords=self.request.user)
         return (q1 | q2).order_by('question_short_description').distinct()
+
+    def get_success_url(self):
+        # direto para a tela de atualizar (5.4), onde se escreve a questão: enunciado, alternativas, prévia e IA
+        start = self.request.POST.get('start')
+        start = start if start in ('ai', 'text') else ''
+        return '/topic/question/%d/update/?version=5.4&created=1%s' % (self.object.pk, '&start=' + start if start else '')
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        if self.request.GET.get('version') != '5.3':
+            from topic.views_myquestions import create_tree
+            ctx['create_tree'] = create_tree(self.request.user)
+        return ctx
+
+    def get_template_names(self):
+        # ?version=5.3: a tela antiga, com todos os campos
+        return ['question/question_create.html' if self.request.GET.get('version') == '5.3' else 'question/question_create54.html']
 
 
 class QuestionUpdate(UpdateView):

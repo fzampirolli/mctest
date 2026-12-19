@@ -1,0 +1,1218 @@
+{% load i18n %}
+{# ===== Exam screen 5.4: exam preview (👁️) and similar questions → groups (🧲). Included by exam_update5.4.html ===== #}
+<style>
+    /* ---------- shared overlay ---------- */
+    .xp-overlay { position: fixed; inset: 0; z-index: 1070; background: rgba(17, 24, 39, .6); display: flex; align-items: flex-start; justify-content: center; padding: 2.5vh 1vw; }
+    .xp-box { background: #f1f3f8; border-radius: 12px; width: min(1120px, 98vw); max-height: 95vh; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0, 0, 0, .35); overflow: hidden; }
+    .xp-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 18px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; }
+    .xp-head h5 { margin: 0; font-weight: 700; font-size: 17px; }
+    .xp-head .close { color: #fff; opacity: .9; text-shadow: none; font-size: 28px; }
+    /* resizable: drag the bottom-right corner, or ⤢ to fill the screen; the size is remembered per window */
+    .xp-box { resize: both; min-width: 380px; min-height: 260px; max-width: 99vw; max-height: 96vh; }
+    .xp-box.xp-max { width: 99vw !important; height: 96vh !important; }
+    .xp-overlay.xp-max-o { padding: 2vh .5vw; }
+    .xp-grip { margin-left: auto; font-size: 11.5px; opacity: .8; }
+    .xp-maxbtn { background: rgba(255, 255, 255, .15); border: 0; color: #fff; font-size: 17px; line-height: 1; padding: 4px 9px; border-radius: 6px; }
+    .xp-maxbtn:hover, .xp-maxbtn:focus-visible { background: rgba(255, 255, 255, .3); }
+    .xp-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 18px; background: #fff; border-bottom: 1px solid #e3e6f0; font-size: 13px; }
+    .xp-tools .btn { font-size: 13px; }
+    .xp-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid #d0d5e6; border-radius: 999px; cursor: pointer; user-select: none; background: #fff; margin: 0; }
+    .xp-toggle input { margin: 0; }
+    /* font size: compact pill on the right, highlighted */
+    .xp-pt { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; padding: 2px 4px 2px 8px; border-radius: 999px;
+        background: #eef0fd; border: 1.5px solid #667eea; color: #4e5bd6; font-weight: 700; font-size: 12px; line-height: 1; }
+    .xp-pt button { border: 0; background: transparent; color: #4e5bd6; font: 700 12px/1 -apple-system, "Segoe UI", sans-serif; padding: 4px 7px; border-radius: 999px; cursor: pointer; }
+    .xp-pt button:hover { background: #dfe3fb; }
+    .xp-pt button.active { background: #667eea; color: #fff; box-shadow: 0 1px 3px rgba(78, 91, 214, .45); }
+    .xp-pt button:focus-visible { outline: 2px solid #4e5bd6; outline-offset: 1px; }
+    .xp-pt small { font-weight: 600; opacity: .8; margin: 0 4px 0 1px; }
+    .xp-toggle:hover { border-color: #667eea; }
+    .xp-scroll { overflow: auto; padding: 18px; flex: 1; }
+    .xp-note { font-size: 12.5px; color: #5a6275; }
+    .xp-warn { background: #fff8e1; border: 1px solid #ffe08a; border-left: 4px solid #f0ad00; border-radius: 6px; padding: 8px 12px; font-size: 13px; margin-bottom: 12px; }
+    .xp-err { background: #fdecea; border: 1px solid #f5c2c0; border-left: 4px solid #c92a2a; border-radius: 6px; padding: 10px 14px; font-size: 14px; margin-bottom: 12px; white-space: pre-wrap; }
+    .xp-loading { text-align: center; padding: 60px 10px; color: #5a6275; font-size: 15px; }
+    .xp-loading .fa { font-size: 28px; display: block; margin-bottom: 10px; color: #667eea; }
+    .xp-summary { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .xp-pill { font-size: 12px; background: #fff; border: 1px solid #e3e6f0; border-radius: 999px; padding: 3px 10px; color: #2d3748; }
+
+    /* ---------- the "paper" of the preview ---------- */
+    .xp-paper { position: relative; background: #fff; max-width: 840px; margin: 0 auto 18px; padding: 34px 44px 40px; border-radius: 3px; box-shadow: 0 2px 14px rgba(0, 0, 0, .12);
+        font-family: "Latin Modern Roman", "Computer Modern", Georgia, "Times New Roman", serif; font-size: calc(var(--xp-pt, 12) * 1.4px); line-height: 1.5; color: #1a1a1a; transition: font-size .15s; }
+    .xp-disk { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #111; }
+    .xp-paper-head { border: 1.5px solid #222; border-radius: 4px; display: grid; grid-template-columns: 1fr 86px; gap: 0; margin-bottom: 14px; }
+    .xp-paper-head .xp-hl { padding: 8px 12px; font-size: .93em; }
+    .xp-paper-head .xp-hl div { margin-bottom: 3px; }
+    .xp-qr { border-left: 1.5px solid #222; display: flex; align-items: center; justify-content: center; font: 600 11px/1.2 -apple-system, "Segoe UI", sans-serif; color: #888;
+        background: repeating-linear-gradient(45deg, #f3f3f3 0 6px, #fff 6px 12px); text-align: center; }
+    .xp-line { display: inline-block; border-bottom: 1px solid #333; min-width: 220px; height: 1em; vertical-align: bottom; }
+    .xp-instr { font-size: .82em; line-height: 1.25; border-bottom: 1px solid #ccc; padding-bottom: 4px; margin-bottom: 8px; }
+    .xp-instr p { margin: 0; }
+    .xp-instr li { margin: 0; padding: 0; }
+    .xp-instr ul { margin: 0; padding-left: 1.3em; }
+    /* (a), (b), (c)... as in the PDF (enumerate with label=(\alph*)) */
+    .xp-instr ol[type="a"] { list-style: none; counter-reset: xi; padding-left: 1.9em; margin: 0; }
+    .xp-instr ol[type="a"] > li { counter-increment: xi; position: relative; }
+    .xp-instr ol[type="a"] > li::before { content: "(" counter(xi, lower-alpha) ")"; position: absolute; left: -1.9em; }
+    .xp-sec-title { font-weight: 700; font-size: 1em; margin: 18px 0 8px; border-bottom: 1px solid #999; padding-bottom: 2px; }
+    .xp-q { margin-bottom: 14px; position: relative; }
+    .xp-q p { margin: 0 0 .5em; }
+    .xp-q pre { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: .83em; background: #f8f9fa; border: 1px solid #e3e6f0; border-radius: 4px; padding: 8px 10px; white-space: pre-wrap; }
+    .xp-q table.pv-table td { border: 1px solid #adb5bd; padding: 2px 8px; }
+    .xp-num { font-weight: 700; margin-right: 4px; }
+    .xp-choices { list-style: none; padding-left: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 2px 26px; }
+    .xp-choices li { display: flex; gap: 6px; }
+    .xp-choices .xp-let { font-weight: 700; }
+    .xp-key .xp-choices li.ok { background: #e6f4ea; border-radius: 4px; padding: 0 6px; margin: 0 -6px; }
+    .xp-key .xp-choices li.ok .xp-let::after { content: " ✔"; color: #1e7e34; }
+    .xp-meta { display: none; font: 11.5px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif; color: #5a6275; margin: 0 0 4px; gap: 6px; flex-wrap: wrap; }
+    .xp-teacher .xp-meta { display: flex; }
+    .xp-meta span { background: #f1f3f8; border: 1px solid #e3e6f0; border-radius: 999px; padding: 0 8px; }
+    .xp-meta a { color: #4e5bd6; }
+    .xp-qt-space { border: 1px dashed #bbb; border-radius: 4px; height: 70px; margin-top: 6px; color: #aaa; font: 11px -apple-system, sans-serif; padding: 4px 8px; }
+    .pv-code { display: inline-block; font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: .78em; background: #fff3bf; border: 1px dashed #f0ad00; border-radius: 3px; padding: 0 4px; color: #6d5200; }
+    .pv-note { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 11.5px; color: #6c757d; }
+    .pv-img { display: inline-block; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 12px; border: 1px dashed #adb5bd; border-radius: 4px; padding: 6px 10px; color: #6c757d; }
+    .pv-verb { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; background: #f1f3f5; padding: 1px 4px; border-radius: 3px; white-space: pre-wrap; }
+
+    /* answer sheet */
+    .xp-sheet { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: 6px 0 4px; }
+    .xp-block { border: 1.5px solid #222; border-radius: 4px; padding: 6px 10px; font: 12px/1 -apple-system, "Segoe UI", sans-serif; }
+    .xp-row { display: flex; align-items: center; gap: 5px; height: 19px; }
+    .xp-row b { width: 24px; text-align: right; margin-right: 4px; }
+    .xp-c { width: 15px; height: 15px; border: 1.3px solid #333; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 8.5px; color: #555; }
+    .xp-key .xp-c.ok { background: #1a1a1a; color: #fff; }
+    .xp-hn { width: 15px; text-align: center; font-size: 9px; color: #555; }
+    .xp-c.xp-sq { box-shadow: 0 0 0 2.5px #bbb; }
+    .xp-sheet-cap { text-align: center; font: 12px -apple-system, "Segoe UI", sans-serif; color: #5a6275; margin-bottom: 6px; }
+
+    /* ---------- similar questions ---------- */
+    .xs-intro { background: #fff; border: 1px solid #e3e6f0; border-radius: 8px; padding: 12px 16px; margin-bottom: 14px; font-size: 13.5px; }
+    .xs-intro summary { cursor: pointer; font-weight: 600; color: #4e5bd6; }
+    .xs-intro ol { margin: 8px 0 0; padding-left: 1.2em; }
+    .xs-ctrl { display: grid; grid-template-columns: minmax(260px, 1.3fr) 1fr; gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 860px) { .xs-ctrl { grid-template-columns: 1fr; } }
+    .xs-card { background: #fff; border: 1px solid #e3e6f0; border-radius: 8px; padding: 12px 14px; }
+    .xs-card h6 { font-size: 13px; font-weight: 700; color: #4e5bd6; margin-bottom: 8px; }
+    .xs-slider { display: flex; align-items: center; gap: 10px; }
+    .xs-slider input[type=range] { flex: 1; }
+    .xs-val { font: 700 20px/1 -apple-system, "Segoe UI", sans-serif; color: #4e5bd6; min-width: 56px; text-align: right; }
+    .xs-scale { display: flex; justify-content: space-between; font-size: 11px; color: #8a93a8; margin-top: 2px; }
+    .xs-cap { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    .xs-capd { border: 1px solid #e3e6f0; border-radius: 6px; padding: 5px 6px; text-align: center; font-size: 11.5px; }
+    .xs-capd b { display: block; font-size: 15px; }
+    .xs-capd.ok { background: #e9f7ef; border-color: #b7e1c6; }
+    .xs-capd.bad { background: #fdecea; border-color: #f5c2c0; }
+    .xs-capd.na { color: #adb5bd; }
+    .xs-cluster { background: #fff; border: 1px solid #e3e6f0; border-left: 5px solid #adb5bd; border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
+    .xs-cluster.st-same { border-left-color: #28a745; }
+    .xs-cluster.st-mixed { border-left-color: #f0ad00; }
+    .xs-cluster.st-none { border-left-color: #667eea; }
+    .xs-ch { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 14px; background: #fafbfe; border-bottom: 1px solid #eef0f6; font-size: 13px; }
+    .xs-ch b { font-size: 14px; }
+    .xs-meter { width: 90px; height: 7px; border-radius: 4px; background: #e9ecef; overflow: hidden; display: inline-block; vertical-align: middle; }
+    .xs-meter i { display: block; height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); }
+    .xs-badge { font-size: 11.5px; border-radius: 999px; padding: 1px 9px; border: 1px solid; white-space: nowrap; }
+    .xs-badge.same { color: #1e7e34; border-color: #b7e1c6; background: #e9f7ef; }
+    .xs-badge.mixed { color: #8a5a00; border-color: #ffe08a; background: #fff8e1; }
+    .xs-badge.none { color: #4e5bd6; border-color: #cfd5fb; background: #eef0fd; }
+    .xs-table { width: 100%; font-size: 13px; }
+    .xs-table td { padding: 5px 8px; border-top: 1px solid #f1f3f8; vertical-align: middle; }
+    .xs-table tr:first-child td { border-top: none; }
+    .xs-table tr.off td { opacity: .45; }
+    .xs-g { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; background: #f1f3f8; border-radius: 4px; padding: 0 6px; }
+    .xs-tag { font-size: 11px; border-radius: 4px; padding: 0 5px; background: #f1f3f8; color: #5a6275; white-space: nowrap; }
+    .xs-tag.sel { background: #e9f7ef; color: #1e7e34; }
+    .xs-tag.dup { background: #fdecea; color: #c92a2a; }
+    .xs-cf { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 14px; background: #fafbfe; border-top: 1px solid #eef0f6; font-size: 13px; }
+    .xs-cf input[type=text] { max-width: 220px; font-family: SFMono-Regular, Menlo, Consolas, monospace; }
+    .xs-effect { font-size: 12px; }
+    .xs-cf .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .xs-table td a { white-space: nowrap; }
+    .xs-effect.bad { color: #c92a2a; }
+    .xs-empty { text-align: center; color: #5a6275; padding: 30px 10px; background: #fff; border-radius: 8px; border: 1px dashed #cfd5fb; }
+    .xs-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 13px; }
+    @media print {
+        body > *:not(.xp-overlay) { display: none !important; }
+        .xp-overlay { position: static; background: none; padding: 0; }
+        .xp-box { box-shadow: none; max-height: none; width: 100%; background: #fff; }
+        .xp-head, .xp-tools, .xp-summary, .xp-warn { display: none !important; }
+        .xp-scroll { overflow: visible; padding: 0; }
+        .xp-paper { box-shadow: none; padding: 10px; }
+    }
+</style>
+
+<script>
+    (function ($) {
+        $(function () {
+            var XS = {
+                clickVariations: "{% filter escapejs %}{% trans "Click Create-Variations to draw the variations of this exam (it may take a while)." %}{% endfilter %}",
+                // preview
+                pvTitle: "{% trans "Exam preview: one exam as a student receives it" %}",
+                redraw: "{% trans "Draw another exam" %}",
+                redrawTip: "{% trans "Another student: new draw of questions and of the order of the answers" %}",
+                key: "{% trans "Answer key" %}",
+                keyTip: "{% trans "Highlight the correct answer of each question (the student does not see this)" %}",
+                teacher: "{% trans "Teacher details" %}",
+                teacherTip: "{% trans "Show ID, topic, difficulty and group of each question; the ID opens the question" %}",
+                print: "{% trans "Print" %}",
+                printTip: "{% trans "Prints only this preview, to check the exam. It is not the exam to hand out: the final PDF, with the QR code of each student, the real layout and page breaks, comes from Create-PDF." %}",
+                instrTitle: "{% trans "Instructions" %}",
+                fontLbl: "{% trans "Font" %}",
+                fontTip: "{% trans "Font size of the PDF (the same as Font Size in PDF on the page): the preview follows it. It is used when you click Create-PDF." %}",
+                fontPill: "{% trans "font {n} pt" %}",
+                drawing: "{% trans "Drawing the questions the same way as Create-Variations..." %}",
+                savedOnly: "{% trans "The preview uses the SAVED exam. There are unsaved changes:" %}",
+                saveAndPreview: "{% trans "Save and see the preview" %}",
+                note: "{% trans "Same draw as Create-Variations (difficulty, one question per group, shuffled answers, parametric values). Nothing is saved: each click draws again, and the real variations may have other questions." %}",
+                flow1: "{% trans "Flow 1: only the answer sheet is printed; the questions are yours." %}",
+                name: "{% trans "Name" %}", id: "{% trans "ID" %}", date: "{% trans "Date" %}",
+                discipline: "{% trans "Discipline" %}", classroom: "{% trans "Classroom" %}",
+                qrHere: "{% trans "QR code of the student" %}",
+                sheet: "{% trans "Answer sheet" %}",
+                sheetCap: "{% trans "{n} questions, blocks of {b}, {h} side by side" %}",
+                qm: "{% trans "Multiple-choice questions" %}", qt: "{% trans "Text Questions" %}",
+                qtSpace: "{% trans "space for the answer" %}",
+                qmPill: "{% trans "{n} multiple-choice" %}", qtPill: "{% trans "{n} written" %}",
+                ansPill: "{% trans "{n} answers each" %}", varPill: "{% trans "{n} variations" %}",
+                diffPill: "{% trans "by difficulty" %}", msPill: "{% trans "drawn in {ms} ms" %}",
+                openQ: "{% trans "open the question in a new tab" %}", group: "{% trans "group" %}",
+                diffShort: "{% trans "Dif." %}", param: "{% trans "parametric" %}",
+                fixQ: "{% trans "Open question" %}",
+                netError: "{% trans "Could not talk to MCTest. Check the connection and try again." %}",
+                // similarity
+                xsTitle: "{% trans "Similar questions: suggested groups" %}",
+                howTitle: "{% trans "How does it work?" %}",
+                how1: "{% trans "Questions in the same group never appear together in the exam of a student: the draw takes at most one question per group. Use groups for questions that ask the same thing in other words." %}",
+                how2: "{% trans "MCTest compares the questions of the topics of this exam: words in common and, with an AI server, also the meaning (embeddings). Similar questions form sets." %}",
+                how3: "{% trans "Move the slider: higher, only very similar questions; lower, larger sets. Uncheck what does not belong, choose the name of the group and click Apply." %}",
+                how4: "{% trans "Nothing changes until you click Apply. The group belongs to the question, so it applies in every exam that uses it." %}",
+                minSim: "{% trans "Minimum similarity" %}",
+                looser: "{% trans "more questions per set" %}", stricter: "{% trans "only near-identical" %}",
+                recommended: "{% trans "recommended" %}",
+                capTitle: "{% trans "Available for the draw (questions without group + groups) / asked by the exam" %}",
+                capTip: "{% trans "With fewer available than asked, Create-Variations cannot fill the exam: loosen the groups or mark more questions." %}",
+                engHybrid: "{% trans "words + meaning" %}", engTfidf: "{% trans "words in common (no AI server online)" %}",
+                engLabel: "{% trans "Comparison" %}", onNode: "{% trans "on" %}",
+                onlyWords: "{% trans "only words" %}",
+                onlySel: "{% trans "only questions marked in this exam" %}",
+                hideSame: "{% trans "hide sets already in one group" %}",
+                sets: "{% trans "{n} sets with {q} questions" %}",
+                setN: "{% trans "Set {n}" %}", qCount: "{% trans "{n} questions" %}",
+                simLbl: "{% trans "similarity" %}",
+                stSame: "{% trans "already in the same group" %}", stMixed: "{% trans "different groups" %}", stNone: "{% trans "without group" %}",
+                inExam: "{% trans "in the exam" %}", dup: "{% trans "almost identical" %}",
+                locked: "{% trans "You cannot edit this question" %}",
+                groupName: "{% trans "Group" %}",
+                apply: "{% trans "Apply group to {n} questions" %}",
+                applied: "{% trans "Group {g} applied to {n} questions." %}",
+                removeG: "{% trans "Remove group" %}",
+                removeTip: "{% trans "Leave the marked questions without group (each one can be drawn)" %}",
+                removed: "{% trans "Group removed from {n} questions." %}",
+                effectBad: "{% trans "After this: difficulty {d} has {a} available for {b} asked." %}",
+                none: "{% trans "No set at this similarity. Lower the slider to see less similar questions." %}",
+                few: "{% trans "The topics of this exam have fewer than 2 questions." %}",
+                limited: "{% trans "Only the first {n} of {t} questions were compared." %}",
+                computing: "{% trans "Comparing the questions..." %}",
+                computingAI: "{% trans "the first time with the AI server can take some seconds" %}",
+                close: "{% trans "Close" %}", resizeHint: "{% trans "drag the corner to resize" %}",
+                maximize: "{% trans "Fill the screen / restore" %}", noGroupName: "{% trans "Write the name of the group." %}",
+                created: "{% trans "Exam created. Check the configuration and, when ready, Create-Variations and Create-PDF." %}",
+                unsavedSel: "{% trans "The marks of the exam come from the saved exam." %}"
+            };
+            var P = {sorted: "{% trans "value drawn for each student" %}", image: "{% trans "image" %}",
+                     vplHidden: "{% trans "VPL test cases (hidden from the student)" %}"};
+            var PREVIEW_URL = '../preview/', SIM_URL = '../similarity/', APPLY_URL = '../apply-group/';
+            var pvImages = null;
+            var KATEX = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/', katexState = 0;
+            function csrf() { return $('#mainForm input[name=csrfmiddlewaretoken]').val() || $('input[name=csrfmiddlewaretoken]').first().val(); }
+            function fmt(s, o) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
+            function toast(msg) { if (window.MCTestE && window.MCTestE.toast) window.MCTestE.toast(msg); }
+            function post(url, data) {
+                return $.ajax({url: url, method: 'POST', contentType: 'application/json', headers: {'X-CSRFToken': csrf()},
+                    data: JSON.stringify(data || {}), dataType: 'json', timeout: 180000});
+            }
+            {% verbatim %}
+                function loadKatex(cb) {
+                    if (katexState === 2) return cb();
+                    if (katexState === 1) { setTimeout(function () { loadKatex(cb); }, 150); return; }
+                    katexState = 1;
+                    var css = document.createElement('link');
+                    css.rel = 'stylesheet'; css.href = KATEX + 'katex.min.css';
+                    document.head.appendChild(css);
+                    var s1 = document.createElement('script');
+                    s1.src = KATEX + 'katex.min.js';
+                    s1.onload = function () {
+                        var s2 = document.createElement('script');
+                        s2.src = KATEX + 'contrib/auto-render.min.js';
+                        s2.onload = function () { katexState = 2; cb(); };
+                        s2.onerror = function () { katexState = 2; cb(); };
+                        document.head.appendChild(s2);
+                    };
+                    s1.onerror = function () { katexState = 2; cb(); };   // offline: preview without math rendering
+                    document.head.appendChild(s1);
+                }
+                function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+                var CODE_RE = /\[\[code:(\S+?)\]\](?!\])/g;
+
+                function chip(expr) {
+                    return '<span class="pv-code" title="' + esc(P.sorted) + '">' + esc(expr) + '</span>';
+                }
+
+                function mathCode(expr) {
+                    return '\\boxed{\\texttt{' + expr.replace(/[\\{}]/g, '').replace(/([_#%&$^~])/g, '\\$1') + '}}';
+                }
+
+                // text-mode LaTeX → HTML (approximate)
+                function textHtml(t) {
+                    var h = esc(t);
+                    h = h.replace(CODE_RE, function (m, e) { return '\u0001' + e + '\u0002'; });
+                    for (var k = 0; k < 3; k++) {   // simple nesting
+                        h = h.replace(/\\textbf\{([^{}]*)\}/g, '<b>$1</b>')
+                            .replace(/\\(?:textit|emph)\{([^{}]*)\}/g, '<i>$1</i>')
+                            .replace(/\\texttt\{([^{}]*)\}/g, '<code>$1</code>')
+                            .replace(/\\underline\{([^{}]*)\}/g, '<u>$1</u>')
+                            .replace(/\\textsf\{([^{}]*)\}/g, '<span style="font-family:sans-serif">$1</span>')
+                            .replace(/\\(?:url|href)\{([^{}]*)\}(\{([^{}]*)\})?/g, function (m, u, x, label) { return '<u>' + (label || u) + '</u>'; });
+                    }
+                    h = h.replace(/\\includegraphics(\[[^\]]*\])?\{([^{}]*)\}/g, function (m, opt, name) {
+                            // 🎲 mode: the figure the [[def:]] just saved (fig.savefig('./tmp/name.png'))
+                            var src = pvImages && pvImages[name.trim()];
+                            if (src) {
+                                var sc = /scale\s*=\s*([\d.]+)/.exec(opt || ''), w = sc ? Math.min(100, Math.max(25, parseFloat(sc[1]) * 100)) : 100;
+                                return '<img class="pv-fig" alt="' + esc(name) + '" title="' + esc(name) + '" style="width:' + w + '%" src="' + src + '">';
+                            }
+                            return '<span class="pv-img"><i class="fa fa-picture-o"></i> ' + esc(P.image) + ': ' + name + '</span>';
+                        })
+                        .replace(/\\begin\{itemize\}(\[[^\]]*\])?/g, '<ul>').replace(/\\end\{itemize\}/g, '</ul>')
+                        .replace(/\\(?:itemsep|parskip|parsep|topsep|partopsep)\s*=?\s*-?[\d.]+\s*(?:pt|em|ex|mm|cm)?/g, '')
+                        .replace(/\\begin\{enumerate\}(\[[^\]]*\])?/g, function (m, opt) {
+                            // enumitem labels: (\Roman*) -> I, II...; \roman -> i; \Alph -> A; \alph -> a
+                            var t = !opt ? '' : /\\Roman/.test(opt) ? 'I' : /\\roman/.test(opt) ? 'i' : /\\Alph/.test(opt) ? 'A' : /\\alph/.test(opt) ? 'a' : '';
+                            return t ? '<ol type="' + t + '">' : '<ol>';
+                        })
+                        .replace(/\\end\{enumerate\}/g, '</ol>')
+                        .replace(/\\item(?![a-zA-Z])(\[[^\]]*\])?\s*/g, '<li>')
+                        .replace(/\\begin\{center\}/g, '<div style="text-align:center">').replace(/\\end\{center\}/g, '</div>')
+                        .replace(/\\(?:centerline|caption)\{([^{}]*)\}/g, '<div style="text-align:center">$1</div>')
+                        .replace(/\\(?:begin|end)\{[a-zA-Z*]+\}(\[[^\]]*\])?(\{[^{}]*\})?/g, '')
+                        .replace(/\\\\(\[[^\]]*\])?/g, '<br>')
+                        .replace(/\\(?:newline|linebreak)\b/g, '<br>')
+                        .replace(/\\(?:noindent|centering|small|large|Large|footnotesize|normalsize|bigskip|medskip|smallskip|newpage|clearpage|hfill)\b/g, '')
+                        .replace(/\\[hv]space\*?\{[^{}]*\}/g, ' ')
+                        .replace(/\\([%&_#$])/g, '$1')
+                        .replace(/~/g, '&nbsp;')
+                        .replace(/``|''/g, '"');
+                    h = h.replace(/\u0001([^\u0002]*)\u0002/g, function (m, e) { return chip(e); });
+                    return h;
+                }
+
+                function tabularHtml(body) {
+                    var rows = body.replace(/\\hline|\\cline\{[^}]*\}/g, '').split(/\\\\/).filter(function (r) { return r.trim(); });
+                    return '<table class="pv-table">' + rows.map(function (r) {
+                        return '<tr>' + r.split(/(?<!\\)&/).map(function (c) { return '<td>' + convert(c.trim(), true) + '</td>'; }).join('') + '</tr>';
+                    }).join('') + '</table>';
+                }
+
+                // full conversion: verbatim blocks, tables, math and text
+                function convert(src, inline) {
+                    var blocks = [];
+                    var t = src.replace(/\r/g, '');
+                    t = t.replace(/^[ \t]*%.*$/gm, '');                        // whole-line comments (e.g. a commented-out \begin{verbatim})
+                    t = t.replace(/\\begin\{comment\}[\s\S]*?\\end\{comment\}/g, function (m) {
+                        if (!/moodle_cases|"input"/.test(m)) return '';
+                        blocks.push('<div class="pv-note">🧪 ' + esc(P.vplHidden) + '</div>');
+                        return '\u0003' + (blocks.length - 1) + '\u0004';
+                    });
+                    t = t.replace(/\\begin\{(verbatim|lstlisting|minted)\}(\[[^\]]*\])?(\{[^}]*\})?\n?([\s\S]*?)\\end\{\1\}/g,
+                        function (m, env, o1, o2, body) {
+                            blocks.push('<pre>' + esc(body.replace(/\n$/, '')).replace(CODE_RE, function (mm, e) { return chip(e); }) + '</pre>');
+                            return '\u0003' + (blocks.length - 1) + '\u0004';
+                        });
+                    // \verb|...| (any delimiter; \verb* too): inline code, printed as typed, like in the PDF
+                    t = t.replace(/\\verb\*?([^a-zA-Z\s*])([^\n]*?)\1/g, function (m, d, body) {
+                        blocks.push('<code class="pv-verb">' + esc(body).replace(CODE_RE, function (mm, e) { return chip(e); }) + '</code>');
+                        return '\u0003' + (blocks.length - 1) + '\u0004';
+                    });
+                    // LaTeX comments (after verbatim: % is literal there), but a % inside [[code:...]] is Python
+                    // (e.g. [[code:"%7.2f"%(a0)]]): protect those first
+                    var codes = [];
+                    t = t.replace(/\[\[code:.*?\]\](?!\])/g, function (m) { codes.push(m); return '\u0005' + (codes.length - 1) + '\u0006'; });
+                    t = t.replace(/(^|[^\\])%.*$/gm, '$1');
+                    t = t.replace(/\u0005(\d+)\u0006/g, function (m, i) { return codes[+i]; });
+                    t = t.replace(/\\begin\{tabular\*?\}(\{[^}]*\})+([\s\S]*?)\\end\{tabular\*?\}/g, function (m, spec, body) {
+                        blocks.push(tabularHtml(body));
+                        return '\u0003' + (blocks.length - 1) + '\u0004';
+                    });
+                    var parts = t.split(/(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^$\n]+?\$)/);
+                    var out = parts.map(function (p, i) {
+                        if (i % 2) return esc(p.replace(CODE_RE, function (m, e) { return mathCode(e); }));
+                        return textHtml(p);
+                    }).join('');
+                    if (!inline) {
+                        out = out.split(/\n\s*\n/).map(function (par) {
+                            par = par.trim();
+                            if (!par) return '';
+                            return /^\u0003\d+\u0004$/.test(par) || /^<(ul|ol|div|table)/.test(par) ? par : '<p>' + par + '</p>';
+                        }).join('');
+                    }
+                    return out.replace(/\u0003(\d+)\u0004/g, function (m, i) { return blocks[+i]; });
+                }
+                function typeset(el) {
+                    if (window.renderMathInElement) {
+                        try {
+                            window.renderMathInElement(el, {
+                                delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true},
+                                    {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}],
+                                throwOnError: false, ignoredTags: ['pre', 'code', 'script', 'textarea']
+                            });
+                        } catch (e) {}
+                    }
+                }
+                // (escapes quotes too: used in attributes) -- replaces the esc() of the converter above
+                function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+            {% endverbatim %}
+
+            function overlay(title, icon, key) {
+                var SKEY = 'mctest.e54.size.' + key, saved = null;
+                try { saved = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) {}
+                var $o = $('<div class="xp-overlay" role="presentation"><div class="xp-box" role="dialog" aria-modal="true" tabindex="-1">' +
+                    '<div class="xp-head"><h5>' + icon + ' ' + esc(title) + '</h5>' +
+                    '<span class="xp-grip d-none d-md-inline">↘ ' + esc(XS.resizeHint) + '</span>' +
+                    '<button type="button" class="xp-maxbtn" aria-pressed="false" title="' + esc(XS.maximize) + '" aria-label="' + esc(XS.maximize) + '">⤢</button>' +
+                    '<button type="button" class="close" aria-label="' + esc(XS.close) + '" title="' + esc(XS.close) + ' (Esc)">&times;</button></div>' +
+                    '<div class="xp-tools"></div><div class="xp-scroll"></div></div></div>').appendTo('body');
+                var box = $o.find('.xp-box')[0];
+                function setMax(on) {
+                    $(box).toggleClass('xp-max', on); $o.toggleClass('xp-max-o', on);
+                    $o.find('.xp-maxbtn').attr('aria-pressed', on ? 'true' : 'false').text(on ? '⤡' : '⤢');
+                }
+                if (saved && saved.w) box.style.width = Math.min(saved.w, window.innerWidth * 0.99) + 'px';
+                if (saved && saved.h) box.style.height = Math.min(saved.h, window.innerHeight * 0.96) + 'px';
+                if (saved && saved.max) setMax(true);
+                function remember() {
+                    var max = $(box).hasClass('xp-max'), old = saved || {};
+                    // only what the user set (corner drag or a size restored): the natural height follows the content
+                    var v = max ? {w: old.w, h: old.h, max: true} : {w: box.style.width ? box.offsetWidth : null, h: box.style.height ? box.offsetHeight : null, max: false};
+                    try { localStorage.setItem(SKEY, JSON.stringify(v)); } catch (e) {}
+                }
+                $o.find('.xp-maxbtn').on('click', function () { setMax(!$(box).hasClass('xp-max')); remember(); });
+                $('body').css('overflow', 'hidden');
+                function close() { remember(); if ($.fn.tooltip) $o.find('[data-original-title]').tooltip('dispose'); $o.remove(); $('body').css('overflow', ''); $(document).off('keydown.xp'); }
+                // close on a click on the dark background, but not when a resize drag ends outside the box
+                var downOnBg = false;
+                $o.on('mousedown', function (e) { downOnBg = e.target === $o[0]; });
+                $o.on('click', function (e) { if (e.target === $o[0] && downOnBg) close(); });
+                $o.find('.close').on('click', close);
+                $(document).on('keydown.xp', function (e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+                $o.find('.xp-box').focus();
+                return {$o: $o, $tools: $o.find('.xp-tools'), $body: $o.find('.xp-scroll'), close: close};
+            }
+            function isDirty() { return !!(window.MCTestE && window.MCTestE.isDirty && window.MCTestE.isDirty()); }
+
+            // =====================================================================
+            // 👁️ Exam preview
+            // =====================================================================
+            // as in the PDF (UtilsLatex.drawInstructions): "Instructions:" + \begin{enumerate}[label=(\alph*)] ... \end{enumerate}
+            function instrHtml(t) {
+                t = String(t || '').trim();
+                if (!t) return '';
+                // without any \item, each non-empty line is one item (same rule as Utils.normalizeInstructions)
+                if (!/\\item(?![a-zA-Z])/.test(t)) t = t.replace(/\r/g, '').split('\n').filter(function (l) { return l.trim(); }).map(function (l) { return '\\item ' + l.trim(); }).join('\n');
+                return '<b>' + esc(XS.instrTitle) + ':</b>' + convert('\\begin{enumerate}[label=(\\alph*)]\n' + t + '\n\\end{enumerate}');
+            }
+            function sheetHtml(ex, keyOf) {
+                var n = ex.n_qm, per = Math.max(1, ex.per_block), h = Math.max(1, ex.blocks_h), na = Math.max(2, ex.answers);
+                if (!n) return '';
+                var blocks = [], q = 1;
+                var hor = ex.stylesheet !== 'Ver';   // as UtilsLatex: Hor = one column per question, Ver = one row per question
+                while (q <= n) {
+                    var rows = '', first = q, last = Math.min(n, q + per - 1);
+                    if (hor) {
+                        var head = '<div class="xp-row"><b></b>';
+                        for (var k = first; k <= last; k++) head += '<span class="xp-hn">' + k + '</span>';
+                        rows += head + '</div>';
+                        for (var a = 0; a < na; a++) {
+                            var row = '<div class="xp-row"><b>' + String.fromCharCode(65 + a) + '</b>';
+                            for (var k2 = first; k2 <= last; k2++) row += '<span class="xp-c xp-sq' + (keyOf[k2] === a ? ' ok' : '') + '"></span>';
+                            rows += row + '</div>';
+                        }
+                        q = last + 1;
+                    } else {
+                        for (; q <= last; q++) {
+                            var cs = '';
+                            for (var a2 = 0; a2 < na; a2++) cs += '<span class="xp-c' + (keyOf[q] === a2 ? ' ok' : '') + '">' + String.fromCharCode(65 + a2) + '</span>';
+                            rows += '<div class="xp-row"><b>' + q + '</b>' + cs + '</div>';
+                        }
+                    }
+                    blocks.push('<div class="xp-block">' + rows + '</div>');
+                }
+                var lines = '';
+                for (var i = 0; i < blocks.length; i += h) lines += '<div class="xp-sheet">' + blocks.slice(i, i + h).join('') + '</div>';
+                return '<div class="xp-sec-title">' + esc(XS.sheet) + '</div><div class="xp-sheet-cap">' +
+                    esc(fmt(XS.sheetCap, {n: n, b: per, h: h})) + '</div>' + lines;
+            }
+            function metaHtml(q) {
+                return '<div class="xp-meta"><span>' + esc(XS.id) + ' <a href="/topic/question/' + q.id + '/update/?version=5.4" target="_blank" rel="noopener" title="' + esc(XS.openQ) + '">#' + q.id + ' ↗</a></span>' +
+                    '<span>' + esc(q.topic) + '</span><span>' + esc(XS.diffShort) + ' ' + esc(q.difficulty) + '</span>' +
+                    (q.group ? '<span>' + esc(XS.group) + ' <b>' + esc(q.group) + '</b></span>' : '') +
+                    (q.parametric ? '<span>🎲 ' + esc(XS.param) + '</span>' : '') +
+                    (q.short ? '<span>' + esc(q.short) + '</span>' : '') + '</div>';
+            }
+            function paperHtml(d) {
+                var ex = d.exam, qm = d.questions.filter(function (q) { return q.type === 'QM'; }), qt = d.questions.filter(function (q) { return q.type === 'QT'; });
+                var keyOf = {};
+                qm.forEach(function (q, i) { q.answers.forEach(function (a, j) { if (a.correct) keyOf[i + 1] = j; }); });
+                var h = '<div class="xp-paper">' +
+                    '<span class="xp-disk" style="left:12px;top:12px"></span><span class="xp-disk" style="right:12px;top:12px"></span>' +
+                    '<span class="xp-disk" style="left:12px;bottom:12px"></span><span class="xp-disk" style="right:12px;bottom:12px"></span>' +
+                    '<div class="xp-paper-head"><div class="xp-hl">' +
+                    '<div><b>' + esc(ex.name) + '</b>' + (ex.discipline ? ' · ' + esc(ex.discipline) : '') + '</div>' +
+                    '<div>' + (ex.classroom ? esc(XS.classroom) + ': ' + esc(ex.classroom) + ' · ' : '') + esc(XS.date) + ': ' + esc(ex.date) + '</div>' +
+                    '<div>' + esc(XS.name) + ': <span class="xp-line"></span> ' + esc(XS.id) + ': <span class="xp-line" style="min-width:90px"></span></div>' +
+                    '</div><div class="xp-qr">' + esc(XS.qrHere) + '</div></div>';
+                if (ex.instructions) h += '<div class="xp-instr">' + instrHtml(ex.instructions) + '</div>';
+                if (ex.flow === 'answ' || ex.flow === 'both') h += sheetHtml(ex, ex.flow === 'both' ? keyOf : {});
+                if (qm.length) {
+                    h += '<div class="xp-sec-title">' + esc(XS.qm) + '</div>';
+                    qm.forEach(function (q, i) {
+                        var st = (q.text || '').replace(/\\begin\{comment\}[\s\S]*?\\end\{comment\}/g, '');
+                        h += '<div class="xp-q">' + metaHtml(q) + '<div><span class="xp-num">' + (i + 1) + '.</span>' + convert(st).replace(/^<p>/, '<p style="display:inline">') + '</div>' +
+                            '<ol class="xp-choices">' + q.answers.map(function (a, j) {
+                                return '<li' + (a.correct ? ' class="ok"' : '') + '><span class="xp-let">' + String.fromCharCode(65 + j) + ')</span><span>' + convert(a.text, true) + '</span></li>';
+                            }).join('') + '</ol></div>';
+                    });
+                }
+                if (qt.length) {
+                    h += '<div class="xp-sec-title">' + esc(XS.qt) + '</div>';
+                    qt.forEach(function (q, i) {
+                        var st = (q.text || '').replace(/\\begin\{comment\}[\s\S]*?\\end\{comment\}/g, '');
+                        h += '<div class="xp-q">' + metaHtml(q) + '<div><span class="xp-num">' + (qm.length + i + 1) + '.</span>' + convert(st).replace(/^<p>/, '<p style="display:inline">') + '</div>' +
+                            '<div class="xp-qt-space">' + esc(XS.qtSpace) + '</div></div>';
+                    });
+                }
+                return h + '</div>';
+            }
+            function summaryHtml(d) {
+                var ex = d.exam, pills = [];
+                if (ex.flow !== 'answ') {
+                    pills.push(fmt(XS.qmPill, {n: ex.n_qm}));
+                    var bd = ex.by_diff.map(function (v, i) { return v ? 'D' + (i + 1) + ': ' + v : ''; }).filter(Boolean).join(' · ');
+                    if (bd) pills.push(XS.diffPill + ' ' + bd);
+                    if (ex.n_qt) pills.push(fmt(XS.qtPill, {n: ex.n_qt}));
+                    pills.push(fmt(XS.varPill, {n: ex.variations}));
+                    if (d.ms != null) pills.push(fmt(XS.msPill, {ms: d.ms}));
+                } else {
+                    pills.push(fmt(XS.qmPill, {n: ex.n_qm}));
+                }
+                pills.push(fmt(XS.ansPill, {n: ex.answers}));
+                return '<div class="xp-summary">' + pills.map(function (p) { return '<span class="xp-pill">' + esc(p) + '</span>'; }).join('') +
+                    '<span class="xp-pill xp-ptpill" style="font-weight:600"></span></div>';
+            }
+
+            var pvState = {key: false, teacher: true};
+            try { var sv = JSON.parse(localStorage.getItem('mctest.e54.pv') || 'null'); if (sv) pvState = sv; } catch (e) {}
+
+            function openPreview() {
+                var ui = overlay(XS.pvTitle, '👁️', 'preview');
+                ui.$tools.html(
+                    '<button type="button" class="btn btn-sm btn-primary font-weight-bold xp-redraw" title="' + esc(XS.redrawTip) + '">🎲 ' + esc(XS.redraw) + '</button>' +
+                    '<label class="xp-toggle xp-keylbl" style="display:none" title="' + esc(XS.keyTip) + '"><input type="checkbox" class="xp-k"' + (pvState.key ? ' checked' : '') + '> ✔ ' + esc(XS.key) + '</label>' +
+                    '<label class="xp-toggle" title="' + esc(XS.teacherTip) + '"><input type="checkbox" class="xp-t"' + (pvState.teacher ? ' checked' : '') + '> 🏷️ ' + esc(XS.teacher) + '</label>' +
+                    '<span class="xp-pt" role="group" aria-label="' + esc(XS.fontLbl) + ' (pt)" title="' + esc(XS.fontTip) + '">📏' +
+                    [10, 11, 12].map(function (p) { return '<button type="button" data-pt="' + p + '" aria-pressed="false">' + p + '</button>'; }).join('') + '<small>pt</small></span>' +
+                    '<button type="button" class="btn btn-sm btn-outline-secondary xp-print" title="' + esc(XS.printTip) + '" aria-label="' + esc(XS.print) + ' — ' + esc(XS.printTip) + '"><i class="fa fa-print"></i> ' + esc(XS.print) + '</button>');
+                function applyToggles() {
+                    ui.$body.toggleClass('xp-key', pvState.key).toggleClass('xp-teacher', pvState.teacher);
+                    try { localStorage.setItem('mctest.e54.pv', JSON.stringify(pvState)); } catch (e) {}
+                }
+                function curPt() { var v = parseInt($('#font_size').val(), 10); return v >= 10 && v <= 12 ? v : 12; }
+                function applyPt(p) {
+                    ui.$body[0].style.setProperty('--xp-pt', p);
+                    ui.$tools.find('[data-pt]').each(function () { var on = +$(this).data('pt') === p; $(this).toggleClass('active', on).attr('aria-pressed', on ? 'true' : 'false'); });
+                    ui.$body.find('.xp-ptpill').text(fmt(XS.fontPill, {n: p}));
+                }
+                ui.$tools.on('click', '[data-pt]', function () {
+                    var p = +$(this).data('pt');
+                    $('#font_size').val(p).trigger('input').trigger('change');   // same value on the page (display + the 3 flows)
+                    $('#fontSizeDisplay').text(p);
+                    applyPt(p);
+                });
+                applyPt(curPt());
+                ui.$tools.on('change', '.xp-k', function () { pvState.key = this.checked; applyToggles(); })
+                    .on('change', '.xp-t', function () { pvState.teacher = this.checked; applyToggles(); })
+                    .on('click', '.xp-print', function () { window.print(); })
+                    .on('click', '.xp-redraw', load);
+                applyToggles();
+                if ($.fn.tooltip) ui.$tools.find('.xp-print').tooltip({trigger: 'hover focus', placement: 'bottom', container: 'body', boundary: 'window',
+                    template: '<div class="tooltip hh-tip" role="tooltip"><div class="arrow"></div><div class="tooltip-inner"></div></div>'});
+                function load() {
+                    var dirty = isDirty();
+                    ui.$body.html((dirty ? '<div class="xp-warn">⚠️ ' + esc(XS.savedOnly) + ' <button type="button" class="btn btn-sm btn-warning ml-1 xp-save">💾 ' + esc(XS.saveAndPreview) + '</button></div>' : '') +
+                        '<div class="xp-loading"><i class="fa fa-circle-o-notch fa-spin"></i>' + esc(XS.drawing) + '</div>');
+                    ui.$tools.find('.xp-redraw').prop('disabled', true);
+                    loadKatex(function () {});
+                    post(PREVIEW_URL).done(function (d) {
+                        var h = dirty ? '<div class="xp-warn">⚠️ ' + esc(XS.savedOnly) + ' <button type="button" class="btn btn-sm btn-warning ml-1 xp-save">💾 ' + esc(XS.saveAndPreview) + '</button></div>' : '';
+                        if (!d.ok) {
+                            h += '<div class="xp-err">' + esc(d.error || '') + (d.question_id ? '\n<a class="btn btn-sm btn-outline-danger mt-2" target="_blank" rel="noopener" href="/topic/question/' + d.question_id + '/update/?version=5.4">' + esc(XS.fixQ) + ' #' + d.question_id + ' ↗</a>' : '') + '</div>';
+                            ui.$body.html(h);
+                            return;
+                        }
+                        // answer key only when there are multiple-choice questions (not for only QT / Flow 1)
+                        ui.$tools.find('.xp-keylbl').css('display', d.questions.some(function (q) { return q.type === 'QM'; }) ? '' : 'none');
+                        h += summaryHtml(d);
+                        (d.warnings || []).forEach(function (w) { h += '<div class="xp-warn">⚠️ ' + esc(w) + '</div>'; });
+                        if (d.exam.flow === 'answ') h += '<div class="xp-warn" style="background:#eef0fd;border-color:#cfd5fb;border-left-color:#667eea">ℹ️ ' + esc(XS.flow1) + '</div>';
+                        h += paperHtml(d) + '<p class="xp-note text-center">🎲 ' + esc(XS.note) + '</p>';
+                        ui.$body.html(h);
+                        applyPt(curPt());
+                        loadKatex(function () { typeset(ui.$body[0]); });
+                    }).fail(function () {
+                        ui.$body.html('<div class="xp-err">' + esc(XS.netError) + '</div>');
+                    }).always(function () { ui.$tools.find('.xp-redraw').prop('disabled', false); });
+                }
+                ui.$body.on('click', '.xp-save', function () {
+                    try { sessionStorage.setItem('mctest.e54.openPreview', location.pathname); } catch (e) {}
+                    $('#saveBtn').trigger('click');
+                });
+                load();
+            }
+
+            // =====================================================================
+            // 🧲 Similar questions → groups
+            // =====================================================================
+            function openSimilar() {
+                var ui = overlay(XS.xsTitle, '🧲', 'similar'), D = null, thr = 0.35, engine = 'auto';
+                var opts = {onlySel: false, hideSame: true};
+                try { var so = JSON.parse(localStorage.getItem('mctest.e54.xs') || 'null'); if (so) opts = so; } catch (e) {}
+                var excluded = {}, names = {};   // per cluster key: unchecked ids and the edited group name
+                ui.$tools.html('<span class="xp-note xs-engine"></span>' +
+                    '<label class="xp-toggle ml-auto" title="TF-IDF"><input type="checkbox" class="xs-words"> ' + esc(XS.onlyWords) + '</label>');
+                ui.$tools.on('change', '.xs-words', function () { engine = this.checked ? 'tfidf' : 'auto'; load(); });
+
+                function load() {
+                    ui.$body.html('<div class="xp-loading"><i class="fa fa-circle-o-notch fa-spin"></i>' + esc(XS.computing) +
+                        (engine === 'auto' ? '<br><small>' + esc(XS.computingAI) + '</small>' : '') + '</div>');
+                    post(SIM_URL, {engine: engine}).done(function (d) {
+                        if (!d.ok) { ui.$body.html('<div class="xp-err">' + esc(d.error || '') + '</div>'); return; }
+                        D = d; thr = d.default_threshold || 0.35; excluded = {}; names = {};
+                        ui.$tools.find('.xs-engine').html('🔎 ' + esc(XS.engLabel) + ': <b>' +
+                            esc(d.engine === 'hybrid' ? XS.engHybrid : XS.engTfidf) + '</b>' +
+                            (d.engine === 'hybrid' ? ' <span class="text-muted">(' + esc(d.model) + ' ' + esc(XS.onNode) + ' ' + esc(d.node) + ')</span>' : '') +
+                            (d.ms != null ? ' · ' + d.ms + ' ms' : ''));
+                        render();
+                    }).fail(function () { ui.$body.html('<div class="xp-err">' + esc(XS.netError) + '</div>'); });
+                }
+
+                function clusters() {
+                    var n = D.items.length, parent = [], sim = [];
+                    for (var i = 0; i < 2 * n; i++) parent.push(i);
+                    function f(x) { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; }
+                    D.merges.forEach(function (m, k) {
+                        if (m[2] < thr) return;
+                        parent[f(m[0])] = n + k; parent[f(m[1])] = n + k; sim[n + k] = m[2];
+                    });
+                    var by = {};
+                    for (var j = 0; j < n; j++) { var r = f(j); (by[r] = by[r] || []).push(j); }
+                    return Object.keys(by).filter(function (r) { return by[r].length > 1; }).map(function (r) {
+                        var idx = by[r];
+                        return {key: idx.map(function (i) { return D.items[i].id; }).sort(function (a, b) { return a - b; }).join('-'), idx: idx, sim: sim[r] || 0};
+                    }).sort(function (a, b) { return b.sim - a.sim || b.idx.length - a.idx.length; });
+                }
+                function status(c) {
+                    var gs = {};
+                    c.idx.forEach(function (i) { gs[D.items[i].group || ''] = 1; });
+                    var keys = Object.keys(gs);
+                    if (keys.length === 1 && keys[0]) return 'same';
+                    if (keys.length === 1) return 'none';
+                    return 'mixed';
+                }
+                function suggest(c) {
+                    var cnt = {}, best = '', bn = 0;
+                    c.idx.forEach(function (i) { var g = D.items[i].group; if (g) { cnt[g] = (cnt[g] || 0) + 1; if (cnt[g] > bn) { bn = cnt[g]; best = g; } } });
+                    if (best) return best;
+                    var s = c.idx.map(function (i) { return (D.items[i].short || '').trim(); }).filter(Boolean);
+                    var pre = s.length ? s.reduce(function (a, b) { var k = 0; while (k < a.length && k < b.length && a[k] === b[k]) k++; return a.slice(0, k); }) : '';
+                    pre = pre.replace(/[\s\-_.:;,(]+$/, '');
+                    if (pre.length < 3) pre = (s[0] || 'g').split(/\s+/)[0].replace(/[^\wÀ-ÿ]/g, '').slice(0, 20) || 'g';
+                    var used = {};
+                    D.items.forEach(function (it, i) { if (it.group && c.idx.indexOf(i) < 0) used[it.group] = 1; });
+                    var name = pre.slice(0, 40), k = 2;
+                    while (used[name]) name = pre.slice(0, 40) + '-' + (k++);
+                    return name;
+                }
+                // available for the draw = QM questions marked in the exam, by difficulty: no group → 1 each; group → 1 per group
+                function capacity(over) {
+                    var res = [];
+                    for (var d = 1; d <= 5; d++) {
+                        var seen = {}, av = 0;
+                        D.items.forEach(function (it) {
+                            if (!it.selected || it.type !== 'QM' || String(it.difficulty) !== String(d)) return;
+                            var g = (over && over[it.id] !== undefined ? over[it.id] : it.group).replace(/\s/g, '');
+                            if (!g) av++; else if (!seen[g]) { seen[g] = 1; av++; }
+                        });
+                        res.push({d: d, av: av, need: D.need[d - 1] || 0});
+                    }
+                    return res;
+                }
+                function capHtml() {
+                    return capacity().map(function (c) {
+                        var cls = !c.need ? 'na' : (c.av >= c.need ? 'ok' : 'bad');
+                        return '<div class="xs-capd ' + cls + '">D' + c.d + '<b>' + c.av + ' / ' + c.need + '</b></div>';
+                    }).join('') + '<div class="xs-capd na" title="QT">QT<b>' + D.items.filter(function (it) { return it.selected && it.type === 'QT'; }).length + ' / ' + D.need_qt + '</b></div>';
+                }
+                function effect(c, ids, g) {
+                    var over = {};
+                    ids.forEach(function (id) { over[id] = g; });
+                    var bad = capacity(over).filter(function (x) { return x.need && x.av < x.need; })[0];
+                    return bad ? fmt(XS.effectBad, {d: bad.d, a: bad.av, b: bad.need}) : '';
+                }
+                function render() {
+                    if (D.items.length < 2) { ui.$body.html('<div class="xs-empty">' + esc(XS.few) + '</div>'); return; }
+                    var pct = Math.round(thr * 100), rec = Math.round((D.default_threshold || 0.35) * 100);
+                    var h = '<details class="xs-intro"' + (localStorage.getItem('mctest.e54.xsHow') ? '' : ' open') + '><summary>💡 ' + esc(XS.howTitle) + '</summary><ol>' +
+                        '<li>' + esc(XS.how1) + '</li><li>' + esc(XS.how2) + '</li><li>' + esc(XS.how3) + '</li><li>' + esc(XS.how4) + '</li></ol></details>';
+                    h += '<div class="xs-ctrl"><div class="xs-card"><h6>🎚️ ' + esc(XS.minSim) + '</h6><div class="xs-slider">' +
+                        '<input type="range" class="custom-range xs-thr" min="5" max="98" step="1" value="' + pct + '" aria-label="' + esc(XS.minSim) + '">' +
+                        '<span class="xs-val">' + pct + '%</span></div><div class="xs-scale"><span>← ' + esc(XS.looser) + '</span>' +
+                        '<a href="#" class="xs-rec">' + esc(XS.recommended) + ': ' + rec + '%</a><span>' + esc(XS.stricter) + ' →</span></div></div>' +
+                        '<div class="xs-card"><h6 title="' + esc(XS.capTip) + '">🎯 ' + esc(XS.capTitle) + '</h6><div class="xs-cap">' + capHtml() + '</div>' +
+                        '<div class="xp-note mt-1">' + esc(XS.capTip) + '</div></div></div>';
+                    h += '<div class="xs-filters"><label class="xp-toggle"><input type="checkbox" class="xs-onlysel"' + (opts.onlySel ? ' checked' : '') + '> ' + esc(XS.onlySel) + '</label>' +
+                        '<label class="xp-toggle"><input type="checkbox" class="xs-hidesame"' + (opts.hideSame ? ' checked' : '') + '> ' + esc(XS.hideSame) + '</label>' +
+                        '<span class="xs-count ml-auto font-weight-bold"></span></div>';
+                    if (D.limited) h += '<div class="xp-warn">' + esc(fmt(XS.limited, {n: D.items.length, t: D.total})) + '</div>';
+                    h += '<div class="xs-list"></div>';
+                    ui.$body.html(h);
+                    ui.$body.find('.xs-intro').on('toggle', function () { try { localStorage.setItem('mctest.e54.xsHow', this.open ? '' : '1'); } catch (e) {} });
+                    renderList();
+                }
+                function renderList() {
+                    var cs = clusters().filter(function (c) {
+                        if (opts.onlySel && !c.idx.some(function (i) { return D.items[i].selected; })) return false;
+                        if (opts.hideSame && status(c) === 'same') return false;
+                        return true;
+                    });
+                    var nq = cs.reduce(function (s, c) { return s + c.idx.length; }, 0);
+                    ui.$body.find('.xs-count').text(fmt(XS.sets, {n: cs.length, q: nq}));
+                    if (!cs.length) { ui.$body.find('.xs-list').html('<div class="xs-empty">🔍 ' + esc(XS.none) + '</div>'); return; }
+                    ui.$body.find('.xs-list').html(cs.map(function (c, ci) {
+                        var st = status(c), ex = excluded[c.key] || {};
+                        var gname = names[c.key] != null ? names[c.key] : suggest(c);
+                        var badge = st === 'same' ? '<span class="xs-badge same">✓ ' + esc(XS.stSame) + ': <b>' + esc(D.items[c.idx[0]].group) + '</b></span>'
+                            : st === 'mixed' ? '<span class="xs-badge mixed">⚠ ' + esc(XS.stMixed) + '</span>' : '<span class="xs-badge none">' + esc(XS.stNone) + '</span>';
+                        var rows = c.idx.map(function (i) {
+                            var it = D.items[i], off = !!ex[it.id] || !it.editable, nn = D.nn[i];
+                            var dup = nn && nn[1] >= 0.9 && c.idx.indexOf(nn[0]) >= 0;
+                            return '<tr class="' + (off ? 'off' : '') + '" data-id="' + it.id + '"><td style="width:28px"><input type="checkbox" class="xs-inc"' + (off ? '' : ' checked') + (it.editable ? '' : ' disabled title="' + esc(XS.locked) + '"') + '></td>' +
+                                '<td style="width:70px"><a href="/topic/question/' + it.id + '/update/?version=5.4" target="_blank" rel="noopener" title="' + esc(XS.openQ) + '">#' + it.id + ' ↗</a></td>' +
+                                '<td><b>' + esc(it.short) + '</b> <span class="text-muted small">' + esc(it.topic) + '</span></td>' +
+                                '<td style="white-space:nowrap"><span class="xs-tag">' + esc(it.type) + '</span> <span class="xs-tag">D' + esc(it.difficulty) + '</span>' +
+                                (it.parametric ? ' <span class="xs-tag">🎲</span>' : '') + (it.selected ? ' <span class="xs-tag sel">✓ ' + esc(XS.inExam) + '</span>' : '') +
+                                (dup ? ' <span class="xs-tag dup">≈ ' + esc(XS.dup) + '</span>' : '') + (it.editable ? '' : ' 🔒') + '</td>' +
+                                '<td style="width:120px;text-align:right">' + (it.group ? '<span class="xs-g" title="' + esc(XS.group) + '">' + esc(it.group) + '</span>' : '<span class="text-muted small">—</span>') + '</td></tr>';
+                        }).join('');
+                        return '<div class="xs-cluster st-' + st + '" data-key="' + c.key + '">' +
+                            '<div class="xs-ch"><b>' + esc(fmt(XS.setN, {n: ci + 1})) + '</b><span>' + esc(fmt(XS.qCount, {n: c.idx.length})) + '</span>' +
+                            '<span title="' + esc(XS.simLbl) + '">' + esc(XS.simLbl) + ' <span class="xs-meter"><i style="width:' + Math.round(c.sim * 100) + '%"></i></span> ' + Math.round(c.sim * 100) + '%</span>' + badge + '</div>' +
+                            '<table class="xs-table">' + rows + '</table>' +
+                            '<div class="xs-cf"><label class="mb-0 font-weight-bold" for="xsg' + ci + '">' + esc(XS.groupName) + '</label>' +
+                            '<input type="text" class="form-control form-control-sm xs-name" id="xsg' + ci + '" maxlength="50" value="' + esc(gname) + '">' +
+                            '<button type="button" class="btn btn-sm btn-success font-weight-bold xs-apply"></button>' +
+                            '<button type="button" class="btn btn-sm btn-link text-muted xs-remove" title="' + esc(XS.removeTip) + '">' + esc(XS.removeG) + '</button>' +
+                            '<span class="xs-effect"></span></div></div>';
+                    }).join(''));
+                    ui.$body.find('.xs-cluster').each(function () { refreshCluster($(this)); });
+                }
+                function chosen($c) {
+                    return $c.find('tr').filter(function () { return $(this).find('.xs-inc').is(':checked'); }).map(function () { return +$(this).data('id'); }).get();
+                }
+                function refreshCluster($c) {
+                    var ids = chosen($c), g = $.trim($c.find('.xs-name').val() || '');
+                    var all = ids.every(function (id) { return itemById(id).group === g; });
+                    $c.find('.xs-apply').text('✓ ' + fmt(XS.apply, {n: ids.length})).prop('disabled', ids.length < 1 || !g || all);
+                    $c.find('.xs-remove').prop('disabled', !ids.some(function (id) { return itemById(id).group; }));
+                    var eff = g ? effect(null, ids, g) : '';
+                    $c.find('.xs-effect').toggleClass('bad', !!eff).text(eff ? '⚠ ' + eff : '');
+                }
+                function itemById(id) { for (var i = 0; i < D.items.length; i++) if (D.items[i].id === id) return D.items[i]; return {}; }
+                function send($c, g) {
+                    var ids = chosen($c);
+                    if (!ids.length) return;
+                    $c.find('button').prop('disabled', true);
+                    post(APPLY_URL, {ids: ids, group: g}).done(function (r) {
+                        if (!r.ok) { toast(r.error || XS.netError); return; }
+                        r.updated.forEach(function (id) { itemById(id).group = r.group; });
+                        toast(r.group ? fmt(XS.applied, {g: r.group, n: r.updated.length}) : fmt(XS.removed, {n: r.updated.length}));
+                        ui.$body.find('.xs-cap').html(capHtml());
+                        renderList();
+                    }).fail(function () { toast(XS.netError); $c.find('button').prop('disabled', false); });
+                }
+                ui.$body.on('input', '.xs-thr', function () {
+                    thr = this.value / 100;
+                    ui.$body.find('.xs-val').text(this.value + '%');
+                    clearTimeout(ui.t); ui.t = setTimeout(renderList, 60);
+                }).on('click', '.xs-rec', function (e) {
+                    e.preventDefault(); thr = D.default_threshold || 0.35;
+                    ui.$body.find('.xs-thr').val(Math.round(thr * 100)); ui.$body.find('.xs-val').text(Math.round(thr * 100) + '%'); renderList();
+                }).on('change', '.xs-onlysel, .xs-hidesame', function () {
+                    opts.onlySel = ui.$body.find('.xs-onlysel').is(':checked'); opts.hideSame = ui.$body.find('.xs-hidesame').is(':checked');
+                    try { localStorage.setItem('mctest.e54.xs', JSON.stringify(opts)); } catch (e) {}
+                    renderList();
+                }).on('change', '.xs-inc', function () {
+                    var $c = $(this).closest('.xs-cluster'), key = $c.data('key'), id = +$(this).closest('tr').data('id');
+                    excluded[key] = excluded[key] || {}; excluded[key][id] = !this.checked;
+                    $(this).closest('tr').toggleClass('off', !this.checked); refreshCluster($c);
+                }).on('input', '.xs-name', function () {
+                    var $c = $(this).closest('.xs-cluster'); names[$c.data('key')] = this.value; refreshCluster($c);
+                }).on('click', '.xs-apply', function () {
+                    var $c = $(this).closest('.xs-cluster'), g = $.trim($c.find('.xs-name').val() || '');
+                    if (!g) { toast(XS.noGroupName); return; }
+                    send($c, g);
+                }).on('click', '.xs-remove', function () { send($(this).closest('.xs-cluster'), ''); });
+                load();
+            }
+
+
+            // =====================================================================
+            // 🤖 Build the exam from a request: slots -> search by meaning -> AI check -> fair groups
+            // =====================================================================
+            var XC = {
+                cpType: "{% trans "Type of question" %}",
+                cpTAll: "{% trans "All types" %}",
+                cpTQM: "{% trans "Multiple-choice (QM)" %}",
+                cpTQT: "{% trans "Written (QT)" %}",
+                cpTVPL: "{% trans "Programming (QT + VPL)" %}",
+                cpSlotDef: "{% trans "A slot is a place of the exam that every student gets, filled with ONE question drawn from a set of equivalent questions. E.g. the slot range of values with questions #1600 and #1576: some students get #1600, others #1576. In MCTest, each slot is a group of questions." %}",
+                cpSlotWhat: "{% trans "What is a slot?" %}",
+                cpTitle: "{% filter escapejs %}{% trans "Build the exam from a request (AI)" %}{% endfilter %}",
+                cpHow: "{% filter escapejs %}{% trans "How does it work?" %}{% endfilter %}",
+                cpHow1: "{% filter escapejs %}{% trans "Write what the exam must assess, one line per slot. Each student gets ONE question of each slot." %}{% endfilter %}",
+                cpHow2: "{% filter escapejs %}{% trans "MCTest searches the questions of the topics of this exam by meaning and the AI checks, one by one, if each candidate assesses exactly what you asked, with a short reason." %}{% endfilter %}",
+                cpHow3: "{% filter escapejs %}{% trans "For a fair draw, the questions of a slot must assess the same thing with similar difficulty: MCTest shows the declared difficulty, Bloom, the real hit rate and the IRT b, and warns when a slot mixes them." %}{% endfilter %}",
+                cpHow4: "{% filter escapejs %}{% trans "The AI only suggests: you check or uncheck. Nothing changes until you click Apply. The group belongs to the question, so it applies in every exam that uses it." %}{% endfilter %}",
+                cpReqLbl: "{% filter escapejs %}{% trans "What must the exam assess? One line per slot" %}{% endfilter %}",
+                cpPlaceholder: "{% filter escapejs %}{% trans "a question about the average of an undefined amount of numbers (until a stop value)\na question about counting values inside a range" %}{% endfilter %}",
+                cpSearch: "{% filter escapejs %}{% trans "Search questions" %}{% endfilter %}",
+                cpUseAI: "{% filter escapejs %}{% trans "the AI checks each candidate" %}{% endfilter %}",
+                cpGpu: "{% filter escapejs %}{% trans "GPU / model" %}{% endfilter %}",
+                cpChecking: "{% filter escapejs %}{% trans "checking the AI nodes..." %}{% endfilter %}",
+                cpRefresh: "{% filter escapejs %}{% trans "Check again which nodes are online and which models are loaded" %}{% endfilter %}",
+                cpOffline: "{% filter escapejs %}{% trans "AI server offline" %}{% endfilter %}",
+                cpIdle: "{% filter escapejs %}{% trans "model not loaded yet (the first request takes longer)" %}{% endfilter %}",
+                cpLoaded: "{% filter escapejs %}{% trans "model loaded" %}{% endfilter %}",
+                cpOnGpu: "{% filter escapejs %}{% trans "on the GPU" %}{% endfilter %}",
+                cpAllOffline: "{% filter escapejs %}{% trans "no AI node online: the search by meaning still works, you choose" %}{% endfilter %}",
+                cpRecommended: "{% filter escapejs %}{% trans "recommended" %}{% endfilter %}",
+                cpSearching: "{% filter escapejs %}{% trans "Searching the questions of the topics of this exam..." %}{% endfilter %}",
+                cpNoLines: "{% filter escapejs %}{% trans "Write at least one line: one line per question slot." %}{% endfilter %}",
+                cpSlot: "{% filter escapejs %}{% trans "Slot {n}" %}{% endfilter %}",
+                cpGroup: "{% filter escapejs %}{% trans "Group" %}{% endfilter %}",
+                cpJudging: "{% filter escapejs %}{% trans "the AI is checking the candidates..." %}{% endfilter %}",
+                cpAiFail: "{% filter escapejs %}{% trans "AI failed on this slot: choose by hand." %}{% endfilter %}",
+                cpAiYes: "{% filter escapejs %}{% trans "assesses what was asked" %}{% endfilter %}",
+                cpAiNo: "{% filter escapejs %}{% trans "does not assess what was asked" %}{% endfilter %}",
+                cpNoneOk: "{% filter escapejs %}{% trans "The AI did not accept any candidate: rewrite the request, or check by hand the ones that serve." %}{% endfilter %}",
+                cpChosen: "{% filter escapejs %}{% trans "{n} chosen" %}{% endfilter %}",
+                cpFairOk: "{% filter escapejs %}{% trans "fair: same type and difficulty" %}{% endfilter %}",
+                cpFairOne: "{% filter escapejs %}{% trans "only one question: every student gets the same" %}{% endfilter %}",
+                cpFairType: "{% filter escapejs %}{% trans "mixes multiple-choice and written" %}{% endfilter %}",
+                cpFairDiff: "{% filter escapejs %}{% trans "mixes difficulties {d}: the draw needs one level per slot" %}{% endfilter %}",
+                cpFairAcc: "{% filter escapejs %}{% trans "hit rates far apart ({a}): some students may get a harder question" %}{% endfilter %}",
+                cpFairIrt: "{% filter escapejs %}{% trans "IRT b far apart ({b})" %}{% endfilter %}",
+                cpFairBloom: "{% filter escapejs %}{% trans "different Bloom levels ({b})" %}{% endfilter %}",
+                cpFairNoData: "{% filter escapejs %}{% trans "no hit rate yet: only the declared difficulty is compared" %}{% endfilter %}",
+                cpOdd: "{% filter escapejs %}{% trans "differs from the others of the slot" %}{% endfilter %}",
+                cpCols: "{% filter escapejs %}{% trans "ID|Question|Type|Dif.|Bloom|Hit rate|IRT b|Meaning|AI" %}{% endfilter %}",
+                cpAccTip: "{% filter escapejs %}{% trans "{p}% right in {n} corrections" %}{% endfilter %}",
+                cpInExam: "{% filter escapejs %}{% trans "in the exam" %}{% endfilter %}",
+                cpLocked: "{% filter escapejs %}{% trans "Only the creator of the question or a coordinator of the discipline can change its group. Use its group as the name of the slot to choose it." %}{% endfilter %}",
+                cpModeRebuild: "{% filter escapejs %}{% trans "The exam keeps only these questions; the amounts per difficulty and of written questions follow the slots (recommended)" %}{% endfilter %}",
+                cpModeAdd: "{% filter escapejs %}{% trans "Only add these questions to the exam (amounts do not change)" %}{% endfilter %}",
+                cpPlan: "{% filter escapejs %}{% trans "The exam will draw: {p}" %}{% endfilter %}",
+                cpApply: "{% filter escapejs %}{% trans "Apply: groups + questions of the exam" %}{% endfilter %}",
+                cpDirty: "{% filter escapejs %}{% trans "There are unsaved changes on the page: save them before applying (Apply reloads the page)." %}{% endfilter %}",
+                cpNoneChosen: "{% filter escapejs %}{% trans "Choose at least one question in a slot." %}{% endfilter %}",
+                cpDupName: "{% filter escapejs %}{% trans "Two slots have the same group name." %}{% endfilter %}",
+                cpApplied: "{% filter escapejs %}{% trans "Exam built from the request: {s} slots, {q} questions." %}{% endfilter %}",
+                cpAfterWarn: "{% filter escapejs %}{% trans "Check before Create-Variations:" %}{% endfilter %}",
+                cpCandidates: "{% filter escapejs %}{% trans "{n} candidates, the closest in meaning first" %}{% endfilter %}",
+                cpEngine: "{% filter escapejs %}{% trans "Search" %}{% endfilter %}",
+                cpEngHybrid: "{% filter escapejs %}{% trans "meaning (embeddings) + words" %}{% endfilter %}",
+                cpEngTfidf: "{% filter escapejs %}{% trans "words in common (no AI server online)" %}{% endfilter %}",
+                cpOpen: "{% filter escapejs %}{% trans "open the question in a new tab" %}{% endfilter %}",
+                cpChipTip: "{% filter escapejs %}{% trans "Build the exam from a request: write what it must assess and the AI chooses equivalent questions for a fair draw. Each question also opens in the question screen 5.4, with the AI assistant." %}{% endfilter %}",
+                cpBtn: "{% filter escapejs %}{% trans "Build from a request (AI)" %}{% endfilter %}",
+                cpBtnTip: "{% filter escapejs %}{% trans "Write what the exam must assess (one line per slot) and the AI chooses equivalent questions for each slot" %}{% endfilter %}"
+            };
+            var COMPOSE_URL = '../compose/';
+            function slug(t) {
+                var stop = {uma: 1, um: 1, de: 1, da: 1, do: 1, das: 1, dos: 1, sobre: 1, questao: 1, a: 1, o: 1, e: 1, em: 1, com: 1, para: 1, por: 1, the: 1, of: 1, about: 1, question: 1, an: 1, que: 1, na: 1, no: 1, ate: 1};
+                var w = String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/)
+                    .filter(function (x) { return x && !stop[x]; });
+                return w.slice(0, 3).join('-').slice(0, 40) || 'competencia';
+            }
+            function openCompose() {
+                var ui = overlay(XC.cpTitle, '🤖', 'compose'), R = null, judge = {}, chosen = {}, names = {}, nodes = [], pollT = null;
+                var aiOn = true;
+                try { aiOn = localStorage.getItem('mctest.e54.cpAI') !== '0'; } catch (e) {}
+                ui.$tools.html('<label class="mb-0 mr-1 xp-note" for="cpModel"><b>' + esc(XC.cpGpu) + '</b></label>' +
+                    '<select id="cpModel" class="form-control form-control-sm" style="width:auto;max-width:300px;"><option value="">' + esc(XC.cpChecking) + '</option></select>' +
+                    '<button type="button" class="btn btn-link btn-sm p-0 cp-refresh" title="' + esc(XC.cpRefresh) + '" aria-label="' + esc(XC.cpRefresh) + '"><i class="fa fa-refresh"></i></button>' +
+                    '<small id="cpNodeStatus" class="xp-note"></small>' +
+                    '<label class="xp-toggle ml-auto"><input type="checkbox" class="cp-ai"' + (aiOn ? ' checked' : '') + '> ' + esc(XC.cpUseAI) + '</label>');
+                var _close = ui.close;
+                ui.close = function () { clearTimeout(pollT); _close(); };
+                ui.$o.find('.close').off('click').on('click', ui.close);
+
+                // ---- GPU / model, the same selector and the same remembered choice as the question screen
+                function describe(n, m) {
+                    var l = n.loaded[m];
+                    return l ? XC.cpLoaded + (l.gpu_pct !== null && l.gpu_pct !== undefined ? ', ' + l.gpu_pct + '% ' + XC.cpOnGpu : '') +
+                        (l.vram_gb ? ' (' + Number(l.vram_gb).toLocaleString('pt') + ' GB VRAM)' : '') : XC.cpIdle;
+                }
+                function showSelected() {
+                    var $o = ui.$tools.find('#cpModel option:selected'), n = nodes[$o.data('n')];
+                    if (!n) { ui.$tools.find('#cpNodeStatus').attr('class', 'xp-note text-danger').text(XC.cpAllOffline); return; }
+                    var m = $o.data('m'), l = n.loaded[m];
+                    ui.$tools.find('#cpNodeStatus').attr('class', 'xp-note ' + (l ? (l.gpu_pct !== null && l.gpu_pct < 100 ? 'text-warning' : 'text-success') : 'text-muted'))
+                        .html('<i class="fa fa-circle" style="font-size:8px;vertical-align:middle;"></i> <b>' + esc(n.label) + '</b> · ' + esc(describe(n, m)));
+                    try { localStorage.setItem('mctest.ai.choice', n.id + '|' + m); } catch (e) {}
+                }
+                function nodeStatus() {
+                    ui.$tools.find('#cpNodeStatus').attr('class', 'xp-note').html('<i class="fa fa-circle-o-notch fa-spin"></i>');
+                    post(COMPOSE_URL, {step: 'nodes'}).done(function (r) {
+                        nodes = (r && r.nodes) || [];
+                        var prev = '', html = '', pick = null;
+                        try { prev = localStorage.getItem('mctest.ai.choice') || ''; } catch (e) {}
+                        nodes.forEach(function (n, i) {
+                            if (!n.online) { html += '<option disabled>' + esc(n.label) + ' — ' + esc(XC.cpOffline) + '</option>'; return; }
+                            html += '<optgroup label="' + esc(n.label) + '">';
+                            n.models.slice().sort(function (a, b) { return (b === n.default) - (a === n.default); }).forEach(function (m) {
+                                var key = n.id + '|' + m;
+                                html += '<option value="' + esc(key) + '" data-n="' + i + '" data-m="' + esc(m) + '">' + esc(m) +
+                                    (m === n.default ? ' (' + esc(XC.cpRecommended) + ')' : '') + (n.loaded[m] ? ' ●' : '') + '</option>';
+                                if (key === prev) pick = key;
+                                if (pick === null && m === n.default) pick = '#first:' + key;
+                            });
+                            html += '</optgroup>';
+                        });
+                        var $s = ui.$tools.find('#cpModel').html(html || '<option value="">' + esc(XC.cpAllOffline) + '</option>');
+                        if (pick && pick.indexOf('#first:') === 0) pick = pick.slice(7);
+                        if (pick) $s.val(pick);
+                        showSelected();
+                    }).fail(function () { ui.$tools.find('#cpNodeStatus').attr('class', 'xp-note text-danger').text(XS.netError); });
+                }
+                ui.$tools.on('change', '#cpModel', showSelected).on('click', '.cp-refresh', nodeStatus)
+                    .on('change', '.cp-ai', function () { aiOn = this.checked; try { localStorage.setItem('mctest.e54.cpAI', aiOn ? '1' : '0'); } catch (e) {} });
+                nodeStatus();
+
+                // ---- request
+                var lastReq = '', qtype = '';
+                try { qtype = localStorage.getItem('mctest.e54.cpType.' + location.pathname); } catch (e) {}
+                if (qtype === null || ['', 'QM', 'QT', 'VPL'].indexOf(qtype) < 0) {   // default from the flow of the exam
+                    var fl = $('#id_exam_print').val();
+                    qtype = fl === 'ques' ? 'QT' : (fl === 'both' ? 'QM' : '');
+                }
+                try { lastReq = localStorage.getItem('mctest.e54.cpReq.' + location.pathname) || ''; } catch (e) {}
+                ui.$body.html('<details class="xs-intro"' + (localStorage.getItem('mctest.e54.cpHow') ? '' : ' open') + '><summary>💡 ' + esc(XC.cpHow) + '</summary>' +
+                    '<p class="mb-1 mt-2"><b>' + esc(XC.cpSlotWhat) + '</b> ' + esc(XC.cpSlotDef) + '</p><ol>' +
+                    '<li>' + esc(XC.cpHow1) + '</li><li>' + esc(XC.cpHow2) + '</li><li>' + esc(XC.cpHow3) + '</li><li>' + esc(XC.cpHow4) + '</li></ol></details>' +
+                    '<div class="xs-card mb-2 d-flex align-items-center flex-wrap" style="gap:6px 14px"><b style="font-size:13.5px">' + esc(XC.cpType) + '</b>' +
+                    [['', XC.cpTAll], ['QM', XC.cpTQM], ['QT', XC.cpTQT], ['VPL', XC.cpTVPL]].map(function (o) {
+                        return '<label class="mb-0" style="font-size:13.5px;cursor:pointer"><input type="radio" name="cpType" value="' + o[0] + '"' + (qtype === o[0] ? ' checked' : '') + '> ' + esc(o[1]) + '</label>';
+                    }).join('') + '</div>' +
+                    '<div class="xs-card mb-3"><label for="cpReq" class="font-weight-bold mb-1" style="font-size:13.5px">' + esc(XC.cpReqLbl) + '</label>' +
+                    '<textarea id="cpReq" class="form-control" rows="3" style="font-size:13.5px" placeholder="' + esc(XC.cpPlaceholder) + '">' + esc(lastReq) + '</textarea>' +
+                    '<div class="d-flex align-items-center mt-2" style="gap:10px"><button type="button" class="btn btn-primary btn-sm font-weight-bold cp-search">🔎 ' + esc(XC.cpSearch) + '</button>' +
+                    '<small class="xp-note cp-engine"></small><small class="text-muted ml-auto">Ctrl+Enter</small></div></div><div class="cp-out"></div>');
+                ui.$body.on('change', 'input[name=cpType]', function () {
+                    qtype = this.value;
+                    try { localStorage.setItem('mctest.e54.cpType.' + location.pathname, qtype); } catch (e) {}
+                    if (R) search();
+                });
+                ui.$body.find('.xs-intro').on('toggle', function () { try { localStorage.setItem('mctest.e54.cpHow', this.open ? '' : '1'); } catch (e) {} });
+                setTimeout(function () { ui.$body.find('#cpReq').focus(); }, 50);
+
+                function lines() { return $.map(String(ui.$body.find('#cpReq').val() || '').split('\n'), function (l) { l = $.trim(l); return l ? l : null; }); }
+                function search() {
+                    var sl = lines();
+                    if (!sl.length) { toast(XC.cpNoLines); return; }
+                    try { localStorage.setItem('mctest.e54.cpReq.' + location.pathname, sl.join('\n')); } catch (e) {}
+                    clearTimeout(pollT); judge = {}; chosen = {}; names = {};
+                    var $out = ui.$body.find('.cp-out').html('<div class="xp-loading"><i class="fa fa-circle-o-notch fa-spin"></i>' + esc(XC.cpSearching) + '</div>');
+                    post(COMPOSE_URL, {step: 'retrieve', slots: sl, qtype: qtype}).done(function (d) {
+                        if (!d.ok) { $out.html('<div class="xp-err">' + esc(d.error || '') + '</div>'); return; }
+                        R = d;
+                        ui.$body.find('.cp-engine').html('🔎 ' + esc(XC.cpEngine) + ': <b>' + esc(d.engine === 'hybrid' ? XC.cpEngHybrid : XC.cpEngTfidf) + '</b>' +
+                            (d.engine === 'hybrid' ? ' <span class="text-muted">(' + esc(d.model) + ' · ' + esc(d.node) + ')</span>' : ''));
+                        d.slots.forEach(function (s, i) {
+                            chosen[i] = {}; var base = slug(s.text), nm = base, k = 2;
+                            while ($.map(names, function (v) { return v; }).indexOf(nm) >= 0) nm = base + '-' + (k++);
+                            names[i] = nm;
+                        });
+                        var useAI = aiOn && d.ai && ui.$tools.find('#cpModel').val();
+                        if (useAI) d.slots.forEach(function (s, i) { judge[i] = {pending: true}; });
+                        render();
+                        if (useAI) startJudge();
+                    }).fail(function () { $out.html('<div class="xp-err">' + esc(XS.netError) + '</div>'); });
+                }
+                function startJudge() {
+                    post(COMPOSE_URL, {step: 'judge', choice: ui.$tools.find('#cpModel').val(), slots: R.slots.map(function (s) {
+                        return {text: s.text, candidates: s.candidates.map(function (c) { return {id: c.id}; })};
+                    })}).done(function (j) {
+                        if (!j.ok) { $.each(judge, function (i) { judge[i] = {ok: false, error: j.error}; }); render(); return; }
+                        (function poll() {
+                            pollT = setTimeout(function () {
+                                post(COMPOSE_URL, {step: 'status', job: j.job}).done(function (st) {
+                                    if (!st.ok) return;
+                                    $.each(st.slots, function (i, v) {
+                                        if (judge[i] && judge[i].pending) {
+                                            judge[i] = v;
+                                            // the AI's choice becomes the initial marks (only editable ones, or same group)
+                                            if (v.ok) R.slots[i].candidates.forEach(function (c) { if (v.verdicts[c.id] && v.verdicts[c.id].ok && usable(i, c)) chosen[i][c.id] = true; });
+                                            renderSlot(+i);
+                                        }
+                                    });
+                                    if (!st.done) poll(); else renderPlan();
+                                }).fail(function () { poll(); });
+                            }, 2000);
+                        })();
+                    }).fail(function () { $.each(judge, function (i) { judge[i] = {ok: false, error: XS.netError}; }); render(); });
+                }
+                function usable(i, c) { return c.editable || (c.group && c.group === $.trim(names[i] || '')); }
+
+                // ---- fairness of one slot
+                function fairness(i) {
+                    var cs = R.slots[i].candidates.filter(function (c) { return chosen[i][c.id]; }), out = [], odd = {};
+                    if (!cs.length) return {list: [], odd: odd, n: 0};
+                    function count(f) { var m = {}; cs.forEach(function (c) { var v = f(c); m[v] = (m[v] || 0) + 1; }); return m; }
+                    function minority(m, f) {   // the values that are not the most common one
+                        var best = null; $.each(m, function (k, n) { if (best === null || n > m[best]) best = k; });
+                        cs.forEach(function (c) { if (String(f(c)) !== best) odd[c.id] = true; });
+                    }
+                    if (cs.length === 1) out.push(['warn', XC.cpFairOne]);
+                    var ty = count(function (c) { return c.type; }), di = count(function (c) { return c.difficulty; });
+                    if (Object.keys(ty).length > 1) { out.push(['bad', XC.cpFairType]); minority(ty, function (c) { return c.type; }); }
+                    if (Object.keys(di).length > 1) { out.push(['bad', fmt(XC.cpFairDiff, {d: Object.keys(di).sort().join(', ')})]); minority(di, function (c) { return c.difficulty; }); }
+                    var acc = cs.filter(function (c) { return c.acc !== null; });
+                    if (acc.length >= 2) {
+                        var lo = Math.min.apply(null, acc.map(function (c) { return c.acc; })), hi = Math.max.apply(null, acc.map(function (c) { return c.acc; }));
+                        if (hi - lo > 25) {
+                            out.push(['warn', fmt(XC.cpFairAcc, {a: lo + '%–' + hi + '%'})]);
+                            var med = acc.map(function (c) { return c.acc; }).sort(function (a, b) { return a - b; })[acc.length >> 1];
+                            acc.forEach(function (c) { if (Math.abs(c.acc - med) > 25) odd[c.id] = true; });
+                        }
+                    } else if (cs.length > 1) out.push(['info', XC.cpFairNoData]);
+                    var irt = cs.filter(function (c) { return c.irt_b !== null; });
+                    if (irt.length >= 2) {
+                        var bl = Math.min.apply(null, irt.map(function (c) { return c.irt_b; })), bh = Math.max.apply(null, irt.map(function (c) { return c.irt_b; }));
+                        if (bh - bl > 1) out.push(['warn', fmt(XC.cpFairIrt, {b: bl + ' … ' + bh})]);
+                    }
+                    var bl2 = Object.keys(count(function (c) { return c.bloom || '–'; })).filter(function (b) { return b !== '–'; });
+                    if (bl2.length > 1) out.push(['info', fmt(XC.cpFairBloom, {b: bl2.join(', ')})]);
+                    if (cs.length > 1 && !out.some(function (o) { return o[0] === 'bad' || o[0] === 'warn'; })) out.unshift(['ok', XC.cpFairOk]);
+                    return {list: out, odd: odd, n: cs.length, bad: out.some(function (o) { return o[0] === 'bad'; })};
+                }
+
+                function slotHtml(i) {
+                    var s = R.slots[i], j = judge[i] || {}, cols = XC.cpCols.split('|'), rows = '';
+                    s.candidates.forEach(function (c) {
+                        var v = j.ok ? j.verdicts[c.id] : null, can = usable(i, c), on = !!chosen[i][c.id];
+                        var ai = j.pending ? '<i class="fa fa-circle-o-notch fa-spin text-muted"></i>' :
+                            v ? '<span class="' + (v.ok ? 'text-success' : 'text-muted') + '" title="' + esc(v.ok ? XC.cpAiYes : XC.cpAiNo) + '">' + (v.ok ? '✔' : '✖') + '</span> <small>' + esc(v.why) + '</small>' : '';
+                        rows += '<tr data-id="' + c.id + '" class="' + (on ? '' : 'off') + '">' +
+                            '<td><input type="checkbox" class="cp-inc"' + (on ? ' checked' : '') + (can ? '' : ' disabled') + ' aria-label="#' + c.id + '"></td>' +
+                            '<td style="white-space:nowrap"><a href="/topic/question/' + c.id + '/update/?version=5.4" target="_blank" rel="noopener" title="' + esc(XC.cpOpen) + '">#' + c.id + ' ↗</a>' +
+                            (can ? '' : ' <span title="' + esc(XC.cpLocked) + '">🔒</span>') + '</td>' +
+                            '<td>' + esc(c.short) + ' <span class="xs-tag">' + esc(c.topic) + '</span>' +
+                            (c.selected ? ' <span class="xs-tag sel">' + esc(XC.cpInExam) + '</span>' : '') +
+                            (c.group ? ' <span class="xs-g">' + esc(c.group) + '</span>' : '') + ' <span class="cp-odd xs-tag dup" style="display:none">⚠️ ' + esc(XC.cpOdd) + '</span></td>' +
+                            '<td>' + esc(c.type) + '</td><td>D' + esc(c.difficulty) + '</td><td><small>' + esc(c.bloom || '–') + '</small></td>' +
+                            '<td>' + (c.acc !== null ? '<span title="' + esc(fmt(XC.cpAccTip, {p: c.acc, n: c.acc_n})) + '">' + c.acc + '%</span>' : '<span class="text-muted">–</span>') + '</td>' +
+                            '<td>' + (c.irt_b !== null ? c.irt_b : '<span class="text-muted">–</span>') + '</td>' +
+                            '<td><span class="xs-meter" title="' + Math.round(c.score * 100) + '%"><i style="width:' + Math.round(Math.min(1, c.score / 0.6) * 100) + '%"></i></span></td>' +
+                            '<td style="min-width:180px">' + ai + '</td></tr>';
+                    });
+                    var head = '<tr>' + ['', cols[0], cols[1], cols[2], cols[3], cols[4], cols[5], cols[6], cols[7], cols[8]].map(function (h) { return '<td><b><small>' + esc(h) + '</small></b></td>'; }).join('') + '</tr>';
+                    return '<div class="xs-cluster cp-slot" data-i="' + i + '"><div class="xs-ch"><b title="' + esc(XC.cpSlotDef) + '" style="cursor:help">' + esc(fmt(XC.cpSlot, {n: i + 1})) + '</b> <span>' + esc(s.text) + '</span>' +
+                        '<span class="ml-auto xp-note">' + esc(fmt(XC.cpCandidates, {n: s.candidates.length})) + '</span></div>' +
+                        (j.pending ? '<div class="px-3 pt-2 xp-note"><i class="fa fa-circle-o-notch fa-spin"></i> ' + esc(XC.cpJudging) + '</div>' : '') +
+                        (j.ok === false ? '<div class="px-3 pt-2 text-danger small">⚠️ ' + esc(XC.cpAiFail) + ' <span class="text-muted">' + esc(j.error || '') + '</span></div>' : '') +
+                        (j.ok && !s.candidates.some(function (c) { return j.verdicts[c.id] && j.verdicts[c.id].ok; }) ? '<div class="px-3 pt-2 text-warning small">⚠️ ' + esc(XC.cpNoneOk) + '</div>' : '') +
+                        '<div style="overflow-x:auto"><table class="xs-table">' + head + rows + '</table></div>' +
+                        '<div class="xs-cf"><label class="mb-0" for="cpName' + i + '">' + esc(XC.cpGroup) + '</label>' +
+                        '<input type="text" id="cpName' + i + '" class="form-control form-control-sm cp-name" maxlength="50" value="' + esc(names[i]) + '">' +
+                        '<b class="cp-count"></b><span class="cp-fair xs-effect"></span></div></div>';
+                }
+                function refreshSlot(i) {
+                    var $c = ui.$body.find('.cp-slot[data-i=' + i + ']'), f = fairness(i);
+                    $c.find('.cp-count').text(fmt(XC.cpChosen, {n: f.n}));
+                    var cls = {ok: 'same', bad: 'mixed', warn: 'mixed', info: 'none'}, ic = {ok: '✔', bad: '⛔', warn: '⚠️', info: 'ℹ️'};
+                    $c.find('.cp-fair').html(f.list.map(function (o) { return '<span class="xs-badge ' + cls[o[0]] + '"' + (o[0] === 'bad' ? ' style="color:#c92a2a;border-color:#f5c2c0;background:#fdecea"' : '') + '>' + ic[o[0]] + ' ' + esc(o[1]) + '</span>'; }).join(' '));
+                    $c.find('tr[data-id]').each(function () { $(this).find('.cp-odd').toggle(!!f.odd[$(this).data('id')] && !!chosen[i][$(this).data('id')]); });
+                    $c.css('border-left-color', f.bad ? '#e03131' : (f.n ? (f.list.some(function (o) { return o[0] === 'warn'; }) ? '#f0ad00' : '#28a745') : '#adb5bd'));
+                }
+                function renderSlot(i) { ui.$body.find('.cp-slot[data-i=' + i + ']').replaceWith(slotHtml(i)); refreshSlot(i); renderPlan(); }
+
+                function planOf() {
+                    var p = {}, slots = [];
+                    R.slots.forEach(function (s, i) {
+                        var cs = s.candidates.filter(function (c) { return chosen[i][c.id]; });
+                        if (!cs.length) return;
+                        slots.push({name: $.trim(names[i] || ''), ids: cs.map(function (c) { return c.id; })});
+                        var k = cs[0].type === 'QT' ? 'QT' : 'D' + cs[0].difficulty; p[k] = (p[k] || 0) + 1;
+                    });
+                    return {slots: slots, txt: Object.keys(p).sort().map(function (k) { return k + ': ' + p[k]; }).join(' · ')};
+                }
+                function renderPlan() {
+                    var $f = ui.$body.find('.cp-foot');
+                    if (!$f.length) return;
+                    var pl = planOf(), bad = R.slots.some(function (s, i) { return fairness(i).bad; }),
+                        ns = pl.slots.map(function (s) { return s.name; }), dupName = ns.some(function (n, k) { return ns.indexOf(n) !== k; }),
+                        dirty = isDirty(), err = !pl.slots.length ? XC.cpNoneChosen : dupName ? XC.cpDupName : '';
+                    $f.find('.cp-plan').html(pl.slots.length ? esc(fmt(XC.cpPlan, {p: pl.txt})) : '');
+                    $f.find('.cp-err').text(dirty ? XC.cpDirty : err);
+                    $f.find('.cp-apply').prop('disabled', !!(err || bad || dirty));
+                }
+                function render() {
+                    var h = '';
+                    R.slots.forEach(function (s, i) { h += slotHtml(i); });
+                    h += '<div class="xs-card cp-foot"><div class="mb-2"><label class="d-block mb-1"><input type="radio" name="cpMode" value="rebuild" checked> ' + esc(XC.cpModeRebuild) + '</label>' +
+                        '<label class="d-block mb-0"><input type="radio" name="cpMode" value="add"> ' + esc(XC.cpModeAdd) + '</label></div>' +
+                        '<div class="d-flex align-items-center flex-wrap" style="gap:10px"><button type="button" class="btn btn-success btn-sm font-weight-bold cp-apply">✔ ' + esc(XC.cpApply) + '</button>' +
+                        '<b class="cp-plan"></b><span class="cp-err text-danger small"></span></div><small class="text-muted d-block mt-1">' + esc(XC.cpHow4) + '</small></div>';
+                    ui.$body.find('.cp-out').html(h);
+                    R.slots.forEach(function (s, i) { refreshSlot(i); });
+                    renderPlan();
+                }
+
+                ui.$body.on('click', '.cp-search', search).on('keydown', '#cpReq', function (e) {
+                    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); search(); }
+                }).on('change', '.cp-inc', function () {
+                    var i = +$(this).closest('.cp-slot').data('i'), id = +$(this).closest('tr').data('id');
+                    chosen[i][id] = this.checked; $(this).closest('tr').toggleClass('off', !this.checked); refreshSlot(i); renderPlan();
+                }).on('input', '.cp-name', function () {
+                    var i = +$(this).closest('.cp-slot').data('i'); names[i] = this.value;
+                    // a locked question can be chosen when the slot uses its own group
+                    $(this).closest('.cp-slot').find('tr[data-id]').each(function () {
+                        var c = R.slots[i].candidates.filter(function (x) { return x.id === +$(this).data('id'); }.bind(this))[0], can = usable(i, c);
+                        $(this).find('.cp-inc').prop('disabled', !can);
+                        if (!can && chosen[i][c.id]) { chosen[i][c.id] = false; $(this).find('.cp-inc').prop('checked', false); $(this).addClass('off'); }
+                    });
+                    refreshSlot(i); renderPlan();
+                }).on('click', '.cp-apply', function () {
+                    var pl = planOf(), $b = $(this).prop('disabled', true);
+                    var mode = ui.$body.find('input[name=cpMode]:checked').val();
+                    post(COMPOSE_URL, {step: 'apply', rebuild: mode === 'rebuild', slots: pl.slots}).done(function (r) {
+                        if (!r.ok) { ui.$body.find('.cp-err').text(r.error || ''); $b.prop('disabled', false); return; }
+                        var msg = '✔ ' + fmt(XC.cpApplied, {s: r.slots, q: r.after.questions});
+                        if (r.warnings && r.warnings.length) msg += ' ' + XC.cpAfterWarn + ' ' + r.warnings.join(' ');
+                        try { sessionStorage.setItem('mctest.e54.composed', msg); } catch (e) {}
+                        location.reload();
+                    }).fail(function () { ui.$body.find('.cp-err').text(XS.netError); $b.prop('disabled', false); });
+                });
+            }
+            try {
+                var composed = sessionStorage.getItem('mctest.e54.composed');
+                if (composed) { sessionStorage.removeItem('mctest.e54.composed'); setTimeout(function () { toast(composed); }, 600); }
+            } catch (e) {}
+
+            window.MCTestE = window.MCTestE || {};
+            window.MCTestE.openPreview = openPreview;
+            window.MCTestE.openCompose = openCompose;
+            window.MCTestE.openSimilar = openSimilar;
+            $(document).on('click', '.js-exam-preview', function (e) { e.preventDefault(); openPreview(); });
+            $(document).on('click', '.js-exam-similar', function (e) { e.preventDefault(); openSimilar(); });
+            $(document).on('click', '.js-exam-compose', function (e) { e.preventDefault(); openCompose(); });
+            try {   // coming from the New exam assistant: ?created=1&start=preview|compose|similar
+                var qp = new URLSearchParams(location.search), st = qp.get('start');
+                if (qp.get('created') || st) {   // ?start= also from the exam library of New exam (👁️)
+                    if (qp.get('created')) setTimeout(function () { toast('✔ ' + XS.created); }, 500);
+                    if (st === 'preview') setTimeout(openPreview, 700);
+                    else if (st === 'compose') setTimeout(openCompose, 700);
+                    else if (st === 'similar') setTimeout(openSimilar, 700);
+                    else if (st === 'variations') setTimeout(function () {   // from My exams (⚙️ Create / 🔄 Recreate): point at the button, do not run it
+                        var $b = $('button[formaction="../variation/"]'), $c = $b.filter(function () { return $(this).closest('#flowCurrent').length; });
+                        $b = ($c.length ? $c : $b.filter(':visible').length ? $b.filter(':visible') : $b).first();
+                        if (!$b.length) return;
+                        $b.parents('.collapse').addClass('show');
+                        $b[0].scrollIntoView({behavior: 'smooth', block: 'center'});
+                        $b.css({outline: '4px solid #ffc107', outlineOffset: '3px', transition: 'outline-color .4s'}).focus();
+                        setTimeout(function () { $b.css('outline', ''); }, 6000);
+                        toast('👉 ' + XS.clickVariations);
+                    }, 700);
+                    qp.delete('created'); qp.delete('start');
+                    history.replaceState(null, '', location.pathname + (qp.toString() ? '?' + qp.toString() : '') + location.hash);
+                }
+            } catch (e) {}
+            try {   // "Save and see the preview": reopen it after the reload
+                if (sessionStorage.getItem('mctest.e54.openPreview') === location.pathname) {
+                    sessionStorage.removeItem('mctest.e54.openPreview');
+                    setTimeout(openPreview, 400);
+                }
+            } catch (e) {}
+        });
+    })(window.jQuery);
+</script>
+<script>
+    // 💾 space used by the variations of this exam, and 🧹 free it when the exam is archived (no active classroom)
+    (function ($) {
+        if (!$) return;
+        var VS = {
+            stored: "{% filter escapejs %}{% trans "{n} variations stored · {mb} MB" %}{% endfilter %}",
+            none: "{% filter escapejs %}{% trans "No variations stored (Create Variations draws them)." %}{% endfilter %}",
+            students: "{% filter escapejs %}{% trans "{s} students in the classrooms of the exam" %}{% endfilter %}",
+            tooMany: "{% filter escapejs %}{% trans "{v} variations for {s} students: each student receives one, so {s} are enough; the rest only takes space." %}{% endfilter %}",
+            useN: "{% filter escapejs %}{% trans "use {s}" %}{% endfilter %}",
+            free: "{% filter escapejs %}{% trans "Delete variations" %}{% endfilter %}",
+            why: "{% filter escapejs %}{% trans "Why delete variations?" %}{% endfilter %}",
+            help: "{% filter escapejs %}{% trans "The variations are by far what takes most space in the MCTest database, which is shared by all teachers: each variation stores the full text of all the questions drawn." %} {% trans "After the exam is corrected, the grades and the answers of the students do not depend on the variations: you can delete them." %} {% trans "Delete them before correcting only if the exam was not printed yet: printed sheets need their variations to be read." %}{% endfilter %}",
+            activeTip: "{% filter escapejs %}{% trans "The exam still has an active classroom: delete only if the exam was already corrected, or if it was not printed yet. Grades and answers are kept." %}{% endfilter %}",
+            activeWarn: "{% filter escapejs %}{% trans "ATTENTION: this exam still has an active classroom. If the sheets were printed and not corrected yet, they can no longer be read after this." %}{% endfilter %}",
+            uncorr: "{% filter escapejs %}{% trans "No student of this exam was corrected yet." %}{% endfilter %}",
+            freeTip: "{% filter escapejs %}{% trans "Deletes the variations of this archived exam. The grades and the answers of the students are kept; to print again, Create Variations draws new ones (old printed sheets can no longer be read)." %}{% endfilter %}",
+            confirm: "{% filter escapejs %}{% trans "Delete the {n} variations of this exam ({mb} MB)? The grades and the answers of the students are kept. Old printed sheets can no longer be corrected; to print again, Create Variations draws new ones." %}{% endfilter %}",
+            err: "{% filter escapejs %}{% trans "Network error. Try again." %}{% endfilter %}"
+        };
+        function fmt(t, o) { return t.replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
+        function esc(t) { return $('<div>').text(t == null ? '' : String(t)).html(); }
+        function csrf() { return $('#mainForm input[name=csrfmiddlewaretoken]').val() || $('input[name=csrfmiddlewaretoken]').first().val(); }
+        function toast(m) { if (window.MCTestE && window.MCTestE.toast) window.MCTestE.toast(m); }
+        var info = null, LANG = document.documentElement.lang || undefined;
+        function num(x) { return Number(x).toLocaleString(LANG, {maximumFractionDigits: 1}); }
+        function render() {
+            var $b = $('#varStore'); if (!info || !$b.length) return;
+            var v = parseInt($('#id_exam_variations').val(), 10) || 0, h = [];
+            h.push('💾 ' + esc(info.n ? fmt(VS.stored, {n: info.n, mb: info.mb < 0.1 ? '<' + num(0.1) : num(info.mb)}) : VS.none));
+            if (info.students) h.push('👥 ' + esc(fmt(VS.students, {s: info.students})));
+            var out = '<div class="text-muted">' + h.join(' · ') + '</div>';
+            if (info.students && v > info.students)
+                out += '<div class="text-warning-emphasis mt-1" style="color:#9a6700">⚠️ ' + esc(fmt(VS.tooMany, {v: v, s: info.students})) +
+                    ' <button type="button" class="btn btn-sm btn-outline-warning py-0 ml-1" id="varUseN">' + esc(fmt(VS.useN, {s: info.students})) + '</button></div>';
+            if (info.n) out += info.can_free
+                ? '<button type="button" class="btn btn-sm ' + (info.archived ? 'btn-danger' : 'btn-outline-danger') + ' mt-1" id="varFree" title="' + esc(info.archived ? VS.freeTip : VS.activeTip) + '">🗑️ ' + esc(VS.free) + ' (' + num(info.mb) + ' MB)</button>' +
+                  ' <small class="text-muted" style="cursor:help" title="' + esc(VS.help) + '">ⓘ ' + esc(VS.why) + '</small>'
+                : (info.why ? '<div class="text-muted mt-1"><small>' + esc(info.why) + '</small></div>' : '');
+            $b.html(out).show();
+        }
+        $(function () {
+            $.getJSON('../storage/').done(function (r) { if (r.ok) { info = r; render(); } });
+            $(document).on('input change', '#id_exam_variations', render);
+            $(document).on('click', '#varUseN', function () { $('#id_exam_variations').val(info.students).trigger('change'); render(); });
+            $(document).on('click', '#varFree', function () {
+                var msg = fmt(VS.confirm, {n: info.n, mb: num(info.mb)});
+                if (!info.archived) msg = '⚠️ ' + VS.activeWarn + (info.corrected ? '' : ' ' + VS.uncorr) + '\n\n' + msg;
+                if (!window.confirm(msg)) return;
+                var $btn = $(this).prop('disabled', true);
+                $.ajax({url: '../free-variations/', method: 'POST', contentType: 'application/json', headers: {'X-CSRFToken': csrf()}, data: '{}'})
+                    .done(function (r) {
+                        if (!r.ok) { toast('⚠️ ' + r.error); $btn.prop('disabled', false); return; }
+                        toast('🗑️ ' + r.message); info.n = 0; info.mb = 0; info.can_free = false; render();
+                    }).fail(function () { toast('⚠️ ' + VS.err); $btn.prop('disabled', false); });
+            });
+        });
+    })(window.jQuery);
+</script>

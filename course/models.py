@@ -25,6 +25,9 @@ GNU General Public License for more details.
 
 =====================================================================
 '''
+import datetime
+import re
+
 from django.db import models
 # from django.contrib.auth.models import User
 from django.utils.translation import gettext_lazy as _
@@ -155,6 +158,9 @@ class Discipline(models.Model):
         # return '[{0}]  {1}'.format(self.courses.course_name, self.discipline_name)
         # return Classroom.objects.filter(discipline__discipline_profs=self.request.user)
 
+CLASSROOM_YEARS = 5   # uma turma vale 5 anos depois do período
+
+
 class Classroom(models.Model):
     students = models.ManyToManyField(Student,
                                       related_name='classrooms2',  # relacionamento reverso
@@ -191,6 +197,28 @@ class Classroom(models.Model):
 
     class Meta:
         ordering = ["discipline__courses__institutes__institute_code", "discipline__discipline_code", "classroom_code"]
+
+    # ---- validade da turma, lida do Período (AAAA.N): vale até 31/12 do ano + CLASSROOM_YEARS
+    #      (só propriedades: nenhuma coluna nova no banco)
+    @property
+    def period_year(self):
+        m = re.fullmatch(r'\s*(20\d\d)[.\-/]([1-4])\s*', self.classroom_days or '')
+        return int(m.group(1)) if m else None
+
+    @property
+    def valid_until(self):
+        y = self.period_year
+        return datetime.date(y + CLASSROOM_YEARS, 12, 31) if y else None
+
+    @property
+    def expired(self):
+        v = self.valid_until
+        return bool(v and v < datetime.date.today())
+
+    @property
+    def expires_soon(self):   # nos últimos 60 dias
+        v = self.valid_until
+        return bool(v and not self.expired and (v - datetime.date.today()).days <= 60)
 
     def __str__(self): # ok
         #return self.classroom_code#+';'

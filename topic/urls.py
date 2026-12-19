@@ -28,6 +28,7 @@ GNU General Public License for more details.
 from django.urls import path
 from course import views as vi
 from . import views
+from . import views_myquestions
 from django.urls import reverse
 
 app_name = 'topic'
@@ -48,6 +49,7 @@ urlpatterns += [
     path('questions/', views.QuestionListView.as_view(), name='question-list'),
     path('myquestions/', views.LoanedQuestionByUserListView.as_view(), name='myquestions-list'),
     path('myquestions/warnings/', views.question_warnings, name='myquestions-warnings'),
+    path('myquestions/data/', views_myquestions.myquestions_data, name='myquestions-data'),
     path('myquestions/import/', views.ImportQuestions, name='myquestions-import'),
     path('myquestions/importImage/', views.ImportQuestionsImage, name='myquestions-import-image'),
     path('myquestions/importJson/', views.ImportQuestionsJson, name='myquestions-import-Json'),

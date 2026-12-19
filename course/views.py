@@ -544,6 +544,21 @@ class ClassroomCreate(LoginRequiredMixin, generic.CreateView):
         kwargs['user'] = self.request.user
         return kwargs
 
+    def get_initial(self):
+        # vindo do assistente Nova prova: a disciplina já escolhida
+        initial = super().get_initial()
+        if self.request.GET.get('discipline', '').isdigit():
+            initial['discipline'] = int(self.request.GET['discipline'])
+        return initial
+
+    def get_success_url(self):
+        # ?next=/exam/exam/create/ : depois de criar a turma, volta para criar a prova
+        from django.utils.http import url_has_allowed_host_and_scheme
+        nxt = self.request.GET.get('next') or self.request.POST.get('next') or ''
+        if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={self.request.get_host()}):
+            return nxt
+        return super().get_success_url()
+
     def form_valid(self, form):
         # Nota: form.instance.discipline pode ser None se o form não tiver setado ainda,
         # mas como é Create e o form salva, deve estar ok se o campo for obrigatório.
@@ -560,6 +575,18 @@ class ClassroomDelete(LoginRequiredMixin, generic.DeleteView):
     model = Classroom
     template_name = 'classroom/classroom_confirm_delete.html'
     success_url = '/course/classroomsmy'
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        # exames que ficam sem turma (só tinham esta) e os que continuam em outras turmas
+        rows = []
+        for e in self.object.exams2.all().select_related('exam_who_created').prefetch_related('classrooms').order_by('-pk'):
+            others = [c for c in e.classrooms.all() if c.pk != self.object.pk]
+            rows.append({'exam': e, 'others': others, 'mine': e.exam_who_created_id == self.request.user.pk})
+        ctx['exam_rows'] = rows
+        ctx['n_orphans'] = sum(1 for r in rows if not r['others'])
+        ctx['n_students'] = self.object.students.count()
+        return ctx
 
     def form_valid(self, form):
         classroom = self.object
@@ -596,6 +623,13 @@ class LoanedClassroomByUserListView(LoginRequiredMixin, generic.ListView):
 
     def get_queryset(self):
         return Classroom.objects.filter(classroom_profs=self.request.user).order_by('classroom_code').distinct()
+
+    def get_context_data(self, **kwargs):
+        # tela "Minhas turmas" agrupada por instituto › curso › disciplina (course/views_myclassrooms.py)
+        ctx = super().get_context_data(**kwargs)
+        from course.views_myclassrooms import my_classrooms_data
+        ctx['my_rooms'] = my_classrooms_data(self.request.user)
+        return ctx
 
 #########################################################################
 # IMPORTANTE: Adicionado LoginRequiredMixin para segurança

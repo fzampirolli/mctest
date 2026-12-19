@@ -1,4 +1,7 @@
+import re
+
 from django import forms
+from django.utils.translation import gettext_lazy as _
 
 from account.models import User
 from .models import Classroom
@@ -42,6 +45,13 @@ class ClassroomCreateForm(forms.ModelForm):
             pass
 
 
+    def clean_classroom_days(self):
+        v = (self.cleaned_data.get('classroom_days') or '').strip()
+        if not re.fullmatch(r'20\d\d\.[1-4]', v):
+            raise forms.ValidationError(_('Use the format YEAR.TERM, for example 2026.3. The classroom is valid for 5 years after this period.'))
+        return v
+
+
 class ClassroomUpdateForm(forms.ModelForm):
     class Meta:
         model = Classroom
@@ -78,3 +88,9 @@ class ClassroomUpdateForm(forms.ModelForm):
             self.fields['classroom_profs'].queryset = User.objects.filter(pk__in=profs).order_by("email")
         except:
             pass
+
+    def clean_classroom_days(self):
+        v = (self.cleaned_data.get('classroom_days') or '').strip()
+        if not re.fullmatch(r'20\d\d\.[1-4]', v):
+            raise forms.ValidationError(_('Use the format YEAR.TERM, for example 2026.3. The classroom is valid for 5 years after this period.'))
+        return v

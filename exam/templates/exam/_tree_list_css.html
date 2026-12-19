@@ -1,0 +1,50 @@
+{# shared look of the tree lists: My exams and My classrooms (same tree as New exam) #}
+    <style>
+        .mx-wrap { max-width: 1180px; }
+        .mx-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 26px 0 6px; }
+        .mx-head h4 { margin: 0; font-weight: 700; }
+        .mx-stats { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 14px; }
+        .mx-stat { background: #fff; border: 1px solid #e3e6f0; border-radius: 10px; padding: 6px 12px; font-size: 13px; cursor: default; }
+        .mx-stat b { font-size: 16px; margin-right: 4px; }
+        .mx-stat.btnlike { cursor: pointer; }
+        .mx-stat.btnlike:hover { border-color: #a9b3f5; }
+        .mx-stat.on { border-color: #667eea; box-shadow: 0 0 0 2px rgba(102, 126, 234, .25); }
+        .mx-bar { display: flex; gap: 8px 10px; flex-wrap: wrap; align-items: center; background: #fff; border: 1px solid #e3e6f0; border-radius: 12px; padding: 10px 12px; position: sticky; top: 0; z-index: 5; }
+        .mx-bar .form-control { width: auto; }
+        .mx-bar input[type=search] { min-width: 260px; flex: 1; }
+        /* the same tree as New exam (exam_create54.html): 🏛️ institute ▸ 🎓 course ▸ 📘 discipline */
+        .nx-tree { background: #fff; border: 1px solid #e3e6f0; border-radius: 10px; padding: 4px 0; margin-top: 10px; }
+        .nx-tn { display: flex; align-items: center; gap: 8px; padding: 6px 12px; cursor: pointer; user-select: none; font-size: 14px; border-radius: 6px; margin: 0 4px; }
+        .nx-tn:hover, .nx-tn:focus { background: #f1f3fd; outline: none; }
+        .nx-tn .nx-car { width: 14px; color: #8a93a8; transition: transform .15s; flex: none; text-align: center; }
+        .nx-tn.open > .nx-car { transform: rotate(90deg); }
+        .nx-tn .nx-cnt { margin-left: auto; font-size: 12px; color: #8a93a8; white-space: nowrap; display: flex; gap: 6px; align-items: center; }
+        .nx-tn.l0 { font-weight: 700; color: #4e5bd6; }
+        .nx-tn.l1 { padding-left: 30px; font-weight: 600; }
+        .nx-tn.l2 { padding-left: 52px; }
+        .nx-tn.l2 .nx-code { color: #8a93a8; font-size: 12px; }
+        .nx-tn mark, .mx-row mark { padding: 0; background: #fff3bf; }
+        .mx-exams { margin: 2px 8px 8px 74px; border: 1px solid #eef0f4; border-radius: 8px; overflow: hidden; }
+        .mx-exams .mx-row:first-child { border-top: 0; }
+        body.dark-mode .nx-tree { background: #1f2330; border-color: #353b4d; }
+        body.dark-mode .nx-tn:hover, body.dark-mode .nx-tn:focus { background: #262b44; }
+        body.dark-mode .nx-tn mark, body.dark-mode .mx-row mark { background: #6b5a00; color: #fff; }
+        body.dark-mode .mx-exams { border-color: #2c3142; }
+        @media (max-width: 860px) { .mx-exams { margin-left: 8px; } }
+        .mx-row { display: grid; grid-template-columns: minmax(180px, 2.2fr) minmax(150px, 2fr) 90px 150px auto; gap: 10px; align-items: center;
+            padding: 8px 14px; border-top: 1px solid #eef0f4; font-size: 13px; }
+        .mx-row:hover { background: #fafbff; }
+        .mx-row .n a { font-weight: 700; font-size: 14px; color: #2d3748; }
+        .mx-row .m { color: #8a93a8; font-size: 12px; }
+        .mx-room { display: inline-block; font-size: 12px; border: 1px solid #f0c36d; background: #fff8e6; color: #5c4400; border-radius: 6px; padding: 0 6px; margin: 1px 2px 1px 0; }
+        .mx-room.exp { border-color: #e4a0a0; background: #fdecec; color: #8a1f1f; }
+        .mx-act { display: flex; gap: 4px; justify-content: flex-end; flex-wrap: wrap; }
+        .mx-act .btn { font-size: 12px; padding: 2px 8px; }
+        .mx-kb { font-variant-numeric: tabular-nums; }
+        .mx-empty { text-align: center; color: #6c757d; padding: 40px 10px; }
+        @media (max-width: 860px) { .mx-row { grid-template-columns: 1fr 1fr; } .mx-act { grid-column: 1 / -1; justify-content: flex-start; } }
+        body.dark-mode .mx-stat, body.dark-mode .mx-bar { background: #1f2330; border-color: #353b4d; color: #e4e6ef; }
+        body.dark-mode .mx-row .n a { color: #e4e6ef; }
+        body.dark-mode .mx-row:hover { background: #262b3b; }
+        body.dark-mode .mx-row { border-color: #2c3142; }
+    </style>
