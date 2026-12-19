@@ -129,7 +129,7 @@ def see_question_PDF(request, pk):
             # Paramétrica
             try:
                 answers_input = list(q.answers()) if q.question_type == "QM" else []
-                [quest, ans, feedback_ans] = UtilsMC.questionParametric(q.question_text, answers_input, [])
+                [quest, ans, feedback_ans] = PCHK.exam_question(q.question_text, answers_input, [])
 
                 if quest == "":
                     messages.error(request, _('UtilsMC.questionParametric: forbidden words found.'))
@@ -928,9 +928,9 @@ def see_topic_PDF_aux(request, new_order, questions_id, allQuestionsStr, countQu
         else:  # QUESTOES PARAMETRICAS
             try:
                 if q.question_type == "QM":
-                    [quest, ans, feedback_ans] = UtilsMC.questionParametric(q.question_text, q.answers(), [])
+                    [quest, ans, feedback_ans] = PCHK.exam_question(q.question_text, q.answers(), [])
                 else:  # se for dissertativa, não colocar alternativas
-                    [quest, ans, feedback_ans] = UtilsMC.questionParametric(q.question_text, [], [])
+                    [quest, ans, feedback_ans] = PCHK.exam_question(q.question_text, [], [])
             except:
                 str1 += "ERRO NA PARTE PARAMÉTRICA!!!\\\\\n"
                 messages.error(request, _('ERROR IN THE PARAMETRIC PART!!!'))

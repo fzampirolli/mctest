@@ -226,7 +226,7 @@ sudo bash ia_nos/incluir-no-ia-servidor.sh --nome lab2 --host &lt;node IP&gt; \
      --label "RTX 4090 24 GB" --token-file ~/ollama-node-token-lab2.txt --apply --reiniciar</pre>
                 Ollama stays on 127.0.0.1 behind a token; the tunnel user can only forward one port, one way
                 (<code>--ip-servidor</code> also pins the key to the MCTest IP).
-                Before adding nodes, set up the sandbox that runs AI-proposed code with no network, as an unprivileged user and with no secrets:
+                Before adding nodes, set up the sandbox that runs the [[def:]] code (AI proposals, previews/tests and Create-Variations) with no network, as an unprivileged user and with no secrets:
                 <code>sudo bash ia_nos/instalar-sandbox-servidor.sh --apply</code>.
                 Use <code>--modo reverso</code> when the node is behind NAT and <code>--help</code> for all steps.</li>
         </ol>
@@ -405,7 +405,7 @@ sudo bash ia_nos/incluir-no-ia-servidor.sh --nome lab2 --host &lt;IP do nó&gt; 
      --label "RTX 4090 24 GB" --token-file ~/ollama-node-token-lab2.txt --apply --reiniciar</pre>
                 O Ollama fica em 127.0.0.1 atrás de um token, e o usuário do túnel só encaminha uma porta, num único sentido
                 (<code>--ip-servidor</code> ainda prende a chave ao IP do MCTest).
-                Antes de incluir nós, configure o sandbox que roda o código proposto pela IA sem rede, com um usuário sem privilégios e sem segredos:
+                Antes de incluir nós, configure o sandbox que roda o código [[def:]] (propostas da IA, prévias/testes e Criar-Variações) sem rede, com um usuário sem privilégios e sem segredos:
                 <code>sudo bash ia_nos/instalar-sandbox-servidor.sh --apply</code>.
                 Use <code>--modo reverso</code> se o nó estiver atrás de NAT e <code>--help</code> para todos os passos.</li>
         </ol>

@@ -53,6 +53,7 @@ from django.utils.translation import gettext_lazy as _
 from django.shortcuts import get_object_or_404, render
 
 from topic.UtilsMCTest4 import UtilsMC
+from topic import param_check
 from topic.models import Question
 from exam.models import VariationExam
 from exam.models import Exam
@@ -1760,9 +1761,9 @@ _inst1_
                 else:  # QUESTOES PARAMETRICAS
                     try:
                         if q.question_type == "QM":
-                            [quest, ans, feedback_ans] = UtilsMC.questionParametric(q.question_text, q.answers(), exam)
+                            [quest, ans, feedback_ans] = param_check.exam_question(q.question_text, q.answers(), exam)
                         else:  # se não for questao de multipla escolha entao nao pegar as alternativas
-                            [quest, ans, feedback_ans] = UtilsMC.questionParametric(q.question_text, [], exam)
+                            [quest, ans, feedback_ans] = param_check.exam_question(q.question_text, [], exam)
                     except:
                         messages.error(request, _('drawQuestionsMCDifficulty: Error in parametric question'))
                         return -1
@@ -1919,9 +1920,9 @@ _inst1_
                     quest = q.question_text
                 else:  # QUESTOES PARAMETRICAS
                     if q.question_type == "QM":
-                        [quest, ans, feedback_ans] = UtilsMC.questionParametric(q.question_text, q.answers(), exam)
+                        [quest, ans, feedback_ans] = param_check.exam_question(q.question_text, q.answers(), exam)
                     else:  # se não for QM entao nao pegar as alternativas
-                        [quest, ans, feedback_ans] = UtilsMC.questionParametric(q.question_text, [], exam)
+                        [quest, ans, feedback_ans] = param_check.exam_question(q.question_text, [], exam)
 
                     # ver comentário equivalente em drawQuestionsMCDifficulty --
                     # sem esta checagem, o texto de erro cru (com traceback e

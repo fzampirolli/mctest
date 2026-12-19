@@ -266,7 +266,7 @@ def blank_figures(images):
 #  - o matplotlib (pyplot) guarda a "figura atual" em estado global do processo:
 #    uma prévia rodando junto com o Criar-Variações poderia misturar gráficos;
 #  - CPU: no filho, testes longos não disputam o GIL com as requisições do site.
-# O Criar-Variações, o Criar-PDF e a exportação continuam chamando o motor como antes.
+# O Criar-Variações e o PDF da questão usam o worker do sandbox (exam_question, abaixo).
 import multiprocessing as _mp
 import sys as _sys
 
@@ -354,6 +354,21 @@ def sandbox_mode():
     return 'root'
 
 
+def _sandbox_prefix(mode, cpu_seconds):
+    """unshare/setpriv (só como root) + prlimit, antes do python3 -I sandbox_runner.py."""
+    limits = ['prlimit', '--as=%d' % (SANDBOX_MEM_MB * 1024 * 1024), '--cpu=%d' % int(cpu_seconds),
+              '--fsize=%d' % SANDBOX_OUT_MAX, '--nofile=256', '--core=0']
+    cmd = []
+    if mode == 'root':
+        import pwd
+        pw = pwd.getpwnam(SANDBOX_USER)
+        cmd = ['unshare', '--net', '--',
+               'setpriv', '--reuid=%d' % pw.pw_uid, '--regid=%d' % pw.pw_gid, '--clear-groups',
+               '--no-new-privs', '--inh-caps=-all', '--bounding-set=-all', '--']
+        limits.append('--nproc=256')   # por usuário: conta só os processos do sandbox
+    return cmd + limits + ['--', _sys.executable, '-I', _RUNNER]
+
+
 def _run_sandboxed(fn_name, args, timeout, mode):
     from django.utils import translation
     work = _tempfile.mkdtemp(prefix='mctest-sbx-')
@@ -361,19 +376,12 @@ def _run_sandboxed(fn_name, args, timeout, mode):
         with open(os.path.join(work, 'in.json'), 'w', encoding='utf-8') as f:
             json.dump({'fn': fn_name, 'args': list(args), 'lang': translation.get_language() or 'en',
                        'project': _PROJECT}, f, default=str)
-        limits = ['prlimit', '--as=%d' % (SANDBOX_MEM_MB * 1024 * 1024), '--cpu=%d' % (int(timeout) + 2),
-                  '--fsize=%d' % SANDBOX_OUT_MAX, '--nofile=256', '--core=0']
-        cmd = []
         if mode == 'root':
             import pwd
             pw = pwd.getpwnam(SANDBOX_USER)
             os.chown(work, pw.pw_uid, pw.pw_gid)
             os.chmod(work, 0o700)
-            cmd = ['unshare', '--net', '--',
-                   'setpriv', '--reuid=%d' % pw.pw_uid, '--regid=%d' % pw.pw_gid, '--clear-groups',
-                   '--no-new-privs', '--inh-caps=-all', '--bounding-set=-all', '--']
-            limits.append('--nproc=256')   # por usuário: conta só os processos do sandbox
-        cmd += limits + ['--', _sys.executable, '-I', _RUNNER, work]
+        cmd = _sandbox_prefix(mode, int(timeout) + 2) + [work]
         p = _subprocess.Popen(cmd, cwd=os.getcwd(), env=_SBX_ENV, stdin=_subprocess.DEVNULL,
                               stdout=_subprocess.DEVNULL, stderr=_subprocess.DEVNULL,
                               close_fds=True, start_new_session=True)
@@ -411,6 +419,154 @@ def run_isolated(fn, args, timeout, untrusted=False):
         return {'__error__': _('The server sandbox is not configured, so the code proposed by the AI was not run. '
                                'Review it and use "Test code".')}
     return _run_forked(fn, args, timeout)
+
+
+# ---------------------------------------------------------------------------
+# Criar-Variações (exam/UtilsLatex.py) e PDF da questão (topic/views.py): o mesmo
+# sandbox, mas com um WORKER persistente (sandbox_runner.py --worker) que atende
+# várias questões pelo pipe -- um processo novo por questão de cada estudante
+# custaria um django.setup() (~1 s) cada. O worker volta ao pool depois de cada
+# questão; morre se passar do tempo, se sobrar thread girando (loop infinito que o
+# motor abandonou), depois de WORKER_MAX_CALLS questões ou parado WORKER_IDLE s.
+# MCTEST_SANDBOX_EXAMS=0 volta ao caminho antigo (motor no processo do site).
+SANDBOX_EXAMS = os.getenv('MCTEST_SANDBOX_EXAMS', '1').strip() not in ('0', 'no', 'false', '')
+WORKER_MAX_CALLS = 300
+WORKER_CPU = 3600        # s de CPU na vida do worker (o limite por questão é o de relógio)
+WORKER_START = 60        # s para o worker subir (import do Django, numpy, sympy...)
+_POOL = []               # workers ociosos
+_POOL_LOCK = threading.Lock()
+_POOL_MAX = 4
+
+
+class _Worker:
+    def __init__(self, mode, lang):
+        self.calls = 0
+        self.buf = b''
+        self.p = _subprocess.Popen(
+            _sandbox_prefix(mode, WORKER_CPU) + ['--worker', _PROJECT, lang],
+            cwd=os.getcwd(), env=_SBX_ENV, stdin=_subprocess.PIPE, stdout=_subprocess.PIPE,
+            stderr=_subprocess.DEVNULL, close_fds=True, start_new_session=True)
+        r = self._read(WORKER_START)
+        if not (isinstance(r, dict) and r.get('ready')):
+            self.close()
+            raise OSError('sandbox worker did not start')
+
+    def alive(self):
+        return self.p.poll() is None
+
+    def _read(self, timeout):
+        import select
+        fd = self.p.stdout.fileno()
+        end = time.time() + timeout
+        while b'\n' not in self.buf:
+            left = end - time.time()
+            if left <= 0:
+                return None
+            ready, _w, _x = select.select([fd], [], [], left)
+            if not ready:
+                return None
+            chunk = os.read(fd, 1 << 16)
+            if not chunk:
+                return {'__error__': _('The code stopped the test process (it crashed).'), 'recycle': True}
+            self.buf += chunk
+            if len(self.buf) > SANDBOX_OUT_MAX:
+                return {'__error__': 'result too large', 'recycle': True}
+        line, self.buf = self.buf.split(b'\n', 1)
+        try:
+            res = json.loads(line)
+        except ValueError:
+            return {'__error__': 'invalid result', 'recycle': True}
+        return res if isinstance(res, dict) else {'__error__': 'invalid result', 'recycle': True}
+
+    def call(self, req, timeout):
+        """Devolve o dict da resposta, ou None se passou de timeout s (o worker é morto)."""
+        self.calls += 1
+        self.p.stdin.write((json.dumps(req, default=str) + '\n').encode('utf-8'))
+        self.p.stdin.flush()
+        return self._read(timeout)
+
+    def close(self):
+        try:
+            os.killpg(self.p.pid, _signal.SIGKILL)   # o grupo inteiro: o código pode ter criado processos
+        except OSError:
+            pass
+        for f in (self.p.stdin, self.p.stdout):
+            try:
+                f.close()
+            except OSError:
+                pass
+        self.p.wait()
+
+
+def _get_worker(mode, lang):
+    with _POOL_LOCK:
+        while _POOL:
+            w = _POOL.pop()
+            if w.alive() and w.lang == lang:
+                return w
+            w.close()
+    w = _Worker(mode, lang)
+    w.lang = lang
+    return w
+
+
+def _put_worker(w):
+    if w.alive() and w.calls < WORKER_MAX_CALLS:
+        with _POOL_LOCK:
+            if len(_POOL) < _POOL_MAX:
+                _POOL.append(w)
+                return
+    w.close()
+
+
+def _exam_impl(text, raw_answers, n_answers):
+    """Dentro do sandbox: o motor, como o Criar-Variações o chama."""
+    class _Exam:
+        exam_number_of_anwsers_question = n_answers
+    exam = _Exam() if n_answers else None
+    answers = [_Ans(t, f) for t, f in raw_answers]
+    try:
+        q, ans, fb = UtilsMC.questionParametric(text, answers, exam)
+    except Exception as e:   # erro ao avaliar [[code:]] fora do try do motor
+        return {'q': 'ERROR in [[code: ... ]]: %s: %s' % (type(e).__name__, e), 'ans': '', 'fb': ''}
+    return {'q': q, 'ans': ans, 'fb': fb}
+
+
+def exam_question(question_text, answers, exam):
+    """Mesmo contrato de UtilsMC.questionParametric(question, answers, exam) -> [enunciado,
+    alternativas, feedbacks], mas o [[def:]]/[[code:]] do professor roda no sandbox.
+    Erros (inclusive tempo esgotado) voltam como enunciado "ERROR ...", que quem chama já trata."""
+    mode = sandbox_mode() if SANDBOX_EXAMS else None
+    if not mode:
+        return UtilsMC.questionParametric(question_text, answers, exam)
+    from django.utils import translation
+    lang = translation.get_language() or 'en'
+    n = int(exam.exam_number_of_anwsers_question) if exam else None
+    req = {'text': question_text, 'n': n,
+           'answers': [[a.answer_text or '', a.answer_feedback or ''] for a in answers]}
+    timeout = PARAMETRIC_CODE_TIMEOUT_SECONDS + ISOLATION_MARGIN
+    for attempt in (1, 2):   # 2a tentativa: o worker ocioso pode ter acabado de sair (WORKER_IDLE)
+        try:
+            w = _get_worker(mode, lang)
+        except OSError as e:
+            return ['ERROR in [[def: ... ]]: sandbox: %s' % e, '', '']
+        try:
+            r = w.call(req, timeout)
+        except (BrokenPipeError, OSError):
+            w.close()
+            if attempt == 1:
+                continue
+            return ['ERROR in [[def: ... ]]: sandbox worker', '', '']
+        if r is None:
+            w.close()
+            return ['ERROR in [[def: ... ]]: ' + _timeout_msg(timeout), '', '']
+        if r.get('recycle') or '__error__' in r:
+            w.close()
+        else:
+            _put_worker(w)
+        if '__error__' in r:
+            return ['ERROR in [[def: ... ]]: %s' % r['__error__'], '', '']
+        return [r.get('q', ''), r.get('ans', ''), r.get('fb', '')]
 
 
 def _timeout_msg(secs):

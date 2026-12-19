@@ -27,26 +27,19 @@ import sys
 import tempfile
 
 ALLOWED = ('_test', '_sample_impl')
+WORKER_IDLE = 120     # s sem pedidos: o worker termina sozinho
 
 
-def main():
-    work = sys.argv[1]
-    with open(os.path.join(work, 'in.json'), encoding='utf-8') as f:
-        req = json.load(f)
-    out_path = os.path.join(work, 'out.json')
-    fn_name = req.get('fn')
-    if fn_name not in ALLOWED:
-        raise SystemExit(2)
-    project = req['project']
+def _setup(project, lang):
     sys.path.insert(0, project)
-
     # matplotlib precisa de uma pasta de configuração gravável
     os.environ['MPLCONFIGDIR'] = tempfile.mkdtemp(prefix='mctest-mpl-')
     os.environ.setdefault('MPLBACKEND', 'Agg')
+    os.umask(0o002)   # figuras em tmp/ (grupo mctest-sbx): o próximo sorteio pode regravá-las
 
     import django
     from django.conf import settings
-    lang = str(req.get('lang') or 'en')[:10]
+    lang = str(lang or 'en')[:10]
     settings.configure(
         USE_I18N=True, LANGUAGE_CODE=lang,
         LANGUAGES=(('en', 'English'), ('pt', 'Portugues')),
@@ -59,10 +52,76 @@ def main():
     from django.utils import translation
     translation.activate(lang)
 
-    # o que o código do professor/IA imprimir não interessa ao servidor
-    devnull = os.open(os.devnull, os.O_WRONLY)
+
+def _silence():
+    """O que o código do professor/IA imprimir (ou ler com input()) não passa pelo servidor."""
+    devnull = os.open(os.devnull, os.O_RDWR)
+    os.dup2(devnull, 0)
     os.dup2(devnull, 1)
     os.dup2(devnull, 2)
+
+
+def worker(project, lang):
+    """Criar-Variações: UM processo atende várias questões (um django.setup() só).
+    Protocolo: uma linha JSON por pedido em stdin, uma linha JSON por resposta em stdout.
+      pedido   {"text": ..., "answers": [[texto, feedback], ...], "n": nº de alternativas ou null}
+      resposta {"q": ..., "ans": [...], "fb": [...]}  ou  {"__error__": ...}
+    "recycle": true na resposta = sobrou uma thread girando (loop infinito que o motor
+    abandonou): o servidor descarta este worker."""
+    import select
+    import threading
+    rfd, wfd = os.dup(0), os.dup(1)
+    _setup(project, lang)
+    _silence()
+    from topic import param_check as P
+    rbuf = b''
+
+    def send(obj):
+        data = (json.dumps(obj, default=str) + '\n').encode('utf-8')
+        while data:
+            data = data[os.write(wfd, data):]
+
+    send({'ready': True})
+    while True:
+        while b'\n' not in rbuf:
+            ready, _, _ = select.select([rfd], [], [], WORKER_IDLE)
+            if not ready:
+                os._exit(0)
+            chunk = os.read(rfd, 1 << 16)
+            if not chunk:
+                os._exit(0)
+            rbuf += chunk
+        line, rbuf = rbuf.split(b'\n', 1)
+        try:
+            req = json.loads(line)
+            res = P._exam_impl(req['text'], req.get('answers') or [], req.get('n'))
+        except BaseException as e:  # noqa: B902 - qualquer falha vira mensagem
+            res = {'__error__': '%s: %s' % (type(e).__name__, e)}
+        if threading.active_count() > 1:
+            res['recycle'] = True
+        try:
+            send(res)
+        except (TypeError, ValueError) as e:
+            send({'__error__': 'result: %s' % e})
+        if res.get('recycle'):
+            os._exit(0)
+
+
+def main():
+    if sys.argv[1] == '--worker':
+        try:
+            worker(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'en')
+        finally:
+            os._exit(0)
+    work = sys.argv[1]
+    with open(os.path.join(work, 'in.json'), encoding='utf-8') as f:
+        req = json.load(f)
+    out_path = os.path.join(work, 'out.json')
+    fn_name = req.get('fn')
+    if fn_name not in ALLOWED:
+        raise SystemExit(2)
+    _setup(req['project'], req.get('lang'))
+    _silence()
 
     from topic import param_check as P
     fn = getattr(P, fn_name)

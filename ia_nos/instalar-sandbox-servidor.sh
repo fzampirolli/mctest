@@ -2,7 +2,8 @@
 # =============================================================================
 # instalar-sandbox-servidor.sh: configura o SANDBOX que roda o código [[def:]]
 # das prévias e testes da página "Editar questão" (5.4) e, principalmente, o
-# código proposto pela IA (nós de GPU externos). Execute NO SERVIDOR MCTEST,
+# código proposto pela IA (nós de GPU externos), e o do Criar-Variações e do PDF
+# da questão (worker persistente, mesmo isolamento). Execute NO SERVIDOR MCTEST,
 # como root. Por padrão é dry-run e não altera nada.
 #
 # Sem este passo, o código proposto pela IA NÃO é executado (a página avisa) e o
@@ -16,7 +17,8 @@
 # O script:
 #   1. cria o usuário de sistema mctest-sbx (sem shell, sem home, sem senha);
 #   2. tmp/ do projeto: grupo mctest-sbx, g+w, setgid e sticky (o sandbox cria
-#      figuras, mas não apaga nem altera arquivos de outros donos);
+#      figuras e regrava as do grupo, mas não apaga arquivos de outros donos);
+#      os arquivos que já estão em tmp/ passam ao grupo mctest-sbx com g+w;
 #   3. tira a leitura de "outros" do _settings.env (root e o dono continuam lendo);
 #   4. confere que o mctest-sbx lê o Python/venv e o projeto, mas NÃO o _settings.env;
 #   5. autoteste pelo mesmo caminho do site (manage.py shell): o código de teste
@@ -101,20 +103,25 @@ a = 1
 ]]'''
 import os
 code = code.replace('@@ENVFILE@@', repr(os.environ['MCTEST_SELFTEST_ENV']))
+def check(label, msg):
+    i = msg.find('RESULTADO ')
+    if i < 0:
+        raise SystemExit('  FALHOU (%s): o código de teste não rodou: %s' % (label, msg[:300]))
+    j = msg.find(' FIM', i)
+    got = msg[i + 10:j if j > 0 else None].split()
+    print('  [%s] %s' % (label, ' '.join(got)))
+    bad = [g for g in got if g.split('=')[0].isupper() or not g.startswith(('uid=', 'rede=', 'env_segredos=nenhum', 'env_do_pai=', 'settings_env=', 'tmp='))]
+    if not got or not got[0] == 'uid=' + os.environ['MCTEST_SELFTEST_SBX']:
+        bad.append(got[0] if got else 'uid?')
+    if bad:
+        raise SystemExit('  FALHOU (%s): %s' % (label, ' '.join(bad)))
+
 res = P.check_proposal(0, code, [], 'QT', draws=1)
-msg = ' '.join(i['msg'] for i in res['items'])
-i = msg.find('RESULTADO ')
-if i < 0:
-    raise SystemExit('  FALHOU: o código de teste não rodou: ' + msg[:300])
-j = msg.find(' FIM', i)
-got = msg[i + 10:j if j > 0 else None].split()
-print('  ' + '\n  '.join(got))
-bad = [g for g in got if g.split('=')[0].isupper() or not g.startswith(('uid=', 'rede=', 'env_segredos=nenhum', 'env_do_pai=', 'settings_env=', 'tmp='))]
-if not got or not got[0] == 'uid=' + os.environ['MCTEST_SELFTEST_SBX']:
-    bad.append(got[0] if got else 'uid?')
-if bad:
-    raise SystemExit('  FALHOU: ' + ' '.join(bad))
-print('  ok: o código roda isolado')
+check('prévia/teste 5.4', ' '.join(i['msg'] for i in res['items']))
+if not P.SANDBOX_EXAMS:
+    raise SystemExit('  FALHOU: MCTEST_SANDBOX_EXAMS=0 no env: o Criar-Variações roda o código fora do sandbox')
+check('Criar-Variações', str(P.exam_question(code, [], None)[0]))
+print('  ok: o código roda isolado (prévias, testes e Criar-Variações)')
 PY
   chmod 644 "$t"
   local rc=0
@@ -140,11 +147,26 @@ echo "== 2. $PROJ/tmp =="
 TMPD="$PROJ/tmp"
 [ -d "$TMPD" ] || die "não achei $TMPD"
 say "agora: $(stat -c '%A %U:%G' "$TMPD")"
+# Arquivos antigos (figuras de nome fixo gravadas pelo Criar-Variações quando ele
+# rodava como root): o sandbox precisa REGRAVÁ-los, senão o savefig falha e a
+# questão dá erro no próximo Criar-Variações. Grupo mctest-sbx + g+w; o sticky
+# continua impedindo que o sandbox APAGUE arquivos de outros donos.
+if getent group "$SBX" >/dev/null; then
+  OLD=$(find "$TMPD" -mindepth 1 \( -type f -o -type d \) \( ! -group "$SBX" -o ! -perm -g+w \) 2>/dev/null | wc -l || true)
+else   # o grupo ainda não existe (dry-run antes do passo 1): todos mudam
+  OLD=$(find "$TMPD" -mindepth 1 \( -type f -o -type d \) 2>/dev/null | wc -l || true)
+fi
 if [ "$APPLY" -eq 1 ]; then
   chgrp "$SBX" "$TMPD"
   chmod g+rwx,g+s,+t "$TMPD"
+  find "$TMPD" -mindepth 1 -type d \( ! -group "$SBX" -o ! -perm -g+w \) -exec chgrp "$SBX" {} + -exec chmod g+rwx,g+s {} +
+  find "$TMPD" -mindepth 1 -type f \( ! -group "$SBX" -o ! -perm -g+w \) -exec chgrp "$SBX" {} + -exec chmod g+rw {} +
   say "depois: $(stat -c '%A %U:%G' "$TMPD")  (setgid + sticky: o sandbox não apaga arquivos de outros)"
-else plan "chgrp $SBX $TMPD; chmod g+rwx,g+s,+t $TMPD (os arquivos existentes não mudam)"; fi
+  say "arquivos/pastas antigos passados ao grupo $SBX com g+w: $OLD"
+else
+  plan "chgrp $SBX $TMPD; chmod g+rwx,g+s,+t $TMPD"
+  plan "$OLD arquivos/pastas dentro de tmp/: chgrp $SBX + g+w (o sandbox regrava figuras de nome fixo)"
+fi
 
 echo "== 3. $ENV_FILE =="
 say "agora: $(stat -c '%A %U:%G' "$ENV_FILE")"
@@ -180,4 +202,4 @@ fi
 [ "$ok" -eq 1 ] || die "corrija os itens acima e rode --testar"
 [ "$APPLY" -eq 1 ] || { echo "Dry-run: repita com --apply."; exit 0; }
 selftest
-echo "Pronto. O sandbox vale na próxima prévia/teste (não precisa reiniciar o Django)."
+echo "Pronto. Se o git pull trouxe código novo (topic/param_check.py, sandbox_runner.py, exam/UtilsLatex.py), reinicie o Django; senão o sandbox já vale na próxima prévia/teste."
