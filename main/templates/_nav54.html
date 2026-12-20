@@ -1,0 +1,168 @@
+{% load i18n static %}
+{% comment %}Topo da v5.4 (base_generic.html o inclui fora da v5.3): fixo no alto; para o professor, o que mais usa
+  (Exames, Questões, Turmas, Novo exame) à mão e os cadastros num menu; à direita, "Para corrigir", v5.3|v5.4,
+  idioma, tema e o menu do usuário. Os menus abrem com clique ou teclado e fecham com Esc ou clique fora.{% endcomment %}
+{% with p=request.path prof=user.groups.all.0.name %}
+<style>
+    html { scroll-padding-top: 72px; }   /* âncoras e scrollIntoView param abaixo do topo fixo */
+    .n54 { position: sticky; top: 0; z-index: 1030; background: rgba(255,255,255,.92); backdrop-filter: saturate(1.6) blur(10px);
+           -webkit-backdrop-filter: saturate(1.6) blur(10px); border-bottom: 1px solid #e3e6f0; box-shadow: 0 6px 18px -14px rgba(30,35,64,.5); }
+    .n54-in { display: flex; align-items: center; gap: 6px; padding: 6px 16px; min-height: 58px; flex-wrap: wrap; }
+    .n54-brand { display: flex; align-items: center; gap: 8px; margin-right: 10px; color: #1e2340; text-decoration: none !important; }
+    .n54-brand img { height: 38px; }
+    .n54-brand b { font-weight: 800; font-size: 1.05rem; letter-spacing: -.01em; color: #1e2340; }
+    .n54-brand small { font-size: .65rem; font-weight: 700; color: #4f46e5; background: #eef2ff; border-radius: 99px; padding: 1px 6px; margin-left: 2px; }
+    .n54-main, .n54-side { display: flex; align-items: center; gap: 2px; }
+    .n54-side { margin-left: auto; gap: 8px; }
+    .n54 a.n54-l, .n54 button.n54-l { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 9px; color: #3b4263;
+           font-weight: 600; font-size: .92rem; text-decoration: none; border: 0; background: none; cursor: pointer; white-space: nowrap; }
+    .n54 .n54-l:hover { background: #f1f3fb; color: #1e2340; }
+    .n54 .n54-l.on { background: #eef2ff; color: #4338ca; }
+    .n54 .n54-l .car { font-size: .7rem; opacity: .6; }
+    .n54-new { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 10px; font-weight: 700; font-size: .9rem;
+           background: linear-gradient(135deg, #10b981, #059669); color: #fff !important; text-decoration: none !important; margin-left: 6px;
+           box-shadow: 0 6px 14px -8px rgba(5,150,105,.9); white-space: nowrap; }
+    .n54-new:hover { filter: brightness(1.05); }
+    .n54-dd { position: relative; }
+    .n54-menu { position: absolute; top: calc(100% + 6px); left: 0; min-width: 250px; background: #fff; border: 1px solid #e3e6f0; border-radius: 14px;
+           box-shadow: 0 18px 40px -16px rgba(30,35,64,.45); padding: 6px; display: none; z-index: 1040; }
+    .n54-dd.r .n54-menu { left: auto; right: 0; }
+    .n54-dd.open .n54-menu { display: block; animation: n54in .12s ease-out; }
+    @keyframes n54in { from { opacity: 0; transform: translateY(-4px); } }
+    .n54-menu a { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 9px; color: #1e2340; text-decoration: none; font-size: .9rem; }
+    .n54-menu a:hover, .n54-menu a:focus { background: #f4f5fb; outline: none; }
+    .n54-menu a .i { width: 22px; text-align: center; }
+    .n54-menu a small { display: block; color: #6b7280; font-size: .76rem; }
+    .n54-menu hr { margin: 6px 4px; border-color: #eef0f6; }
+    .n54-menu .hd { padding: 8px 10px 6px; font-size: .8rem; color: #6b7280; }
+    .n54-menu .hd b { display: block; color: #1e2340; font-size: .92rem; }
+    .n54-av { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #a855f7); color: #fff; font-weight: 800;
+           font-size: .85rem; display: inline-flex; align-items: center; justify-content: center; border: 0; cursor: pointer; text-transform: uppercase; }
+    .n54-fix { display: inline-flex; align-items: center; gap: 5px; border-radius: 99px; padding: 5px 11px; font-weight: 700; font-size: .85rem; text-decoration: none !important; }
+    .n54 .mc-uiv { margin-top: 0; }
+    .n54 .mt-ui { display: inline-flex; align-items: center; gap: 6px; }
+    .n54-login { padding: 7px 14px; border-radius: 10px; background: #4f46e5; color: #fff !important; font-weight: 700; font-size: .9rem; text-decoration: none !important; }
+    .n54-burger { display: none; margin-left: auto; border: 1px solid #dfe3ee; background: #fff; border-radius: 9px; width: 40px; height: 36px; font-size: 1.1rem; cursor: pointer; }
+    @media (max-width: 1100px) { .n54 .n54-l .t { display: none; } .n54 .n54-l .i54 { font-size: 1.1rem; } }
+    @media (max-width: 860px) {
+        .n54-burger { display: block; }
+        .n54-main, .n54-side { display: none; width: 100%; flex-direction: column; align-items: stretch; margin: 0; }
+        .n54.open .n54-main, .n54.open .n54-side { display: flex; }
+        .n54.open .n54-side { flex-direction: row; flex-wrap: wrap; padding-bottom: 8px; }
+        .n54 .n54-l .t { display: inline; }
+        .n54-menu { position: static; box-shadow: none; }
+        .n54-new { margin: 6px 0; justify-content: center; }
+    }
+</style>
+
+<nav class="n54" id="n54" aria-label="{% trans "Main menu" %}">
+    <div class="n54-in">
+        <a class="n54-brand" href="{% url 'main:index' %}" title="{% trans "Home page" %}">
+            <img src="{% static 'webMCTest.png' %}" alt="MCTest"><b>MCTest</b><small>5.4</small>
+        </a>
+        <button type="button" class="n54-burger" aria-label="{% trans "Menu" %}" aria-controls="n54" onclick="document.getElementById('n54').classList.toggle('open')">☰</button>
+
+        <div class="n54-main">
+            {% if user.is_authenticated and prof == 'professor' %}
+                <a class="n54-l {% if '/exam/' in p %}on{% endif %}" href="/exam/myexams/"><span class="i54">📝</span><span class="t">{% trans "Exams" %}</span></a>
+                <a class="n54-l {% if '/topic/myquestions' in p or '/topic/question/' in p %}on{% endif %}" href="/topic/myquestions/"><span class="i54">🧩</span><span class="t">{% trans "Questions" %}</span></a>
+                <a class="n54-l {% if '/course/classroom' in p %}on{% endif %}" href="/course/classroomsmy/"><span class="i54">👥</span><span class="t">{% trans "Classrooms" %}</span></a>
+                <div class="n54-dd">
+                    <button type="button" class="n54-l {% if '/course/institute' in p or '/course/course' in p or '/course/discipline' in p or '/topic/topic' in p or '/student/' in p or p == '/topic/questions/' %}on{% endif %}"
+                            aria-haspopup="true" aria-expanded="false"><span class="i54">📚</span><span class="t">{% trans "Registrations" %}</span> <span class="car">▾</span></button>
+                    <div class="n54-menu" role="menu">
+                        <a href="{% url 'course:discipline-list' %}" role="menuitem"><span class="i">📘</span><span>{% trans "Disciplines" %}<small>{% trans "topics, professors and coordinators" %}</small></span></a>
+                        <a href="/topic/topics/" role="menuitem"><span class="i">🏷️</span><span>{% trans "Topics" %}<small>{% trans "per discipline, with their questions" %}</small></span></a>
+                        <a href="/topic/questions/" role="menuitem"><span class="i">❓</span><span>{% trans "Questions of my disciplines" %}<small>{% trans "including those of other professors" %}</small></span></a>
+                        <a href="/student/students/" role="menuitem"><span class="i">🎓</span><span>{% trans "My students" %}<small>{% trans "of all your classrooms" %}</small></span></a>
+                        <hr>
+                        <a href="{% url 'course:institute-list' %}" role="menuitem"><span class="i">🏛️</span><span>{% trans "Institutes" %}</span></a>
+                        <a href="{% url 'course:course-list' %}" role="menuitem"><span class="i">🎓</span><span>{% trans "Courses" %}</span></a>
+                        <a href="/course/classrooms/" role="menuitem"><span class="i">👥</span><span>{% trans "All classrooms" %}</span></a>
+                        {% if user.is_staff %}<a href="/exam/exams/" role="menuitem"><span class="i">📄</span><span>{% trans "All exams" %}</span></a>{% endif %}
+                    </div>
+                </div>
+                <a class="n54-new" href="/exam/exam/create/" title="{% trans "New exam: assistant in 3 steps" %}">🆕 {% trans "New exam" %}</a>
+            {% else %}
+                <a class="n54-l {% if '/course/institute' in p %}on{% endif %}" href="{% url 'course:institute-list' %}"><span class="i54">🏛️</span><span class="t">{% trans "Institutes" %}</span></a>
+                <a class="n54-l {% if '/course/course' in p %}on{% endif %}" href="{% url 'course:course-list' %}"><span class="i54">🎓</span><span class="t">{% trans "Courses" %}</span></a>
+                <a class="n54-l {% if '/course/discipline' in p %}on{% endif %}" href="{% url 'course:discipline-list' %}"><span class="i54">📘</span><span class="t">{% trans "Disciplines" %}</span></a>
+            {% endif %}
+        </div>
+
+        <div class="n54-side">
+            {% if user.is_authenticated and prof == 'professor' %}
+                <span id="navFixItem" style="display:none"><a class="n54-fix" id="navFixLink" href="/topic/myquestions/warnings/">🩺 {% trans "To fix" %}
+                    <span id="navFixCount" class="badge badge-danger" style="border-radius:9px;"></span></a></span>
+                {% include "_navfix_js.html" %}
+            {% endif %}
+
+            <div class="mc-uiv" role="group" aria-label="{% trans "Screen version" %}">
+                <a href="{% url 'main:ui-version' '5.3' %}?next={{ request.get_full_path|urlencode }}" title="{% trans "v5.3: the previous screens" %}">v5.3</a><a
+                   href="{% url 'main:ui-version' '5.4' %}?next={{ request.get_full_path|urlencode }}" class="on" title="{% trans "v5.4: the new screens (trees, assistants, AI)" %}">v5.4</a>
+            </div>
+
+            <span class="mt-ui">
+                <span class="mt-seg" role="group" aria-label="Idioma / Language"><button type="button" data-mt-lang="pt" title="Português">PT</button><button type="button" data-mt-lang="en" title="English">EN</button></span>
+                <button type="button" class="mt-theme" id="mtThemeBtn"></button>
+            </span>
+
+            {% if user.is_authenticated %}
+                <div class="n54-dd r">
+                    <button type="button" class="n54-av" aria-haspopup="true" aria-expanded="false" title="{{ user.get_full_name|default:user.username }}">{% if user.first_name %}{{ user.first_name|slice:':1' }}{{ user.last_name|slice:':1' }}{% else %}{{ user.username|slice:':2' }}{% endif %}</button>
+                    <div class="n54-menu" role="menu">
+                        <div class="hd"><b>{{ user.get_full_name|default:user.username }}</b>{{ user.email }}</div>
+                        <hr>
+                        {% if prof == 'professor' %}
+                            <a href="/exam/myexams/" role="menuitem"><span class="i">📝</span><span>{% trans "My exams" %}</span></a>
+                            <a href="/topic/myquestions/" role="menuitem"><span class="i">🧩</span><span>{% trans "My questions" %}</span></a>
+                            <a href="/course/classroomsmy/" role="menuitem"><span class="i">👥</span><span>{% trans "My classrooms" %}</span></a>
+                            <hr>
+                        {% endif %}
+                        <a href="/readme" role="menuitem"><span class="i">📖</span><span>{% trans "README" %}</span></a>
+                        {% if user.is_staff %}<a href="/admin" role="menuitem"><span class="i">⚙️</span><span>{% trans "Admin" %}</span></a>{% endif %}
+                        <hr>
+                        <a href="{% url 'logout' %}" role="menuitem"><span class="i">🚪</span><span>{% trans "Logout" %}</span></a>
+                    </div>
+                </div>
+            {% else %}
+                <a class="n54-l" href="/signup">{% trans "Sign up" %}</a>
+                <a class="n54-login" href="{% url 'login' %}?next={{ request.path|urlencode }}">🔑 {% trans "Login" %}</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+<style>
+    .mc-uiv{display:inline-flex;border:1px solid #17a2b8;border-radius:16px;overflow:hidden;font-size:.82rem;line-height:1}
+    .mc-uiv a{padding:5px 10px;color:#17a2b8;text-decoration:none;font-weight:600;transition:background .15s,color .15s}
+    .mc-uiv a:hover{background:#e3f6f9;text-decoration:none}
+    .mc-uiv a.on{background:#17a2b8;color:#fff;cursor:default}
+</style>
+<script>
+(function () {   // menus do topo: clique abre/fecha; Esc, clique fora ou Tab para fora fecha; setas andam entre os itens
+    var nav = document.getElementById('n54');
+    function closeAll(except) {
+        nav.querySelectorAll('.n54-dd.open').forEach(function (d) {
+            if (d === except) return; d.classList.remove('open'); d.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false');
+        });
+    }
+    nav.addEventListener('click', function (e) {
+        var b = e.target.closest('.n54-dd > button'); if (!b) return;
+        var d = b.parentNode, open = !d.classList.contains('open');
+        closeAll(d); d.classList.toggle('open', open); b.setAttribute('aria-expanded', open);
+        if (open && e.detail === 0) { var f = d.querySelector('.n54-menu a'); if (f) f.focus(); }   // aberto pelo teclado
+    });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.n54-dd')) closeAll(); });
+    nav.addEventListener('keydown', function (e) {
+        var d = e.target.closest('.n54-dd'); if (!d) return;
+        if (e.key === 'Escape') { closeAll(); d.querySelector('button').focus(); }
+        else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            var it = [].slice.call(d.querySelectorAll('.n54-menu a')); if (!it.length) return;
+            e.preventDefault(); if (!d.classList.contains('open')) d.querySelector('button').click();
+            var k = it.indexOf(document.activeElement); k = e.key === 'ArrowDown' ? (k + 1) % it.length : (k - 1 + it.length) % it.length; it[k].focus();
+        }
+    });
+    nav.addEventListener('focusout', function (e) { var d = e.target.closest('.n54-dd'); if (d && !d.contains(e.relatedTarget)) closeAll(); });
+})();
+</script>
+{% endwith %}

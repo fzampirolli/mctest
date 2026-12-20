@@ -2781,7 +2781,7 @@ msgstr "Quem utiliza"
 
 #: main/templates/base_generic.html:700
 msgid "Download"
-msgstr ""
+msgstr "Baixar"
 
 #: main/templates/base_generic.html:701 main/templates/index.html:1076
 #: main/templates/index.html:1270
@@ -8954,3 +8954,45 @@ msgstr "As respostas dos estudantes a esta questão nos exames corrigidos també
 
 msgid "To keep a copy, use Save JSON in the question page before."
 msgstr "Para guardar uma cópia, use antes Salvar JSON na tela da questão."
+
+msgid "Main menu"
+msgstr "Menu principal"
+
+msgid "Menu"
+msgstr "Menu"
+
+msgid "Registrations"
+msgstr "Cadastros"
+
+msgid "topics, professors and coordinators"
+msgstr "tópicos, professores e coordenadores"
+
+msgid "per discipline, with their questions"
+msgstr "por disciplina, com as suas questões"
+
+msgid "including those of other professors"
+msgstr "inclusive as de outros professores"
+
+msgid "of all your classrooms"
+msgstr "de todas as suas turmas"
+
+msgid "All classrooms"
+msgstr "Todas as turmas"
+
+msgid "New exam: assistant in 3 steps"
+msgstr "Novo exame: assistente em 3 passos"
+
+msgid "A different exam for each student, graded automatically. Free software, made at UFABC."
+msgstr "Um exame diferente para cada estudante, corrigido automaticamente. Software livre, feito na UFABC."
+
+msgid "Learn"
+msgstr "Aprenda"
+
+msgid "Guided tour"
+msgstr "Tour guiado"
+
+msgid "Installation"
+msgstr "Instalação"
+
+msgid "Back to top"
+msgstr "Voltar ao topo"

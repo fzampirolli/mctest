@@ -1,0 +1,35 @@
+{% load i18n %}{# badge "Para corrigir" do menu (v5.3 e v5.4): pede ao servidor o nº de questões com erro/aviso #}
+                    <script>
+                    (function () {
+                        var KEY = 'mctest.navFix.{{ user.pk }}', TTL = 120000;   // pede ao servidor no máximo a cada 2 min
+                        // como o "Para corrigir" da página da questão: vermelho com o nº de questões com erro;
+                        // sem erro mas com avisos, amarelo com o nº de questões com aviso; nada, some
+                        function show(n, all) {
+                            var li = document.getElementById('navFixItem');
+                            if (!li) return;
+                            var warnOnly = !n && all > 0, k = n || all || 0;
+                            var a = document.getElementById('navFixLink'), b = document.getElementById('navFixCount');
+                            b.textContent = k;
+                            b.className = 'badge ' + (warnOnly ? 'badge-warning' : 'badge-danger');
+                            a.style.background = warnOnly ? '#fff9db' : '#fff5f5';
+                            a.style.color = warnOnly ? '#a46b00' : '#c92a2a';
+                            a.title = (warnOnly ? "{% trans "Your questions with warnings: open the list to review them" %}"
+                                                : "{% trans "Your questions with errors: open the list to fix them" %}") + ' (' + k + ')';
+                            li.style.display = k > 0 ? '' : 'none';
+                        }
+                        window.mctestNavFix = function (n, all) {   // a página 5.4 atualiza depois de salvar/testar
+                            all = all == null ? n : all;
+                            try { sessionStorage.setItem(KEY, JSON.stringify({n: n, all: all, t: Date.now()})); } catch (e) {}
+                            show(n, all);
+                        };
+                        var c = null;
+                        try { c = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}
+                        if (c && c.all != null && Date.now() - c.t < TTL) { show(c.n, c.all); return; }
+                        window.addEventListener('load', function () {
+                            fetch('/topic/myquestions/warnings/?format=count', {credentials: 'same-origin'})
+                                .then(function (r) { return r.ok ? r.json() : null; })
+                                .then(function (r) { if (r && r.ok) window.mctestNavFix(r.errors, r.items); })
+                                .catch(function () {});
+                        });
+                    })();
+                    </script>

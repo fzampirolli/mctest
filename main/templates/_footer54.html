@@ -1,0 +1,58 @@
+{% load i18n static %}
+{# Rodapé da v5.4 (base_generic.html o inclui fora da v5.3): mesmos links e créditos do rodapé antigo, em colunas. #}
+<style>
+    .f54 { margin-top: 48px; background: #fff; color: #5b6380; font-size: .88rem; border-top: 1px solid #e3e6f0; box-shadow: 0 -6px 18px -14px rgba(30,35,64,.35); }
+    .f54 a { color: #3b4263; text-decoration: none; } .f54 a:hover { color: #4f46e5; text-decoration: underline; }
+    .f54-in { max-width: 1140px; margin: 0 auto; padding: 32px 20px 16px; display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.3fr; gap: 28px; }
+    .f54 h6 { color: #4f46e5; font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 12px; }
+    .f54 ul { list-style: none; padding: 0; margin: 0; } .f54 li { margin-bottom: 7px; }
+    .f54-brand { display: flex; align-items: center; gap: 10px; color: #1e2340; font-weight: 800; font-size: 1.15rem; margin-bottom: 8px; }
+    .f54-brand small { font-size: .65rem; font-weight: 700; color: #4f46e5; background: #eef2ff; border-radius: 99px; padding: 1px 7px; }
+    .f54-brand img { height: 34px; }
+    .f54 p { color: #5b6380; margin-bottom: 12px; }
+    .f54-bot { border-top: 1px solid #eef0f6; background: #f8f9fc; }
+    .f54-bot div { max-width: 1140px; margin: 0 auto; padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; color: #6b7280; font-size: .8rem; }
+    @media (max-width: 860px) { .f54-in { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 520px) { .f54-in { grid-template-columns: 1fr; } }
+</style>
+<footer class="f54">
+    <div class="f54-in">
+        <div>
+            <div class="f54-brand"><img src="{% static 'webMCTest.png' %}" alt="">MCTest <small>5.4</small></div>
+            <p>{% trans "A different exam for each student, graded automatically. Free software, made at UFABC." %}</p>
+            <a href="https://www.gnu.org/licenses/agpl-3.0.html" title="AGPL v3"><img src="{% static 'agplv3.png' %}" alt="AGPL v3" style="height:28px"></a>
+        </div>
+        <div>
+            <h6>{% trans "Learn" %}</h6>
+            <ul>
+                <li><a href="/#tour">▶ {% trans "Guided tour" %}</a></li>
+                <li><a href="/#tour-vpl">💻 {% trans "Exam in Moodle" %}</a></li>
+                <li><a href="{% url 'main:readme' %}">📖 {% trans "README" %}</a></li>
+                <li><a href="https://fzampirolli.github.io/publications/2023-mctest-livro/" target="_blank" rel="noopener">📚 {% trans "Book" %}</a></li>
+            </ul>
+        </div>
+        <div>
+            <h6>{% trans "Code" %}</h6>
+            <ul>
+                <li><a href="http://github.com/fzampirolli/mctest" target="_blank" rel="noopener">⬇️ {% trans "Download" %} (GitHub)</a></li>
+                <li><a href="https://github.com/fzampirolli/mctest/tree/master/book/" target="_blank" rel="noopener">🛠️ {% trans "Installation" %}</a></li>
+                <li><a href="/#citar">❝ {% trans "How to cite" %}</a></li>
+                <li><a href="{% url 'main:license' %}">⚖️ {% trans "License" %}</a></li>
+            </ul>
+        </div>
+        <div>
+            <h6>{% trans "Grant" %}</h6>
+            <ul>
+                <li><a href="http://www.ufabc.edu.br" target="_blank" rel="noopener">UFABC</a></li>
+                <li><a href="http://fapesp.br" target="_blank" rel="noopener">FAPESP</a>:
+                    <a href="https://bv.fapesp.br/pt/auxilios/28430/modelagem-de-objetos-usando-morfologia-matematica-e-grafos-de-vizinhanca/" target="_blank" rel="noopener">#2009/14430–1</a>
+                    {% trans "and" %}
+                    <a href="https://bv.fapesp.br/pt/auxilios/105047/um-sistema-universal-para-geracao-e-correcao-automatica-de-questoes-parametrizadas/" target="_blank" rel="noopener">#2018/23561-1</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="f54-bot"><div>
+        <span><a href="{% url 'main:license' %}">Copyright © 2018-2026</a> {% trans "by" %} <a href="https://fzampirolli.github.io/" target="_blank" rel="noopener">Francisco de Assis Zampirolli</a> {% trans "from" %} <a href="http://www.ufabc.edu.br">UFABC</a></span>
+        <span><a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">↑ {% trans "Back to top" %}</a></span>
+    </div></div>
+</footer>
