@@ -1,0 +1,58 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% block content %}
+    {% include "_page54.html" %}
+    <style>.mx-row.tl { grid-template-columns: minmax(220px, 2.4fr) 150px auto; } @media (max-width: 860px) { .mx-row.tl { grid-template-columns: 1fr 1fr; } }</style>
+    <div class="container mx-wrap mb-5">
+        <div class="mx-head">
+            <h4>🏷️ {% trans "Topics" %}</h4>
+            <a href="{% url 'topic:topic-create' %}" class="btn btn-primary ml-auto">➕ {% trans "New topic" %}</a>
+        </div>
+        {{ rows|json_script:"tlData" }}
+        <div class="mx-bar"><input type="search" class="form-control form-control-sm" id="tlQ" placeholder="{% trans "Search discipline, topic or description..." %}">
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="tlExpand"></button><small class="text-muted ml-auto" id="tlShown"></small></div>
+        <div id="tlList" class="nx-tree"></div>
+        <hr><small class="text-muted">{% trans "Only the coordinator of the discipline creates and edits its topics." %}</small>
+    </div>
+    <script>
+    (function ($) {
+        var D = JSON.parse(document.getElementById('tlData').textContent), E = P54.esc, norm = P54.norm, fmt = P54.fmt;
+        var T = {nt: "{% filter escapejs %}{% trans "{n} topics" %}{% endfilter %}", nq: "{% filter escapejs %}{% trans "{n} questions" %}{% endfilter %}",
+                 mine: "{% filter escapejs %}{% trans "{n} mine" %}{% endfilter %}", coord: "{% filter escapejs %}{% trans "coordinator" %}{% endfilter %}",
+                 edit: "{% filter escapejs %}{% trans "Edit" %}{% endfilter %}", none: "{% filter escapejs %}{% trans "Nothing found." %}{% endfilter %}",
+                 newQ: "{% filter escapejs %}{% trans "New question in this topic" %}{% endfilter %}", newT: "{% filter escapejs %}{% trans "New topic in this discipline" %}{% endfilter %}",
+                 empty: "{% filter escapejs %}{% trans "You have no topics yet: topics belong to the disciplines where you teach." %}{% endfilter %}",
+                 expandAll: "{% filter escapejs %}{% trans "expand all" %}{% endfilter %}", collapseAll: "{% filter escapejs %}{% trans "collapse all" %}{% endfilter %}"};
+        var KEY = 'mctest.topics.open', open = {};
+        try { open = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+        function save() { try { localStorage.setItem(KEY, JSON.stringify(open)); } catch (e) {} }
+        function hl(t, q) { t = String(t || ''); var i = q ? norm(t).indexOf(q) : -1; return i < 0 ? E(t) : E(t.slice(0, i)) + '<mark>' + E(t.slice(i, i + q.length)) + '</mark>' + E(t.slice(i + q.length)); }
+        function render() {
+            var q = norm($('#tlQ').val()), by = {}, n = {}, h = '', all = {};
+            D.forEach(function (t) { all[t.id] = 1; if (q && norm([t.text, t.desc, t.disc, t.disc_code].join(' ')).indexOf(q) < 0) return; (by[t.disc_id] = by[t.disc_id] || []).push(t); n[t.id] = 1; });
+            Object.keys(by).sort(function (a, b) { return by[a][0].disc.localeCompare(by[b][0].disc); }).forEach(function (k) {
+                var ts = by[k].sort(function (a, b) { return a.text.localeCompare(b.text); }), d = ts[0], o = q || open[k];
+                h += '<div class="nx-tn l0' + (o ? ' open' : '') + '" role="treeitem" tabindex="0" data-node="' + k + '"><span class="nx-car">▸</span>📘 ' + hl(d.disc, q) +
+                    ' <span class="nx-code">· ' + hl(d.disc_code, q) + '</span>' + (d.coord ? ' <span class="mx-tag">' + E(T.coord) + '</span>' : '') +
+                    '<span class="nx-cnt">' + E(fmt(T.nt, {n: ts.length})) + ' · ' + E(fmt(T.nq, {n: ts.reduce(function (s, t) { return s + t.q; }, 0)})) + '</span></div>';
+                if (o) h += '<div class="mx-exams" style="margin-left:30px">' + ts.map(function (t) {
+                    return '<div class="mx-row tl"><div class="n"><a href="/topic/topic/' + t.id + '">' + hl(t.text, q) + '</a>' + (t.desc ? '<div class="m">' + hl(t.desc, q) + '</div>' : '') + '</div>' +
+                        '<div class="m">❓ ' + E(fmt(T.nq, {n: t.q})) + (t.mine ? '<br>⭐ ' + E(fmt(T.mine, {n: t.mine})) : '') + '</div>' +
+                        '<div class="mx-act"><a class="btn btn-outline-success" href="/topic/question/create/?topic=' + t.id + '" title="' + E(T.newQ) + '">➕ ❓</a>' +
+                        (t.coord ? '<a class="btn btn-outline-primary" href="/topic/topic/' + t.id + '/update">✏️ ' + E(T.edit) + '</a><a class="btn btn-outline-danger" href="/topic/topic/' + t.id + '/delete/">🗑️</a>' : '') + '</div></div>';
+                }).join('') + (d.coord ? '<div class="mx-row" style="display:block"><a href="/topic/topic/create/?discipline=' + k + '">➕ ' + E(T.newT) + '</a></div>' : '') + '</div>';
+            });
+            $('#tlList').html(h || '<div class="mx-empty">' + E(D.length ? T.none : T.empty) + '</div>');
+            $('#tlShown').text(Object.keys(n).length + ' / ' + Object.keys(all).length);
+        }
+        $('#tlList').on('click keydown', '.nx-tn[data-node]', function (e) {
+            if (e.type === 'keydown' && ['Enter', ' '].indexOf(e.key) < 0) return;
+            e.preventDefault(); var k = $(this).data('node'); open[k] = !$(this).hasClass('open'); save(); render();
+        });
+        $('#tlExpand').text(T.expandAll).on('click', function () {
+            var a = !$(this).data('all'); D.forEach(function (t) { open[t.disc_id] = a; }); save(); $(this).data('all', a).text(a ? T.collapseAll : T.expandAll); render();
+        });
+        $('#tlQ').on('input', render); render(); $('#tlQ').focus();
+    })(window.jQuery);
+    </script>
+{% endblock %}

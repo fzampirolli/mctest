@@ -359,8 +359,11 @@
                             <span style="opacity: 0.6; font-size: 0.45em; vertical-align: super;">v.5.4</span>
                         </h1>
 
+                        {# os tours mostram as telas 5.4: só aparecem na v5.4 (a padrão) #}
+                        {% if ui_version != '5.3' %}
                         {% include "tour_home.html" %}
                         {% include "tour_vpl.html" %}
+                        {% endif %}
 
                         <div class="d-inline-block bg-green-100 text-green-800 px-4 py-2 rounded-full mb-2"
                              style="background-color: #f0fff4; color: #2f855a; border-radius: 50px; font-weight: 600;">

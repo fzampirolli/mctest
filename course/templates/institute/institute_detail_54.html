@@ -1,0 +1,42 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% block content %}
+    {% include "_page54.html" %}
+    <div class="container p54 mb-5">
+        <div class="p54-head">
+            <div>
+                <h4>🏛️ {{ institute.institute_name }} <small class="text-muted">{{ institute.institute_code }}</small></h4>
+                {% if institute.institute_url %}<div class="p54-crumb"><a href="http://{{ institute.institute_url }}" target="_blank" rel="noopener">{{ institute.institute_url }} ↗</a></div>{% endif %}
+            </div>
+            <div class="p54-hact">
+                {% if user.is_staff %}<a href="{% url 'course:institute-update' pk=institute.pk %}" class="btn btn-sm btn-outline-primary">✏️ {% trans "Edit" %}</a>
+                <a href="{% url 'course:institute-delete' pk=institute.pk %}" class="btn btn-sm btn-outline-danger">🗑️</a>{% endif %}
+                <a href="{% url 'course:institute-list' %}" class="btn btn-sm btn-outline-secondary">🏛️ {% trans "Institutes" %}</a>
+            </div>
+        </div>
+        <div class="p54-card">
+            <div class="p54-kv">
+                <div><b>{{ courses|length }}</b>{% trans "courses" %}</div>
+                <div><b>{{ institute.institute_exams_generated }}</b>{% trans "Exams generated" %}</div>
+                <div><b>{{ institute.institute_exams_corrected }}</b>{% trans "Exams corrected" %}</div>
+                <div><b>{{ institute.institute_questions_corrected }}</b>{% trans "Questions corrected" %}</div>
+            </div>
+        </div>
+        <div class="p54-card">
+            <h6>🎓 {% trans "Courses" %} <span class="p54-n" id="csCount"></span>
+                {% if user.is_staff %}<a href="{% url 'course:course-create' %}" class="btn btn-sm btn-outline-primary ml-auto">➕ {% trans "New course" %}</a>{% endif %}</h6>
+            {% if courses %}
+                <input type="search" class="form-control form-control-sm mb-2" id="csQ" placeholder="{% trans "Search course..." %}">
+                <div class="table-responsive"><table class="p54-tbl" id="csTbl">
+                    <thead><tr><th data-sort>{% trans "Course" %} ↕</th><th data-sort>{% trans "Code" %} ↕</th><th data-sort>{% trans "Disciplines" %} ↕</th><th>{% trans "Coordinators" %}</th><th></th></tr></thead>
+                    <tbody>{% for c in courses %}
+                        <tr><td><a href="{% url 'course:course-detail' pk=c.pk %}"><b>{{ c.course_name }}</b></a></td><td class="text-muted">{{ c.course_code }}</td><td>{{ c.n_d }}</td>
+                            <td class="text-muted small">{% for u in c.course_coords.all %}{{ u.get_full_name|default:u.email }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+                            <td class="act">{% if user.is_staff %}<a class="btn btn-outline-primary" href="{% url 'course:course-update' pk=c.pk %}">✏️</a>{% endif %}</td></tr>
+                    {% endfor %}</tbody>
+                </table></div>
+            {% else %}<div class="p54-empty">{% trans "No course in this institute yet." %}</div>{% endif %}
+        </div>
+    </div>
+    <script>(function ($) { if ($('#csTbl').length) P54.table('#csTbl', '#csQ', '#csCount'); })(window.jQuery);</script>
+{% endblock %}

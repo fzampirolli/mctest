@@ -1,0 +1,41 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% block content %}
+    {% include "_page54.html" %}
+    <div class="container p54 mb-5">
+        <div class="p54-head">
+            <div>
+                <h4>🎓 {{ student.student_name }}</h4>
+                <div class="p54-crumb"><span class="c">🆔 {{ student.student_ID }}</span><span class="c">✉️ {{ student.student_email }}</span></div>
+            </div>
+            <div class="p54-hact">
+                <a href="{% url 'student:student-update' pk=student.pk %}" class="btn btn-sm btn-outline-primary">✏️ {% trans "Edit" %}</a>
+                {% if user.is_staff %}<a href="{% url 'student:student-delete' pk=student.pk %}" class="btn btn-sm btn-outline-danger">🗑️</a>{% endif %}
+                <a href="{% url 'student:student-list' %}" class="btn btn-sm btn-outline-secondary">🎓 {% trans "My students" %}</a>
+            </div>
+        </div>
+        <div class="p54-card">
+            <h6>👥 {% trans "Classrooms" %} <span class="p54-n">{{ rooms|length }}</span></h6>
+            {% if rooms %}
+                <div class="table-responsive"><table class="p54-tbl">
+                    <thead><tr><th>{% trans "Classroom" %}</th><th>{% trans "Discipline" %}</th><th>{% trans "Period" %}</th></tr></thead>
+                    <tbody>{% for classroom in rooms %}
+                        <tr><td><a href="{% url 'course:classroom-detail' pk=classroom.pk %}"><b>{{ classroom.classroom_code }}</b></a></td>
+                            <td>{{ classroom.discipline.discipline_name }}</td><td>{{ classroom.classroom_days }} {% include "classroom/_validity.html" %}</td></tr>
+                    {% endfor %}</tbody>
+                </table></div>
+            {% else %}<div class="p54-empty">{% trans "This student is in none of your classrooms." %}</div>{% endif %}
+        </div>
+        <div class="p54-card">
+            <h6>✅ {% trans "Corrected exams" %} <span class="p54-n">{{ results|length }}</span></h6>
+            {% if results %}
+                <div class="table-responsive"><table class="p54-tbl">
+                    <thead><tr><th>{% trans "Exam" %}</th><th>{% trans "Date" %}</th><th>{% trans "Grade" %}</th></tr></thead>
+                    <tbody>{% for r in results %}
+                        <tr><td>{{ r.exam.exam_name }} <small class="text-muted">#{{ r.exam.pk }}</small></td><td>{{ r.exam.exam_hour|date:"d/m/Y"|default:"—" }}</td><td><b>{{ r.grade|default:"—" }}</b></td></tr>
+                    {% endfor %}</tbody>
+                </table></div>
+            {% else %}<div class="p54-empty">{% trans "No corrected exam yet." %}</div>{% endif %}
+        </div>
+    </div>
+{% endblock %}

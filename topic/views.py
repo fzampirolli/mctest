@@ -47,6 +47,7 @@ from django.views.decorators.csrf import csrf_exempt
 from language_tool_python import LanguageTool
 import autopep8
 from django.contrib import messages
+from main.ui_version import UI54Mixin, is53, f54
 import datetime
 
 
@@ -761,9 +762,34 @@ def ImportQuestionsImage(request):
 
 
 #######################################################################
-class TopicListView(LoginRequiredMixin, generic.ListView):
+def _can_coord_topic(user, topic):
+    return user.is_superuser or topic.discipline.filter(discipline_coords=user).exists()
+
+
+def _topic_rows(user):
+    from django.db.models import Count, Q as _Q
+    ts = (Topic.objects.filter(_Q(discipline__discipline_profs=user) | _Q(discipline__discipline_coords=user)).distinct()
+          .prefetch_related('discipline__discipline_coords').annotate(n_q=Count('questions2', distinct=True),
+          n_mine=Count('questions2', filter=_Q(questions2__question_who_created=user), distinct=True)).order_by())
+    out = []
+    for t in ts:
+        for d in t.discipline.all():
+            out.append({'id': t.pk, 'text': t.topic_text, 'desc': t.topic_description or '', 'q': t.n_q, 'mine': t.n_mine,
+                        'disc': d.discipline_name, 'disc_code': d.discipline_code, 'disc_id': d.pk,
+                        'coord': user.is_superuser or user in d.discipline_coords.all()})
+    return out
+
+
+class TopicListView(UI54Mixin, LoginRequiredMixin, generic.ListView):
     model = Topic
     fields = '__all__'
+    template_name_54 = 'topic/topic_list_54.html'
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        if not is53(self.request):
+            ctx['rows'] = _topic_rows(self.request.user)
+        return ctx
 
     # paginate_by = 10
 
@@ -780,12 +806,39 @@ class TopicListView(LoginRequiredMixin, generic.ListView):
         return (t1 | t2).order_by('topic_text').distinct()
 
 
-class TopicUpdate(LoginRequiredMixin, generic.UpdateView):
+class _TopicForm54:
+    """5.4: erros (nome repetido, não é coordenador) aparecem no próprio formulário, não numa página de erro"""
+    def _err(self, form, field, msg):
+        if is53(self.request):
+            messages.error(self.request, msg)
+            return render(self.request, 'exam/exam_errors.html', {})
+        form.add_error(field, msg)
+        return self.form_invalid(form)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        o = getattr(self, 'object', None)
+        ctx['f54'] = f54(ctx['form'], icon='✏️' if o else '➕',
+                         title=(_('Edit topic') + ' ' + o.topic_text) if o else _('New topic'),
+                         sub=_('Only the coordinator of the discipline creates and edits its topics.'),
+                         back='/topic/topic/%d' % o.pk if o else '/topic/topics/',
+                         save='💾 ' + str(_('Save')) if o else '➕ ' + str(_('Create topic')))
+        return ctx
+
+    def get_success_url(self):
+        if not is53(self.request):
+            messages.success(self.request, _('Saved.'))
+            return '/topic/topic/%d' % self.object.pk
+        return super().get_success_url()
+
+
+class TopicUpdate(UI54Mixin, _TopicForm54, LoginRequiredMixin, generic.UpdateView):
     # model = Topic
     # fields = '__all__'
     form_class = TopicUpdateForm
 
     template_name = 'topic/topic_update.html'
+    template_name_54 = 'form54.html'
 
     def get_form_kwargs(self):
         kwargs = super(TopicUpdate, self).get_form_kwargs()
@@ -802,18 +855,14 @@ class TopicUpdate(LoginRequiredMixin, generic.UpdateView):
         if Topic.objects.filter(topic_text=topic_text).exists() and topic_text != topic_text0:
             # Sugere um nome com prefixo e contador
             suggested_topic_text = f"{discipline_initials}_{topic_count + 1:02d}_{topic_text}"
-            messages.error(
-                self.request,
+            return self._err(form, 'topic_text',
                 _("A topic with the same text already exists. Please consider using a unique name. Suggested name: {}").format(
-                    suggested_topic_text)
-            )
-            return render(self.request, 'exam/exam_errors.html', {})
+                    suggested_topic_text))
 
         d = form.cleaned_data['discipline']
         d_obj = get_object_or_404(Discipline, pk=d[0].pk)
         if not self.request.user in d_obj.discipline_coords.all():
-            messages.error(self.request, _("TopicCreate: the user isn't the coordinator of the discipline"))
-            return render(self.request, 'exam/exam_errors.html', {})
+            return self._err(form, 'discipline', _("TopicCreate: the user isn't the coordinator of the discipline"))
 
         return super(TopicUpdate, self).form_valid(form)
 
@@ -824,21 +873,45 @@ class TopicUpdate(LoginRequiredMixin, generic.UpdateView):
             return Topic.objects.filter(discipline__discipline_profs=self.request.user).distinct()
 
 
-class TopicDetailView(LoginRequiredMixin, generic.DetailView):
+class TopicDetailView(UI54Mixin, LoginRequiredMixin, generic.DetailView):
     model = Topic
     template_name = 'topic/topic_detail.html'
+    template_name_54 = 'topic/topic_detail_54.html'
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        if not is53(self.request):
+            from django.db.models import Count
+            t, u = self.object, self.request.user
+            ds = list(t.discipline.all())
+            ctx['disciplines'] = ds
+            ctx['is_coord'] = _can_coord_topic(u, t)
+            ctx['is_member'] = u.is_superuser or any(u in d.discipline_profs.all() or u in d.discipline_coords.all() for d in ds)
+            qs = list(t.questions2.all().select_related('question_who_created').annotate(n_a=Count('answers2', distinct=True))
+                      .order_by('question_group', 'question_short_description'))
+            for q in qs:
+                q.can_edit = ctx['is_coord'] or q.question_who_created_id == u.pk
+            ctx['questions'] = qs
+        return ctx
 
     def get_queryset(self):
         return Topic.objects.all().distinct()
 
 
-class TopicCreate(LoginRequiredMixin, generic.CreateView):
+class TopicCreate(UI54Mixin, _TopicForm54, LoginRequiredMixin, generic.CreateView):
     form_class = TopicCreateForm
     # model = Topic
     # fields = '__all__'
 
     template_name = 'topic/topic_create.html'
+    template_name_54 = 'form54.html'
     success_url = '/topic/topics'
+
+    def get_initial(self):
+        initial = super().get_initial()
+        if self.request.GET.get('discipline', '').isdigit():
+            initial['discipline'] = [int(self.request.GET['discipline'])]
+        return initial
 
     def get_form_kwargs(self):
         kwargs = super(TopicCreate, self).get_form_kwargs()
@@ -854,18 +927,14 @@ class TopicCreate(LoginRequiredMixin, generic.CreateView):
         if Topic.objects.filter(topic_text=topic_text).exists():
             # Sugere um nome com prefixo e contador
             suggested_topic_text = f"{discipline_initials}_{topic_count + 1:02d}_{topic_text}"
-            messages.error(
-                self.request,
+            return self._err(form, 'topic_text',
                 _("A topic with the same text already exists. Please consider using a unique name. Suggested name: {}").format(
-                    suggested_topic_text)
-            )
-            return render(self.request, 'exam/exam_errors.html', {})
+                    suggested_topic_text))
 
         d = form.cleaned_data['discipline']
         d_obj = get_object_or_404(Discipline, pk=d[0].pk)
         if not self.request.user in d_obj.discipline_coords.all():
-            messages.error(self.request, _("TopicCreate: the user isn't the coordinator of the discipline"))
-            return render(self.request, 'exam/exam_errors.html', {})
+            return self._err(form, 'discipline', _("TopicCreate: the user isn't the coordinator of the discipline"))
 
         return super(TopicCreate, self).form_valid(form)
 
@@ -876,16 +945,29 @@ class TopicCreate(LoginRequiredMixin, generic.CreateView):
             return Topic.objects.filter(discipline__discipline_profs=self.request.user).distinct()
 
 
-class TopicDelete(LoginRequiredMixin, generic.DeleteView):
+class TopicDelete(UI54Mixin, LoginRequiredMixin, generic.DeleteView):
     model = Topic
     template_name = 'topic/topic_confirm_delete.html'
+    template_name_54 = 'delete54.html'
     success_url = '/topic/topics'
 
     def get_queryset(self):
-        if len(Topic.objects.filter(discipline__discipline_coords=self.request.user)):
-            return Topic.objects.filter(discipline__discipline_coords=self.request.user).distinct()
-        if len(Topic.objects.filter(discipline__discipline_profs=self.request.user)):
-            return Topic.objects.filter(discipline__discipline_profs=self.request.user).distinct()
+        # só o coordenador da disciplina apaga o tópico (antes um professor também conseguia: o template só escondia o botão)
+        if self.request.user.is_superuser:
+            return Topic.objects.all()
+        return Topic.objects.filter(discipline__discipline_coords=self.request.user).distinct()
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        t = self.object
+        nq = t.questions2.count()
+        ctx['d54'] = {'icon': '🏷️', 'title': _('Delete topic'), 'name': t.topic_text,
+                      'sub': ', '.join(d.discipline_code for d in t.discipline.all()),
+                      'back': '/topic/topic/%d' % t.pk, 'confirm': t.topic_text,
+                      'stats': [(nq, _('questions'), True)],
+                      'notes': ([(_('ALL questions of this topic are deleted together, including those of other professors, and they leave the exams that use them.'), True)] if nq else
+                                [(_('The topic has no questions.'), False)])}
+        return ctx
 
 
 @login_required
@@ -1762,6 +1844,12 @@ class QuestionCreate(LoginRequiredMixin, generic.CreateView):
         q1 = Question.objects.filter(topic__discipline__discipline_profs=self.request.user)
         q2 = Question.objects.filter(topic__discipline__discipline_coords=self.request.user)
         return (q1 | q2).order_by('question_short_description').distinct()
+
+    def get_initial(self):   # ?topic=<id> (botão ➕ ❓ de Tópicos): já vem escolhido
+        initial = super().get_initial()
+        if self.request.GET.get('topic', '').isdigit():
+            initial['topic'] = int(self.request.GET['topic'])
+        return initial
 
     def _is53(self):
         # o POST da tela nova traz ui=5.4 (o professor pode ter trocado de versão em outra aba)

@@ -1,0 +1,43 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% block content %}
+    {% include "_page54.html" %}
+    <style>.mx-row.cl { grid-template-columns: minmax(220px, 2.2fr) 120px minmax(140px, 1.6fr) auto; } @media (max-width: 860px) { .mx-row.cl { grid-template-columns: 1fr 1fr; } }</style>
+    <div class="container mx-wrap mb-5">
+        <div class="mx-head">
+            <h4>🎓 {% trans "Courses" %}</h4>
+            {% if user.is_staff %}<a href="{% url 'course:course-create' %}" class="btn btn-primary ml-auto">➕ {% trans "New course" %}</a>{% endif %}
+        </div>
+        {{ rows|json_script:"clData" }}
+        <div class="mx-bar"><input type="search" class="form-control form-control-sm" id="clQ" placeholder="{% trans "Search institute, course, code or coordinator..." %}"><small class="text-muted ml-auto" id="clShown"></small></div>
+        <div id="clList" class="nx-tree"></div>
+        <hr><small class="text-muted">{% trans "Only admin can update/create/delete institutes/courses/disciplines" %}</small>
+    </div>
+    <script>
+    (function ($) {
+        var D = JSON.parse(document.getElementById('clData').textContent), E = P54.esc, norm = P54.norm, STAFF = {{ user.is_staff|yesno:"true,false" }};
+        var T = {nd: "{% filter escapejs %}{% trans "{n} disciplines" %}{% endfilter %}", nc: "{% filter escapejs %}{% trans "{n} courses" %}{% endfilter %}",
+                 details: "{% filter escapejs %}{% trans "Details" %}{% endfilter %}", edit: "{% filter escapejs %}{% trans "Edit" %}{% endfilter %}",
+                 noInst: "{% filter escapejs %}{% trans "No institute" %}{% endfilter %}", none: "{% filter escapejs %}{% trans "Nothing found." %}{% endfilter %}"};
+        function hl(t, q) { t = String(t || ''); var i = q ? norm(t).indexOf(q) : -1; return i < 0 ? E(t) : E(t.slice(0, i)) + '<mark>' + E(t.slice(i, i + q.length)) + '</mark>' + E(t.slice(i + q.length)); }
+        function render() {
+            var q = norm($('#clQ').val()), tree = {}, n = {}, h = '';
+            D.forEach(function (c) { if (q && norm([c.name, c.code, c.inst].concat(c.coords).join(' ')).indexOf(q) < 0) return; (tree[c.inst] = tree[c.inst] || []).push(c); n[c.id] = 1; });
+            Object.keys(tree).sort(function (a, b) { return (a === '') - (b === '') || a.localeCompare(b); }).forEach(function (iN) {
+                var cs = tree[iN];
+                h += '<div class="nx-tn l0 open" style="cursor:default">🏛️ ' + hl(iN || T.noInst, q) + '<span class="nx-cnt">' + E(P54.fmt(T.nc, {n: cs.length})) + '</span></div><div class="mx-exams" style="margin-left:30px">' +
+                    cs.map(function (c) {
+                        return '<div class="mx-row cl"><div class="n"><a href="/course/course/' + c.id + '/">' + hl(c.name, q) + '</a><div class="m">#' + c.id + '</div></div>' +
+                            '<div class="m">' + hl(c.code, q) + '</div><div class="m">👑 ' + (c.coords.map(function (x) { return hl(x, q); }).join('<br>') || '—') + '<br>📘 ' + E(P54.fmt(T.nd, {n: c.discs})) + '</div>' +
+                            '<div class="mx-act"><a class="btn btn-outline-info" href="/course/course/' + c.id + '/">ℹ️ ' + E(T.details) + '</a>' +
+                            (STAFF ? '<a class="btn btn-outline-primary" href="/course/course/' + c.id + '/update">✏️ ' + E(T.edit) + '</a><a class="btn btn-outline-danger" href="/course/course/' + c.id + '/delete/">🗑️</a>' : '') + '</div></div>';
+                    }).join('') + '</div>';
+            });
+            $('#clList').html(h || '<div class="mx-empty">' + E(T.none) + '</div>');
+            var tot = {}; D.forEach(function (c) { tot[c.id] = 1; });
+            $('#clShown').text(Object.keys(n).length + ' / ' + Object.keys(tot).length);
+        }
+        $('#clQ').on('input', render); render(); $('#clQ').focus();
+    })(window.jQuery);
+    </script>
+{% endblock %}

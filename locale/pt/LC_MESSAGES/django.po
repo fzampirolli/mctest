@@ -8451,3 +8451,168 @@ msgstr "Disciplina criada."
 
 msgid "my disciplines"
 msgstr "minhas"
+
+msgid "Advanced"
+msgstr "Avançado"
+
+msgid "To confirm, type"
+msgstr "Para confirmar, digite"
+
+msgid "New institute"
+msgstr "Novo instituto"
+
+msgid "Search institute, code or site..."
+msgstr "Buscar instituto, código ou site..."
+
+msgid "courses"
+msgstr "cursos"
+
+msgid "There is no institute registered yet."
+msgstr "Ainda não há instituto cadastrado."
+
+msgid "New course"
+msgstr "Novo curso"
+
+msgid "No course in this institute yet."
+msgstr "Nenhum curso neste instituto ainda."
+
+msgid "Search institute, course, code or coordinator..."
+msgstr "Buscar instituto, curso, código ou coordenador..."
+
+msgid "{n} courses"
+msgstr "{n} cursos"
+
+msgid "No institute"
+msgstr "Sem instituto"
+
+msgid "Search discipline, code or coordinator..."
+msgstr "Buscar disciplina, código ou coordenador..."
+
+msgid "No discipline in this course yet."
+msgstr "Nenhuma disciplina neste curso ainda."
+
+msgid "My students"
+msgstr "Meus alunos"
+
+msgid "The students of your classrooms (and of the disciplines you teach or coordinate). To include students, open the classroom."
+msgstr "Os alunos das suas turmas (e das disciplinas em que você é professor ou coordenador). Para incluir alunos, abra a turma."
+
+msgid "Search student by ID, name, e-mail or classroom..."
+msgstr "Buscar aluno por RA, nome, e-mail ou turma..."
+
+msgid "This student is in none of your classrooms."
+msgstr "Este aluno não está em nenhuma das suas turmas."
+
+msgid "Corrected exams"
+msgstr "Exames corrigidos"
+
+msgid "Grade"
+msgstr "Nota"
+
+msgid "No corrected exam yet."
+msgstr "Nenhum exame corrigido ainda."
+
+msgid "Search discipline, topic or description..."
+msgstr "Buscar disciplina, tópico ou descrição..."
+
+msgid "Only the coordinator of the discipline creates and edits its topics."
+msgstr "Só o coordenador da disciplina cria e edita os tópicos dela."
+
+msgid "{n} mine"
+msgstr "{n} minhas"
+
+msgid "New question in this topic"
+msgstr "Nova questão neste tópico"
+
+msgid "New topic in this discipline"
+msgstr "Novo tópico nesta disciplina"
+
+msgid "You have no topics yet: topics belong to the disciplines where you teach."
+msgstr "Você ainda não tem tópicos: os tópicos pertencem às disciplinas em que você leciona."
+
+msgid "New question"
+msgstr "Nova questão"
+
+msgid "Search question, group or author..."
+msgstr "Buscar questão, grupo ou autor..."
+
+msgid "No question in this topic yet."
+msgstr "Nenhuma questão neste tópico ainda."
+
+msgid "The student is the same in all classrooms: a change here appears in all of them."
+msgstr "O aluno é o mesmo em todas as turmas: uma alteração aqui aparece em todas elas."
+
+msgid "Registration number (RA). It is printed in the answer sheet and read in the correction."
+msgstr "Número de matrícula (RA). Vai impresso na folha de respostas e é lido na correção."
+
+msgid "Saved."
+msgstr "Salvo."
+
+msgid "Delete student"
+msgstr "Apagar aluno"
+
+msgid "corrected exams"
+msgstr "exames corrigidos"
+
+msgid "The student leaves all classrooms."
+msgstr "O aluno sai de todas as turmas."
+
+msgid "The grades and answers of the corrected exams of this student are deleted too."
+msgstr "As notas e respostas dos exames corrigidos deste aluno também são apagadas."
+
+msgid "To take the student out of only one classroom, use Remove in the classroom."
+msgstr "Para tirar o aluno de uma turma só, use Remover na turma."
+
+msgid "Edit topic"
+msgstr "Editar tópico"
+
+msgid "Create topic"
+msgstr "Criar tópico"
+
+msgid "Delete topic"
+msgstr "Apagar tópico"
+
+msgid "ALL questions of this topic are deleted together, including those of other professors, and they leave the exams that use them."
+msgstr "TODAS as questões deste tópico são apagadas junto, inclusive as de outros professores, e saem dos exames que as usam."
+
+msgid "The topic has no questions."
+msgstr "O tópico não tem questões."
+
+msgid "1 line with a problem (in red): fix it in the file or it will be skipped."
+msgstr "1 linha com problema (em vermelho): corrija no arquivo ou ela será ignorada."
+
+msgid "1 line read"
+msgstr "1 linha lida"
+
+msgid "the same in the whole file"
+msgstr "o mesmo no arquivo todo"
+
+msgid "Edit institute"
+msgstr "Editar instituto"
+
+msgid "Create institute"
+msgstr "Criar instituto"
+
+msgid "Name of the logo image file used in the PDF header."
+msgstr "Nome do arquivo da imagem do logotipo usada no cabeçalho do PDF."
+
+msgid "Address without http://, for example www.ufabc.edu.br"
+msgstr "Endereço sem http://, por exemplo www.ufabc.edu.br"
+
+msgid "Delete institute"
+msgstr "Apagar instituto"
+
+msgid "Courses and disciplines are not deleted: they only stop being linked to this institute."
+msgstr "Cursos e disciplinas não são apagados: só deixam de estar ligados a este instituto."
+
+msgid "Edit course"
+msgstr "Editar curso"
+
+msgid "Create course"
+msgstr "Criar curso"
+
+msgid "Delete course"
+msgstr "Apagar curso"
+
+msgid "Disciplines are not deleted: they only stop being linked to this course."
+msgstr "As disciplinas não são apagadas: só deixam de estar ligadas a este curso."

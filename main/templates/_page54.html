@@ -100,6 +100,8 @@ window.P54 = (function ($) {
         leave: "{% filter escapejs %}{% trans "There are unsaved changes. Leave anyway?" %}{% endfilter %}",
         rows: "{% filter escapejs %}{% trans "{n} lines read" %}{% endfilter %}",
         badRows: "{% filter escapejs %}{% trans "{n} lines with problems (in red): fix them in the file or they will be skipped." %}{% endfilter %}",
+        badRow: "{% filter escapejs %}{% trans "1 line with a problem (in red): fix it in the file or it will be skipped." %}{% endfilter %}",
+        row: "{% filter escapejs %}{% trans "1 line read" %}{% endfilter %}",
         sep: "{% filter escapejs %}{% trans "separator" %}{% endfilter %}",
         enc: "{% filter escapejs %}{% trans "encoding" %}{% endfilter %}",
         firstRows: "{% filter escapejs %}{% trans "first lines" %}{% endfilter %}"
@@ -224,12 +226,14 @@ window.P54 = (function ($) {
                 try { text = new TextDecoder('utf-8', {fatal: true}).decode(buf); }
                 catch (e) { text = new TextDecoder('iso-8859-1').decode(buf); enc = 'Latin-1'; }
                 var lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(function (l) { return l.trim(); });
-                var sep = (lines[0] || '').split(';').length >= (lines[0] || '').split(',').length ? ';' : ',';
+                // um separador para o arquivo todo, como o csv.Sniffer do servidor: o que mais divide as linhas igualmente
+                function score(c) { var n = lines.slice(0, 30).map(function (l) { return l.split(c).length; }); return n.filter(function (k) { return k >= 3 && k === n[0]; }).length; }
+                var sep = score(';') >= score(',') ? ';' : ',';
                 var rows = lines.map(function (l) { return l.split(sep).map(function (c) { return c.trim(); }); });
                 if (opt.header && rows.length && opt.header(rows[0])) rows.shift();
                 var bad = rows.filter(function (r) { return !opt.check(r); }).length;
-                var h = '<b>' + esc(fmt(T.rows, {n: rows.length})) + '</b> · ' + esc(T.sep) + ' <code>' + sep + '</code> · ' + esc(T.enc) + ' ' + enc;
-                if (bad) h += '<div class="p54-errs">⚠️ ' + esc(fmt(T.badRows, {n: bad})) + '</div>';
+                var h = '<b>' + esc(rows.length === 1 ? T.row : fmt(T.rows, {n: rows.length})) + '</b> · ' + esc(T.sep) + ' <code>' + sep + '</code> · ' + esc(T.enc) + ' ' + enc;
+                if (bad) h += '<div class="p54-errs">⚠️ ' + esc(bad === 1 ? T.badRow : fmt(T.badRows, {n: bad})) + '</div>';
                 h += '<div class="table-responsive"><table class="table table-sm table-bordered"><tbody>' + rows.slice(0, 8).map(function (r) {
                     var ok = opt.check(r);
                     return '<tr>' + r.map(function (c) { return '<td' + (ok ? '' : ' class="bad"') + '>' + esc(c) + '</td>'; }).join('') + '</tr>';

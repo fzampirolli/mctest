@@ -35,6 +35,9 @@ def _target(item, d):
     if item == 'turma':
         c = Classroom.objects.filter(discipline=d, classroom_code='DEMO-A1').first()
         return c and ('/course/classroom/%d/update' % c.pk, c.classroom_code)
+    if item == 'novo-exame':   # assistente Novo exame com a turma da demonstração já marcada
+        c = Classroom.objects.filter(discipline=d, classroom_code='DEMO-A1').first()
+        return c and ('/exam/exam/create/?room=%d' % c.pk, c.classroom_code)
     if item == 'topico':
         t = Topic.objects.filter(discipline=d).order_by('pk').first()
         return t and ('/topic/topic/%d' % t.pk, t.topic_text)

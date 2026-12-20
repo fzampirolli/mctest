@@ -33,7 +33,7 @@ from datetime import datetime
 from django.utils.translation import gettext_lazy as _
 from django.views import generic
 from django.http import JsonResponse
-from main.ui_version import UI54Mixin, is53
+from main.ui_version import UI54Mixin, is53, f54
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.contrib.auth.models import Group
 from django.contrib.auth import get_user_model
@@ -726,61 +726,227 @@ class LoanedClassroomByUserListView(LoginRequiredMixin, generic.ListView):
 # IMPORTANTE: Adicionado LoginRequiredMixin para segurança
 #########################################################################
 
-class InstituteListView(generic.ListView):
+_INST_FIELDS = ['institute_name', 'institute_code', 'institute_logo', 'institute_url', 'institute_exams_generated',
+                'institute_exams_corrected', 'institute_questions_corrected']
+_INST_ADV = ['institute_exams_generated', 'institute_exams_corrected', 'institute_questions_corrected']
+
+
+class _StaffOnly:
+    """criar/editar/apagar instituto e curso: só staff (os templates já só mostravam o formulário para staff)"""
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and not request.user.is_staff:
+            if is53(request):
+                return super().dispatch(request, *args, **kwargs)   # 5.3: o template mostra o aviso
+            messages.error(request, _('Only admin can update/create/delete institutes/courses/disciplines'))
+            return HttpResponseRedirect(self.denied_url)
+        return super().dispatch(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        if not request.user.is_staff:
+            return HttpResponseRedirect(self.denied_url)
+        return super().post(request, *args, **kwargs)
+
+
+def _institute_rows():
+    from django.db.models import Count
+    out = []
+    for i in (Institute.objects.all().prefetch_related('courses2__disciples2', 'institute_coords')
+              .annotate(n_courses=Count('courses2', distinct=True)).order_by('institute_name')):
+        discs = {d.pk for c in i.courses2.all() for d in c.disciples2.all()}
+        out.append({'id': i.pk, 'name': i.institute_name, 'code': i.institute_code, 'url': i.institute_url or '',
+                    'logo': i.institute_logo or '', 'courses': i.n_courses, 'discs': len(discs),
+                    'gen': i.institute_exams_generated, 'corr': i.institute_exams_corrected,
+                    'qcorr': i.institute_questions_corrected,
+                    'coords': [(u.get_full_name() or u.email) for u in i.institute_coords.all()][:4]})
+    return out
+
+
+class InstituteListView(UI54Mixin, generic.ListView):
     model = Institute
     template_name = 'institute/institute_list.html'
+    template_name_54 = 'institute/institute_list_54.html'
 
-class InstituteDetailView(generic.DetailView):
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        if not is53(self.request):
+            ctx['rows'] = _institute_rows()
+        return ctx
+
+
+class InstituteDetailView(UI54Mixin, generic.DetailView):
     model = Institute
     template_name = 'institute/institute_detail.html'
-    fields = ['institute_name', 'institute_code', 'institute_logo', 'institute_url', 'institute_exams_generated', 'institute_exams_corrected', 'institute_questions_corrected']
+    template_name_54 = 'institute/institute_detail_54.html'
+    fields = _INST_FIELDS
 
-class InstituteUpdate(LoginRequiredMixin, UpdateView):
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        if not is53(self.request):
+            from django.db.models import Count
+            ctx['courses'] = (self.object.courses2.all().annotate(n_d=Count('disciples2', distinct=True))
+                              .prefetch_related('course_coords').order_by('course_name'))
+        return ctx
+
+
+class _InstituteForm54:
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        o = getattr(self, 'object', None)
+        ctx['f54'] = f54(ctx['form'], icon='✏️' if o else '➕',
+                         title=(_('Edit institute') + ' ' + o.institute_name) if o else _('New institute'),
+                         back='/course/institute/%d/' % o.pk if o else '/course/institutes/',
+                         save='💾 ' + str(_('Save')) if o else '➕ ' + str(_('Create institute')),
+                         advanced=_INST_ADV,
+                         help={'institute_logo': _('Name of the logo image file used in the PDF header.'),
+                               'institute_url': _('Address without http://, for example www.ufabc.edu.br')},
+                         deny='' if self.request.user.is_staff else _('Only admin can update/create/delete institutes/courses/disciplines'))
+        return ctx
+
+    def get_success_url(self):
+        if not is53(self.request):
+            messages.success(self.request, _('Saved.'))
+            return '/course/institute/%d/' % self.object.pk
+        return super().get_success_url()
+
+
+class InstituteUpdate(UI54Mixin, _InstituteForm54, LoginRequiredMixin, _StaffOnly, UpdateView):
     model = Institute
     template_name = 'institute/institute_update.html'
-    fields = ['institute_name', 'institute_code', 'institute_logo', 'institute_url', 'institute_exams_generated', 'institute_exams_corrected', 'institute_questions_corrected']
+    template_name_54 = 'form54.html'
+    fields = _INST_FIELDS
     success_url = '/course/institutes'
+    denied_url = '/course/institutes/'
 
-class InstituteCreate(LoginRequiredMixin, CreateView):
+
+class InstituteCreate(UI54Mixin, _InstituteForm54, LoginRequiredMixin, _StaffOnly, CreateView):
     model = Institute
     template_name = 'institute/institute_create.html'
-    fields = ['institute_name', 'institute_code', 'institute_logo', 'institute_url', 'institute_exams_generated', 'institute_exams_corrected', 'institute_questions_corrected']
+    template_name_54 = 'form54.html'
+    fields = _INST_FIELDS
     success_url = '/course/institutes'
+    denied_url = '/course/institutes/'
 
-class InstituteDelete(LoginRequiredMixin, DeleteView):
+
+class InstituteDelete(UI54Mixin, LoginRequiredMixin, _StaffOnly, DeleteView):
     model = Institute
     template_name = 'institute/institute_confirm_delete.html'
+    template_name_54 = 'delete54.html'
     success_url = '/course/institutes'
+    denied_url = '/course/institutes/'
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        i = self.object
+        nc = i.courses2.count()
+        ctx['d54'] = {'icon': '🏛️', 'title': _('Delete institute'), 'name': i.institute_name, 'sub': i.institute_code,
+                      'back': '/course/institute/%d/' % i.pk, 'confirm': i.institute_code or i.institute_name,
+                      'stats': [(nc, _('courses'), False)],
+                      'notes': [(_('Courses and disciplines are not deleted: they only stop being linked to this institute.'), False)]}
+        return ctx
 
 #########################################################################
 
-class CourseListView(generic.ListView):
+def _course_rows():
+    from django.db.models import Count
+    out = []
+    for c in (Course.objects.all().prefetch_related('institutes', 'course_coords')
+              .annotate(n_d=Count('disciples2', distinct=True)).order_by('course_name')):
+        insts = [i.institute_name for i in c.institutes.all()] or ['']
+        for inst in sorted(insts):
+            out.append({'id': c.pk, 'name': c.course_name, 'code': c.course_code, 'inst': inst, 'discs': c.n_d,
+                        'coords': [(u.get_full_name() or u.email) for u in c.course_coords.all()][:4]})
+    return out
+
+
+class CourseListView(UI54Mixin, generic.ListView):
     model = Course
     template_name = 'course/course_list.html'
+    template_name_54 = 'course/course_list_54.html'
+
     def get_queryset(self):
+        if not is53(self.request):
+            return Course.objects.none()
         return Course.objects.all().order_by('course_name').distinct()
 
-class CourseDetailView(generic.DetailView):
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        if not is53(self.request):
+            ctx['rows'] = _course_rows()
+        return ctx
+
+
+class CourseDetailView(UI54Mixin, generic.DetailView):
     model = Course
     fields = ['institutes', 'course_name', 'course_code']
     template_name = 'course/course_detail.html'
+    template_name_54 = 'course/course_detail_54.html'
 
-class CourseUpdate(LoginRequiredMixin, UpdateView):
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        if not is53(self.request):
+            from django.db.models import Count
+            u = self.request.user
+            ds = list(self.object.disciples2.all().prefetch_related('discipline_coords')
+                      .annotate(n_r=Count('classrooms2', distinct=True), n_t=Count('topics2', distinct=True))
+                      .order_by('discipline_name'))
+            for d in ds:
+                d.can_edit = u.is_authenticated and (u.is_superuser or u in d.discipline_coords.all())
+            ctx['disciplines'] = ds
+        return ctx
+
+
+class _CourseForm54:
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        o = getattr(self, 'object', None)
+        ctx['f54'] = f54(ctx['form'], icon='✏️' if o else '➕',
+                         title=(_('Edit course') + ' ' + o.course_name) if o else _('New course'),
+                         back='/course/course/%d/' % o.pk if o else '/course/courses/',
+                         save='💾 ' + str(_('Save')) if o else '➕ ' + str(_('Create course')),
+                         deny='' if self.request.user.is_staff else _('Only admin can update/create/delete institutes/courses/disciplines'))
+        return ctx
+
+    def get_success_url(self):
+        if not is53(self.request):
+            messages.success(self.request, _('Saved.'))
+            return '/course/course/%d/' % self.object.pk
+        return super().get_success_url()
+
+
+class CourseUpdate(UI54Mixin, _CourseForm54, LoginRequiredMixin, _StaffOnly, UpdateView):
     model = Course
     fields = ['institutes', 'course_name', 'course_code']
     template_name = 'course/course_update.html'
+    template_name_54 = 'form54.html'
     success_url = '/course/courses'
+    denied_url = '/course/courses/'
 
-class CourseCreate(LoginRequiredMixin, CreateView):
+
+class CourseCreate(UI54Mixin, _CourseForm54, LoginRequiredMixin, _StaffOnly, CreateView):
     model = Course
     fields = ['institutes', 'course_name', 'course_code']
     template_name = 'course/course_create.html'
+    template_name_54 = 'form54.html'
     success_url = '/course/courses'
+    denied_url = '/course/courses/'
 
-class CourseDelete(LoginRequiredMixin, DeleteView):
+
+class CourseDelete(UI54Mixin, LoginRequiredMixin, _StaffOnly, DeleteView):
     model = Course
     template_name = 'course/course_confirm_delete.html'
+    template_name_54 = 'delete54.html'
     success_url = '/course/courses'
+    denied_url = '/course/courses/'
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        c = self.object
+        nd = c.disciples2.count()
+        ctx['d54'] = {'icon': '🎓', 'title': _('Delete course'), 'name': c.course_name, 'sub': c.course_code,
+                      'back': '/course/course/%d/' % c.pk, 'confirm': c.course_code or c.course_name,
+                      'stats': [(nd, _('disciplines'), False)],
+                      'notes': [(_('Disciplines are not deleted: they only stop being linked to this course.'), False)]}
+        return ctx
 
 #########################################################################
 

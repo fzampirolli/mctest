@@ -1,0 +1,43 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% comment %}Confirmação 5.4 genérica para apagar. A view passa d54: icon, title, name, sub, back,
+  stats [(número, rótulo, perigo?)], notes [(texto, perigo?)], confirm (texto a digitar; vazio = sem digitação), deny.{% endcomment %}
+{% block content %}
+    {% include "_page54.html" %}
+    <div class="container p54 mb-5" style="max-width:760px">
+        <div class="p54-head"><h4>🗑️ {{ d54.title }}</h4></div>
+        {% if d54.deny %}
+            <div class="p54-card p54-empty">🔒 {{ d54.deny }}</div>
+        {% else %}
+            <div class="p54-card">
+                <h5 class="mb-1">{{ d54.icon }} {{ d54.name }} {% if d54.sub %}<small class="text-muted">{{ d54.sub }}</small>{% endif %}</h5>
+                {% if d54.stats %}<div class="p54-kv mt-3">{% for n, label, danger in d54.stats %}<div><b class="{% if danger and n %}text-danger{% endif %}">{{ n }}</b>{{ label }}</div>{% endfor %}</div>{% endif %}
+                <ul class="small mt-3 mb-0 pl-3">
+                    {% for text, danger in d54.notes %}<li class="{% if danger %}text-danger font-weight-bold{% endif %}">{{ text }}</li>{% endfor %}
+                    <li>{% trans "This cannot be undone." %}</li>
+                </ul>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                {% if d54.confirm %}
+                    <div class="p54-card">
+                        <label class="small mb-1" for="d54Confirm">{% trans "To confirm, type" %}: <code>{{ d54.confirm }}</code></label>
+                        <input class="form-control" id="d54Confirm" autocomplete="off">
+                    </div>
+                {% endif %}
+                <div class="p54-save">
+                    <a href="{{ d54.back }}" class="btn btn-outline-secondary">← {% trans "Cancel" %}</a>
+                    <button class="btn btn-danger ml-auto px-4" id="d54Go"{% if d54.confirm %} disabled{% endif %}>🗑️ {% trans "Delete" %}</button>
+                </div>
+            </form>
+            {{ d54.confirm|default:""|json_script:"d54Want" }}
+            <script>
+            (function ($) {
+                var want = JSON.parse(document.getElementById('d54Want').textContent).trim().toLowerCase();
+                if (!want) return;
+                $('#d54Confirm').on('input', function () { $('#d54Go').prop('disabled', this.value.trim().toLowerCase() !== want); }).focus();
+            })(window.jQuery);
+            </script>
+        {% endif %}
+    </div>
+{% endblock %}

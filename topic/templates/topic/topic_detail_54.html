@@ -1,0 +1,45 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% block content %}
+    {% include "_page54.html" %}
+    <div class="container p54 mb-5">
+        <div class="p54-head">
+            <div>
+                <h4>🏷️ {{ topic.topic_text }}</h4>
+                <div class="p54-crumb">{% for d in disciplines %}<a href="{% url 'course:discipline-detail' pk=d.pk %}">📘 {{ d.discipline_name }}</a>{% endfor %}</div>
+                {% if topic.topic_description %}<div class="p54-sub mt-1">{{ topic.topic_description }}</div>{% endif %}
+            </div>
+            <div class="p54-hact">
+                {% if is_member %}<a href="/topic/question/create/?topic={{ topic.pk }}" class="btn btn-sm btn-outline-success">➕ {% trans "New question" %}</a>
+                <form action="{% url 'topic:topic-create-PDF' pk=topic.id %}" method="post" target="_blank" class="d-inline">{% csrf_token %}
+                    <button class="btn btn-sm btn-outline-info" title="{% trans "View all questions in this topic in PDF format, sorted by similarity" %}">📄 PDF</button></form>{% endif %}
+                {% if is_coord %}<a href="{% url 'topic:topic-update' pk=topic.pk %}" class="btn btn-sm btn-outline-primary">✏️ {% trans "Edit" %}</a>
+                <a href="{% url 'topic:topic-delete' pk=topic.pk %}" class="btn btn-sm btn-outline-danger">🗑️</a>{% endif %}
+                <a href="{% url 'topic:topic-list' %}" class="btn btn-sm btn-outline-secondary">🏷️ {% trans "Topics" %}</a>
+            </div>
+        </div>
+        {% if is_member %}
+        <div class="p54-card">
+            <h6>❓ {% trans "Questions" %} <span class="p54-n" id="qCount"></span></h6>
+            {% if questions %}
+                <input type="search" class="form-control form-control-sm mb-2" id="qQ" placeholder="{% trans "Search question, group or author..." %}">
+                <div class="table-responsive"><table class="p54-tbl" id="qTbl">
+                    <thead><tr><th data-sort># ↕</th><th data-sort>{% trans "Question" %} ↕</th><th data-sort>{% trans "Type" %} ↕</th><th data-sort>{% trans "Group" %} ↕</th><th data-sort>{% trans "Difficulty" %} ↕</th><th data-sort>{% trans "Author" %} ↕</th><th></th></tr></thead>
+                    <tbody>{% for q in questions %}
+                        <tr><td class="text-muted">{{ q.pk }}</td>
+                            <td><a href="{% url 'topic:question-detail' pk=q.pk %}">{{ q.question_short_description }}</a>{% if q.question_parametric == 'yes' %} <span class="mx-tag" title="{% trans "Parametric" %}">🎲</span>{% endif %}</td>
+                            <td>{{ q.question_type }}{% if q.question_type == 'QM' %} <small class="text-muted">({{ q.n_a }})</small>{% endif %}</td>
+                            <td class="text-muted">{{ q.question_group|default:"—" }}</td>
+                            <td>{{ q.question_difficulty }}</td>
+                            <td class="text-muted small">{{ q.question_who_created.get_full_name|default:q.question_who_created.email|default:"—" }}</td>
+                            <td class="act">{% if q.can_edit %}<a class="btn btn-outline-primary" href="/topic/question/{{ q.pk }}/update/?version=5.4">✏️</a>{% endif %}</td></tr>
+                    {% endfor %}</tbody>
+                </table></div>
+            {% else %}<div class="p54-empty">{% trans "No question in this topic yet." %} <a href="/topic/question/create/?topic={{ topic.pk }}">➕ {% trans "Create the first one" %}</a></div>{% endif %}
+        </div>
+        {% else %}
+            <div class="p54-card p54-empty">🔒 {% trans "Only teacher registered in a discipline" %}</div>
+        {% endif %}
+    </div>
+    <script>(function ($) { if ($('#qTbl').length) P54.table('#qTbl', '#qQ', '#qCount'); })(window.jQuery);</script>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% load widget_tweaks %}
+{% comment %}Formulário 5.4 genérico (criar/editar instituto, curso, aluno, tópico). A view passa f54:
+  icon, title, sub, back, save, crumb [(rótulo, url)], wide [campos de linha inteira], advanced [campos recolhidos],
+  help {campo: texto}, deny (texto: sem permissão; não mostra o formulário).{% endcomment %}
+{% block content %}
+    {% include "_page54.html" %}
+    <div class="container p54 mb-5" style="max-width:900px">
+        <div class="p54-head">
+            <div>
+                <h4>{{ f54.icon }} {{ f54.title }}</h4>
+                {% if f54.sub %}<div class="p54-sub">{{ f54.sub }}</div>{% endif %}
+                {% if f54.crumb %}<div class="p54-crumb">{% for label, url in f54.crumb %}{% if url %}<a href="{{ url }}">{{ label }}</a>{% else %}<span class="c">{{ label }}</span>{% endif %}{% if not forloop.last %}›{% endif %}{% endfor %}</div>{% endif %}
+            </div>
+            <div class="p54-hact">{% for label, url, cls in f54.actions %}<a href="{{ url }}" class="btn btn-sm {{ cls|default:'btn-outline-secondary' }}">{{ label }}</a>{% endfor %}</div>
+        </div>
+        {% if f54.deny %}
+            <div class="p54-card p54-empty">🔒 {{ f54.deny }}</div>
+        {% else %}
+            {% if form.non_field_errors %}<div class="alert alert-danger mt-3">{{ form.non_field_errors }}</div>{% endif %}
+            <form method="post" id="f54Form" novalidate>
+                {% csrf_token %}
+                <div class="p54-card">
+                    <div class="p54-grid">
+                        {% for field in form %}{% if field.name not in f54.advanced %}
+                            <div class="p54-f{% if field.errors %} has-err{% endif %}"{% if field.name in f54.wide %} style="grid-column: 1 / -1"{% endif %}>
+                                <label for="{{ field.id_for_label }}">{{ field.label }}{% for k, v in f54.help.items %}{% if k == field.name %} <span class="p54-help" title="{{ v }}">ⓘ</span>{% endif %}{% endfor %}</label>
+                                {% if field.field.widget.template_name == 'django/forms/widgets/textarea.html' %}{% render_field field class+="form-control" rows="3" %}{% else %}{% render_field field class+="form-control" %}{% endif %}
+                                {% if field.help_text and not field.field.widget.allow_multiple_selected %}<div class="p54-hint">{{ field.help_text }}</div>{% endif %}
+                                {% for e in field.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                            </div>
+                        {% endif %}{% endfor %}
+                    </div>
+                </div>
+                {% if f54.advanced %}
+                    <details class="p54-card" {% for field in form %}{% if field.name in f54.advanced and field.errors %}open{% endif %}{% endfor %}>
+                        <summary class="font-weight-bold">⚙️ {% trans "Advanced" %}</summary>
+                        <div class="p54-grid mt-3">
+                            {% for field in form %}{% if field.name in f54.advanced %}
+                                <div class="p54-f{% if field.errors %} has-err{% endif %}">
+                                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                    {% render_field field class+="form-control" %}
+                                    {% for e in field.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                                </div>
+                            {% endif %}{% endfor %}
+                        </div>
+                    </details>
+                {% endif %}
+                <div class="p54-save" id="f54Save">
+                    <a href="{{ f54.back }}" class="btn btn-outline-secondary">← {% trans "Back" %}</a>
+                    <span class="p54-dirty">● {% trans "unsaved changes" %}</span>
+                    <span class="ml-auto p54-kbd">Ctrl+S</span>
+                    <button class="btn btn-primary px-4">{{ f54.save }}</button>
+                </div>
+            </form>
+        {% endif %}
+    </div>
+    <script>
+    (function ($) {
+        var form = document.getElementById('f54Form'); if (!form) return;
+        $(form).find('select[multiple]').each(function () { P54.picker(this); });
+        P54.dirty(form, '#f54Save');
+        var $first = $(form).find('.has-err .form-control').first();
+        ($first.length ? $first : $(form).find('input.form-control:visible').first()).focus();
+    })(window.jQuery);
+    </script>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% block content %}
+    {% include "_page54.html" %}
+    <style>
+        .in-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 12px; }
+        .in-card { background: #fff; border: 1px solid #e3e6f0; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+        .in-card:hover { border-color: #a9b3f5; box-shadow: 0 2px 10px rgba(102,126,234,.12); }
+        .in-card h6 { margin: 0; font-weight: 700; } .in-card h6 a { color: #2d3748; }
+        .in-card .m { font-size: 12px; color: #8a93a8; }
+        .in-card .in-act { margin-top: auto; display: flex; gap: 4px; flex-wrap: wrap; }
+        .in-card .in-act .btn { font-size: 12px; padding: 2px 8px; }
+        body.dark-mode .in-card { background: #1f2330; border-color: #353b4d; } body.dark-mode .in-card h6 a { color: #e4e6ef; }
+    </style>
+    <div class="container mx-wrap mb-5">
+        <div class="mx-head">
+            <h4>🏛️ {% trans "Institutes" %}</h4>
+            {% if user.is_staff %}<a href="{% url 'course:institute-create' %}" class="btn btn-primary ml-auto">➕ {% trans "New institute" %}</a>{% endif %}
+        </div>
+        <div class="mx-bar"><input type="search" class="form-control form-control-sm" id="inQ" placeholder="{% trans "Search institute, code or site..." %}"><small class="text-muted ml-auto" id="inShown"></small></div>
+        <div class="in-grid" id="inList">
+            {% for i in rows %}
+                <div class="in-card" data-q="{{ i.name }} {{ i.code }} {{ i.url }} {{ i.coords|join:' ' }}">
+                    <h6><a href="{% url 'course:institute-detail' pk=i.id %}">🏛️ {{ i.name }}</a></h6>
+                    <div class="m">{{ i.code }}{% if i.url %} · <a href="http://{{ i.url }}" target="_blank" rel="noopener">{{ i.url }} ↗</a>{% endif %}</div>
+                    <div class="small">🎓 {{ i.courses }} {% trans "courses" %} · 📘 {{ i.discs }} {% trans "disciplines" %}</div>
+                    <div class="m" title="{% trans "Exams generated" %} / {% trans "Exams corrected" %}">📄 {{ i.gen }} · ✅ {{ i.corr }}</div>
+                    <div class="in-act">
+                        <a class="btn btn-outline-info" href="{% url 'course:institute-detail' pk=i.id %}">ℹ️ {% trans "Details" %}</a>
+                        {% if user.is_staff %}<a class="btn btn-outline-primary" href="{% url 'course:institute-update' pk=i.id %}">✏️ {% trans "Edit" %}</a>
+                        <a class="btn btn-outline-danger" href="{% url 'course:institute-delete' pk=i.id %}" title="{% trans "Delete" %}">🗑️</a>{% endif %}
+                    </div>
+                </div>
+            {% empty %}
+                <div class="mx-empty">{% trans "There is no institute registered yet." %}</div>
+            {% endfor %}
+        </div>
+        <hr><small class="text-muted">{% trans "Only admin can update/create/delete institutes/courses/disciplines" %}</small>
+    </div>
+    <script>
+    (function ($) {
+        var $c = $('#inList .in-card');
+        function f() { var q = P54.norm($('#inQ').val()), n = 0; $c.each(function () { var ok = !q || P54.norm($(this).data('q')).indexOf(q) >= 0; $(this).toggle(ok); n += ok; }); $('#inShown').text(n + ' / ' + $c.length); }
+        $('#inQ').on('input', f); f();
+    })(window.jQuery);
+    </script>
+{% endblock %}

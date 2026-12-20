@@ -1,0 +1,43 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% block content %}
+    {% include "_page54.html" %}
+    <div class="container p54 mb-5">
+        <div class="p54-head">
+            <div>
+                <h4>🎓 {{ course.course_name }} <small class="text-muted">{{ course.course_code }}</small></h4>
+                <div class="p54-crumb">{% for i in course.institutes.all %}<a href="{% url 'course:institute-detail' pk=i.pk %}">🏛️ {{ i.institute_name }}</a>{% endfor %}</div>
+            </div>
+            <div class="p54-hact">
+                {% if user.is_staff %}<a href="{% url 'course:course-update' pk=course.pk %}" class="btn btn-sm btn-outline-primary">✏️ {% trans "Edit" %}</a>
+                <a href="{% url 'course:course-delete' pk=course.pk %}" class="btn btn-sm btn-outline-danger">🗑️</a>{% endif %}
+                <a href="{% url 'course:course-list' %}" class="btn btn-sm btn-outline-secondary">🎓 {% trans "Courses" %}</a>
+            </div>
+        </div>
+        <div class="p54-card">
+            <div class="p54-kv">
+                <div><b>{{ disciplines|length }}</b>{% trans "disciplines" %}</div>
+                <div><b>{{ course.course_coords.count }}</b>{% trans "Coordinators" %}</div>
+            </div>
+            <div class="mt-3 small"><b>👑 {% trans "Coordinators" %}:</b>
+                {% for p in course.course_coords.all %}<span class="mx-room" style="border-color:#c3c9e8;background:#f1f3fd;color:#3b46b0">{{ p.get_full_name|default:p.email }}</span>{% empty %}—{% endfor %}</div>
+        </div>
+        <div class="p54-card">
+            <h6>📘 {% trans "Disciplines" %} <span class="p54-n" id="dsCount"></span>
+                {% if user.is_staff %}<a href="{% url 'course:disciplines-create' %}" class="btn btn-sm btn-outline-primary ml-auto">➕ {% trans "New discipline" %}</a>{% endif %}</h6>
+            {% if disciplines %}
+                <input type="search" class="form-control form-control-sm mb-2" id="dsQ" placeholder="{% trans "Search discipline, code or coordinator..." %}">
+                <div class="table-responsive"><table class="p54-tbl" id="dsTbl">
+                    <thead><tr><th data-sort>{% trans "Discipline" %} ↕</th><th data-sort>{% trans "Code" %} ↕</th><th data-sort>{% trans "Classrooms" %} ↕</th><th data-sort>{% trans "Topics" %} ↕</th><th>{% trans "Coordinators" %}</th><th></th></tr></thead>
+                    <tbody>{% for d in disciplines %}
+                        <tr><td><a href="{% url 'course:discipline-detail' pk=d.pk %}"><b>{{ d.discipline_name }}</b></a></td><td class="text-muted">{{ d.discipline_code }}</td><td>{{ d.n_r }}</td><td>{{ d.n_t }}</td>
+                            <td class="text-muted small">{% for u in d.discipline_coords.all %}{{ u.get_full_name|default:u.email }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+                            <td class="act">{% if d.can_edit %}<a class="btn btn-outline-primary" href="{% url 'course:discipline-update' pk=d.pk %}">✏️</a>{% endif %}
+                                {% if user.is_superuser %}<a class="btn btn-outline-danger" href="{% url 'course:discipline-delete' pk=d.pk %}">🗑️</a>{% endif %}</td></tr>
+                    {% endfor %}</tbody>
+                </table></div>
+            {% else %}<div class="p54-empty">{% trans "No discipline in this course yet." %}</div>{% endif %}
+        </div>
+    </div>
+    <script>(function ($) { if ($('#dsTbl').length) P54.table('#dsTbl', '#dsQ', '#dsCount'); })(window.jQuery);</script>
+{% endblock %}

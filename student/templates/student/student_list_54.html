@@ -1,0 +1,46 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% block content %}
+    {% include "_page54.html" %}
+    <div class="container p54 mb-5">
+        <div class="p54-head">
+            <div>
+                <h4>🎓 {% trans "My students" %}</h4>
+                <div class="p54-sub">{% trans "The students of your classrooms (and of the disciplines you teach or coordinate). To include students, open the classroom." %}</div>
+            </div>
+            <div class="p54-hact"><a href="{% url 'course:classroom-mylist' %}" class="btn btn-sm btn-outline-secondary">👥 {% trans "My classrooms" %}</a></div>
+        </div>
+        {{ rows|json_script:"stData" }}
+        <div class="mx-bar mt-3">
+            <input type="search" class="form-control form-control-sm" id="stQ" placeholder="{% trans "Search student by ID, name, e-mail or classroom..." %}">
+            <small class="text-muted ml-auto" id="stShown"></small>
+        </div>
+        <div class="p54-card">
+            <div class="table-responsive"><table class="p54-tbl">
+                <thead><tr><th>{% trans "ID" %}</th><th>{% trans "Student" %}</th><th>{% trans "Email" %}</th><th>{% trans "Classrooms" %}</th><th></th></tr></thead>
+                <tbody id="stBody"></tbody>
+            </table></div>
+            <div class="pk54-more" id="stMore"></div>
+        </div>
+    </div>
+    <script>
+    (function ($) {
+        var D = JSON.parse(document.getElementById('stData').textContent), E = P54.esc, norm = P54.norm, MAX = 300;
+        var T = {more: "{% filter escapejs %}{% trans "Showing {n} of {t}: type to narrow the search." %}{% endfilter %}",
+                 none: "{% filter escapejs %}{% trans "Nothing found." %}{% endfilter %}", edit: "{% filter escapejs %}{% trans "Edit student" %}{% endfilter %}"};
+        D.forEach(function (s) { s.k = norm([s.ID, s.name, s.email].concat(s.rooms.map(function (r) { return r[1]; })).join(' ')); });
+        function hl(t, q) { t = String(t || ''); var i = q ? norm(t).indexOf(q) : -1; return i < 0 ? E(t) : E(t.slice(0, i)) + '<mark>' + E(t.slice(i, i + q.length)) + '</mark>' + E(t.slice(i + q.length)); }
+        function render() {
+            var q = norm($('#stQ').val()), list = D.filter(function (s) { return !q || s.k.indexOf(q) >= 0; });
+            $('#stBody').html(list.slice(0, MAX).map(function (s) {
+                return '<tr><td><a href="/student/student/' + s.id + '/">' + hl(s.ID, q) + '</a></td><td>' + hl(s.name, q) + '</td><td class="text-muted">' + hl(s.email, q) + '</td>' +
+                    '<td>' + s.rooms.map(function (r) { return '<a class="mx-room" href="/course/classroom/' + r[0] + '">' + hl(r[1], q) + '</a>'; }).join('') + '</td>' +
+                    '<td class="act"><a class="btn btn-outline-primary" href="/student/student/' + s.id + '/update" title="' + E(T.edit) + '">✏️</a></td></tr>';
+            }).join(''));
+            $('#stMore').text(!list.length ? T.none : list.length > MAX ? P54.fmt(T.more, {n: MAX, t: list.length}) : '');
+            $('#stShown').text(list.length + ' / ' + D.length);
+        }
+        $('#stQ').on('input', render); render(); $('#stQ').focus();
+    })(window.jQuery);
+    </script>
+{% endblock %}

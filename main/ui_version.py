@@ -73,3 +73,15 @@ class UI54Mixin:
         if self.template_name_54 and not is53(self.request):
             return [self.template_name_54]
         return super().get_template_names()
+
+
+def f54(form, **kw):
+    """contexto do form54.html: campos de linha inteira = os pedidos + textareas + <select multiple>"""
+    wide = list(kw.pop('wide', []))
+    for name, bf in form.fields.items():
+        w = bf.widget
+        if getattr(w, 'allow_multiple_selected', False) or w.__class__.__name__ == 'Textarea':
+            wide.append(name)
+    kw.setdefault('advanced', [])
+    kw.setdefault('help', {})
+    return dict(kw, wide=wide)
