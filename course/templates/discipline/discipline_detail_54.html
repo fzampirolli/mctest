@@ -36,6 +36,30 @@
         </div>
 
         <div class="p54-card">
+            <h6>🏷️ {% trans "Topics" %} <span class="p54-n" id="tpCount"></span>
+                {% if is_coord %}<a href="{% url 'topic:topic-create' %}" class="btn btn-sm btn-outline-primary ml-auto">➕ {% trans "New topic" %}</a>{% endif %}</h6>
+            {% if topics %}
+                <input type="search" class="form-control form-control-sm mb-2" id="tpQ" placeholder="{% trans "Search topic..." %}">
+                <div class="table-responsive"><table class="p54-tbl" id="tpTbl">
+                    <thead><tr><th data-sort>{% trans "Topic" %} ↕</th><th data-sort>{% trans "Questions" %} ↕</th><th></th></tr></thead>
+                    <tbody>
+                    {% for topic in topics %}
+                        <tr>
+                            <td><a href="{% url 'topic:topic-detail' pk=topic.pk %}">{{ topic.topic_text }}</a></td>
+                            <td>{{ topic.n_q }}</td>
+                            <td class="act">{% if is_coord %}
+                                <a class="btn btn-outline-primary" href="{% url 'topic:topic-update' pk=topic.pk %}">✏️</a>
+                                <a class="btn btn-outline-danger" href="{% url 'topic:topic-delete' pk=topic.pk %}">🗑️</a>{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table></div>
+            {% else %}
+                <div class="p54-empty">{% trans "No topic in this discipline yet." %}</div>
+            {% endif %}
+        </div>
+
+        <div class="p54-card">
             <h6>👥 {% trans "Classrooms" %} <span class="p54-n" id="rmCount"></span>
                 {% if user.groups.all.0.name == 'professor' %}<a href="{% url 'course:classroom-create' %}?discipline={{ discipline.pk }}" class="btn btn-sm btn-outline-primary ml-auto">➕ {% trans "New classroom" %}</a>{% endif %}</h6>
             {% if rooms %}
@@ -59,30 +83,6 @@
                 </table></div>
             {% else %}
                 <div class="p54-empty">{% trans "No classroom in this discipline yet." %}</div>
-            {% endif %}
-        </div>
-
-        <div class="p54-card">
-            <h6>🏷️ {% trans "Topics" %} <span class="p54-n" id="tpCount"></span>
-                {% if is_coord %}<a href="{% url 'topic:topic-create' %}" class="btn btn-sm btn-outline-primary ml-auto">➕ {% trans "New topic" %}</a>{% endif %}</h6>
-            {% if topics %}
-                <input type="search" class="form-control form-control-sm mb-2" id="tpQ" placeholder="{% trans "Search topic..." %}">
-                <div class="table-responsive"><table class="p54-tbl" id="tpTbl">
-                    <thead><tr><th data-sort>{% trans "Topic" %} ↕</th><th data-sort>{% trans "Questions" %} ↕</th><th></th></tr></thead>
-                    <tbody>
-                    {% for topic in topics %}
-                        <tr>
-                            <td><a href="{% url 'topic:topic-detail' pk=topic.pk %}">{{ topic.topic_text }}</a></td>
-                            <td>{{ topic.n_q }}</td>
-                            <td class="act">{% if is_coord %}
-                                <a class="btn btn-outline-primary" href="{% url 'topic:topic-update' pk=topic.pk %}">✏️</a>
-                                <a class="btn btn-outline-danger" href="{% url 'topic:topic-delete' pk=topic.pk %}">🗑️</a>{% endif %}</td>
-                        </tr>
-                    {% endfor %}
-                    </tbody>
-                </table></div>
-            {% else %}
-                <div class="p54-empty">{% trans "No topic in this discipline yet." %}</div>
             {% endif %}
         </div>
     </div>
