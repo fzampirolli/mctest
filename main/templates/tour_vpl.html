@@ -1,5 +1,5 @@
 {% load static i18n %}{% get_current_language as TOUR_LANG %}
-{# Tour público "Prova no Moodle" (MCTest + Moodle + SEB). Usa o CSS de tour_home.html (classes mtt-*), incluído antes. #}
+{# Tour público "Exame no Moodle" (MCTest + Moodle + SEB). Usa o CSS de tour_home.html (classes mtt-*), incluído antes. #}
 {# Telas com dados fictícios: Instituto Exemplo, Moodle de demonstração local, plugin VPL 5 e arquivos de VPL_modification/V15. #}
 <style>
     .mtv-launch { background: linear-gradient(135deg, #0f766e 0%, #0891b2 55%, #4f46e5 100%); box-shadow: 0 8px 22px -8px rgba(8, 145, 178, .7); margin-left: .4rem; }
@@ -61,7 +61,7 @@
 
 <button type="button" class="mtt-launch mtv-launch mt-keep-colors" id="mtvLaunch" aria-haspopup="dialog">
     <span class="mtt-play" aria-hidden="true">▶</span>
-    <span id="mtvLaunchTxt">{% if TOUR_LANG == 'pt' or TOUR_LANG == 'pt-br' %}Prova no Moodle{% else %}Moodle exam{% endif %}</span>
+    <span id="mtvLaunchTxt">{% if TOUR_LANG == 'pt' or TOUR_LANG == 'pt-br' %}Exame no Moodle{% else %}Moodle exam{% endif %}</span>
     <small id="mtvLaunchSub">· MCTest + Moodle + SEB</small>
 </button>
 
@@ -135,15 +135,15 @@
             pt: 'Criar-PDF envia o PDF de cada estudante e o students_variations.csv; a Beatriz recebe a mesma versão desta tela.',
             en: 'Create-PDF sends each student’s PDF and students_variations.csv; Beatriz gets the same version as this screen.' },
         'v05-csv-email.webp': { moodle: true, go: ['prova-vpl', 'turma'],
-            pt: 'Clique em Criar-PDF na prova: chega no seu e-mail uma mensagem do MCTest com estes anexos. Na turma, confira os e-mails dos estudantes: são eles que o VPL procura no CSV.',
+            pt: 'Clique em Criar-PDF no exame: chega no seu e-mail uma mensagem do MCTest com estes anexos. Na turma, confira os e-mails dos estudantes: são eles que o VPL procura no CSV.',
             en: 'Click Create-PDF in the exam: an MCTest e-mail arrives with these attachments. In the class, check the students’ e-mails: these are what VPL looks up in the CSV.',
             files: [['📦', '…_vpl.mbz', 'a atividade VPL pronta: Restaurar no curso do Moodle', 'the ready VPL activity: Restore it in the Moodle course'],
                     ['{ }', '…_linker.json', 'casos de teste e enunciados de cada variação', 'test cases and statements of each variation'],
                     ['👥', '…_students_variations.csv', 'nome, e-mail e variação de cada estudante', 'name, e-mail and variation of each student'],
                     ['🔀', '…_variations.csv', 'o que foi sorteado em cada variação', 'what was drawn in each variation'],
-                    ['📄', '…_class_….pdf', 'a prova de cada estudante (opcional com description)', 'each student’s exam (optional with description)']] },
+                    ['📄', '…_class_….pdf', 'o exame de cada estudante (opcional com description)', 'each student’s exam (optional with description)']] },
         'v04b-restaurar.webp': { moodle: true, go: ['prova-vpl'],
-            pt: 'Clique em Criar-PDF na prova: o *_vpl.mbz chega no seu e-mail.',
+            pt: 'Clique em Criar-PDF no exame: o *_vpl.mbz chega no seu e-mail.',
             en: 'Click Create-PDF in the exam: the *_vpl.mbz arrives in your e-mail.' },
         'v04c-restaurada.webp': { moodle: true },
         'v06-opcoes.webp': { moodle: true },
@@ -161,8 +161,8 @@
 
     var S = [
         { ch: 'start', full: true,
-          pt: { k: 'Prova de programação', t: 'Cada estudante resolve a sua própria prova no Moodle, com nota automática',
-                p: 'O MCTest sorteia uma prova diferente para cada estudante e gera os casos de teste de cada versão; o VPL do Moodle executa o código e dá a nota. O Criar-PDF ainda envia um **pacote .mbz** com tudo (scripts, linker.json e CSV): restaurado no Moodle, ele **cria a atividade VPL completa do zero**. O e-mail do estudante liga os dois sistemas, e o SEB (Safe Exam Browser, no Windows) tranca a prova no laboratório. Clique num bloco para ir direto à tela:', graph: true,
+          pt: { k: 'Exame de programação', t: 'Cada estudante resolve o seu próprio exame no Moodle, com nota automática',
+                p: 'O MCTest sorteia um exame diferente para cada estudante e gera os casos de teste de cada versão; o VPL do Moodle executa o código e dá a nota. O Criar-PDF ainda envia um **pacote .mbz** com tudo (scripts, linker.json e CSV): restaurado no Moodle, ele **cria a atividade VPL completa do zero**. O e-mail do estudante liga os dois sistemas, e o SEB (Safe Exam Browser, no Windows) tranca o exame no laboratório. Clique num bloco para ir direto à tela:', graph: true,
                 ai: ['Na avaliação, feedback por IA: dicas, sem entregar o código',
                      'Além da nota, os scripts da V15 pedem a uma IA um comentário para o estudante: o que está errado e por onde seguir, sem mostrar a solução — ele continua escrevendo o próprio código.',
                      'Ler o artigo ↗'] },
@@ -181,8 +181,8 @@
                 li: ['A comment block with [[code:moodle_cases]] marks the question as VPL', 'description: plain text only, no LaTeX, symbols or figures (keep those for the PDF)', 'The first case becomes the sample input and output in the statement', 'Ready-made “VPL” template in the editor; the AI assistant converts old questions'],
                 n: 'Put the random parameters in the description (here, L x C) and in the expected output too: a classmate’s code will then not work for your version.' } },
         { ch: 'mctest', img: 'v02-prova-json.webp', alert: true,
-          pt: { k: 'Passo 2 · Prova', t: 'Prova só de dissertativas (Fluxo 3), com JSON marcado',
-                p: 'Crie a prova: dê um nome, escolha o tipo “Questões” (Fluxo 3), a turma e o tópico e salve (Salvar Mudanças ou Ctrl+S). Depois marque as duas questões VPL e salve de novo. Em Opções de Anexos de E-mail, marque JSON e clique em **Criar-Variações**.',
+          pt: { k: 'Passo 2 · Exame', t: 'Exame só de dissertativas (Fluxo 3), com JSON marcado',
+                p: 'Crie o exame: dê um nome, escolha o tipo “Questões” (Fluxo 3), a turma e o tópico e salve (Salvar Mudanças ou Ctrl+S). Depois marque as duas questões VPL e salve de novo. Em Opções de Anexos de E-mail, marque JSON e clique em **Criar-Variações**.',
                 li: ['As variações ficam salvas no banco, com um ID', 'O e-mail traz o arquivo *_linker.json', 'Múltipla escolha no Moodle? Marque também **XML** ou **Aiken**: o e-mail traz *variations_DB.xml (ou _aiken.txt); no Moodle, Banco de questões → Importar, e use as questões num Questionário'],
                 n: 'Cada novo clique em **Criar-Variações** é uma NOVA PROVA: novos sorteios, novos casos de teste. Então atualize o VPL também: restaure o novo .mbz, ou troque o linker.json e o students_variations.csv.\n' +
                    'O segredo é o **ID**, logo abaixo do botão: ele muda a cada clique e sai impresso no PDF de cada estudante. Se você entregar o PDF (impresso ou por e-mail), o ID do PDF tem de ser o mesmo das variações que estão no VPL.\n' +
@@ -202,7 +202,7 @@
                 li: ['file: the name of the file the student creates (Q1.py, Q2.c…)', 'weight: the question’s share of the grade follows its difficulty', 'description: the version’s statement, which the student reads in Moodle', 'cases: input and expected output of each test'] } },
         { ch: 'mctest', img: 'v04-pdf.webp',
           pt: { k: 'Passo 3 · Criar-PDF', t: 'Cada estudante recebe o PDF da sua versão',
-                p: 'Criar-PDF gera a prova de cada estudante (aqui, a matriz 5×3 e os múltiplos de 7 da Beatriz) e envia ao professor o *_students_variations.csv, com nome, e-mail e variação de cada um.',
+                p: 'Criar-PDF gera o exame de cada estudante (aqui, a matriz 5×3 e os múltiplos de 7 da Beatriz) e envia ao professor o *_students_variations.csv, com nome, e-mail e variação de cada um.',
                 li: ['Cada PDF traz o ID das variações: o mesmo do botão Criar-Variações e do VPL', 'Com description nas questões, o PDF é opcional: o enunciado aparece no Moodle', 'O mesmo e-mail traz o *_vpl.mbz: a atividade VPL pronta para restaurar no Moodle', 'Teste antes com uma turma só com você'] },
           en: { k: 'Step 3 · Create-PDF', t: 'Every student gets the PDF of their own version',
                 p: 'Create-PDF builds each student’s exam (here, Beatriz’s 5×3 matrix and multiples of 7) and e-mails the professor *_students_variations.csv, with each student’s name, e-mail and variation.',
@@ -210,7 +210,7 @@
         { ch: 'moodle', img: 'v04b-restaurar.webp',
           pt: { k: 'Passo 4 · Importar o .mbz', t: 'A atividade VPL chega pronta: é só restaurar',
                 p: 'No curso do Moodle: Mais → Reutilização de curso → Restaurar. Em “Carregar um arquivo de backup”, envie o *_vpl.mbz do e-mail do Criar-PDF e clique em Restaurar.',
-                li: ['Confirmar → Destino (este curso) → Configurações → Esquema → Revisar → Executar a restauração', 'Uma atividade NOVA é criada com o **nome da prova**, oculta para estudantes: na página do curso, procure-a com Ctrl+F', 'Funciona para o professor do curso, sem pedir nada ao administrador', 'Se ficar “pendente”, a restauração termina em segundo plano (cron do Moodle)'] },
+                li: ['Confirmar → Destino (este curso) → Configurações → Esquema → Revisar → Executar a restauração', 'Uma atividade NOVA é criada com o **nome do exame**, oculta para estudantes: na página do curso, procure-a com Ctrl+F', 'Funciona para o professor do curso, sem pedir nada ao administrador', 'Se ficar “pendente”, a restauração termina em segundo plano (cron do Moodle)'] },
           en: { k: 'Step 4 · Import the .mbz', t: 'The VPL activity arrives ready: just restore it',
                 p: 'In the Moodle course: More → Course reuse → Restore. Under “Import a backup file”, upload the *_vpl.mbz from the Create-PDF e-mail and click Restore.',
                 li: ['Confirm → Destination (this course) → Settings → Schema → Review → Perform restore', 'A NEW activity is created with the **exam’s name**, hidden from students: find it on the course page with Ctrl+F', 'Works for the course teacher, no administrator needed', 'If it shows “pending”, the restore finishes in the background (Moodle cron)'] } },
@@ -223,7 +223,7 @@
                 li: ['Set the opening and due dates and show the activity to students', 'No “Based on”: works in any Moodle with the VPL plugin', 'Tested here: Beatriz evaluates and scores full marks, with her version’s statement'] } },
         { ch: 'moodle', img: 'v05-csv-email.webp',
           pt: { k: 'Passo 4 · Arquivos de execução', t: 'O e-mail é a chave entre o MCTest e o Moodle',
-                p: 'Como o VPL sabe qual é a prova de cada um? Quando o estudante avalia, o VPL procura o e-mail dele no students_variations.csv, descobre a sua variação e usa os casos de teste e o enunciado dessa variação no linker.json.',
+                p: 'Como o VPL sabe qual é o exame de cada um? Quando o estudante avalia, o VPL procura o e-mail dele no students_variations.csv, descobre a sua variação e usa os casos de teste e o enunciado dessa variação no linker.json.',
                 li: ['O e-mail tem de ser idêntico no MCTest e no Moodle', 'Novo Criar-Variações? Troque aqui o linker.json e o students_variations.csv (ou restaure o novo .mbz)', 'Sem o .mbz: suba os arquivos à mão e marque todos em “Arquivos a serem mantidos”'],
                 n: 'Se o e-mail do Moodle for diferente do cadastrado na turma do MCTest, o estudante não encontra a sua variação.' },
           en: { k: 'Step 4 · Execution files', t: 'The e-mail is the key between MCTest and Moodle',
@@ -238,18 +238,18 @@
                 p: 'Restoring the .mbz, nothing to do here. To build the activity by hand: Based on = Select (none), Execution script and Evaluator = Customized script, Run and Debug = No, Evaluate and Automatic grade = Yes.',
                 li: ['VPL 5: “Send user name and email to execution servers” = Yes', 'AI feedback: off by default. To turn it on, in vpl_evaluate.sh comment out line 175 (exit 0 → # exit 0), put your key in GROQ_KEY (line 178) and check the models at console.groq.com'] } },
         { ch: 'seb', img: 'v12-seb-rede.webp',
-          pt: { k: 'SEB · Arquivo de configuração', t: 'Prova trancada no Safe Exam Browser (só Windows)',
+          pt: { k: 'SEB · Arquivo de configuração', t: 'Exame trancado no Safe Exam Browser (só Windows)',
                 p: 'Instale o SEB (safeexambrowser.org) nas máquinas do laboratório: o arquivo .seb só funciona no Windows. No SEB Configuration Tool, em General, ponha em Start URL o endereço da atividade VPL; em Network → Filter, libere só essa atividade, como na figura.',
                 li: ['Expression: …/mod/vpl/*?id=12481* — o id é o da SUA atividade VPL', 'Exam: marque “Use Browser Exam Key and Configuration Key”', 'Security: mais de um monitor, se houver projetor', 'Config File → “Save Settings As…” gera o arquivo .seb'],
-                n: 'Várias atividades VPL na mesma prova? Use a URL do curso em Start URL e, em Browser, marque “Allow navigation back/forward in exam”.' },
+                n: 'Várias atividades VPL no mesmo exame? Use a URL do curso em Start URL e, em Browser, marque “Allow navigation back/forward in exam”.' },
           en: { k: 'SEB · Configuration file', t: 'The exam locked in Safe Exam Browser (Windows only)',
                 p: 'Install SEB (safeexambrowser.org) on the lab computers: the .seb file only works on Windows. In the SEB Configuration Tool, under General, set Start URL to the VPL activity address; under Network → Filter, allow only that activity, as in the picture.',
                 li: ['Expression: …/mod/vpl/*?id=12481* — the id is YOUR VPL activity’s', 'Exam: check “Use Browser Exam Key and Configuration Key”', 'Security: more than one display if there is a projector', 'Config File → “Save Settings As…” writes the .seb file'],
                 n: 'Several VPL activities in the same exam? Put the course URL in Start URL and, under Browser, check “Allow navigation back/forward in exam”.' } },
         { ch: 'seb', img: 'v13-seb-chave.webp',
           pt: { k: 'SEB · Chave no VPL', t: 'O VPL só aceita envios feitos pelo SEB',
-                p: 'Depois de salvar o .seb, copie a Browser Exam Key (aba Exam). Na atividade VPL: Configurações → Restrições de envio → Mostrar mais, “SEB browser required” = Sim e cole a chave em “SEB exam Key/s”. Publique o .seb no curso: o estudante clica duas vezes e o SEB abre direto na prova.',
-                li: ['Opcional: “Allowed submission from net” com a faixa de IPs do laboratório (ex.: 111.11.11.1-62)', 'Máximo de arquivos = número de questões (o .mbz já traz)', 'Teste no laboratório antes do dia da prova'],
+                p: 'Depois de salvar o .seb, copie a Browser Exam Key (aba Exam). Na atividade VPL: Configurações → Restrições de envio → Mostrar mais, “SEB browser required” = Sim e cole a chave em “SEB exam Key/s”. Publique o .seb no curso: o estudante clica duas vezes e o SEB abre direto no exame.',
+                li: ['Opcional: “Allowed submission from net” com a faixa de IPs do laboratório (ex.: 111.11.11.1-62)', 'Máximo de arquivos = número de questões (o .mbz já traz)', 'Teste no laboratório antes do dia do exame'],
                 n: 'Mudou qualquer opção do .seb? A chave muda: copie a nova chave para o VPL.' },
           en: { k: 'SEB · Key in VPL', t: 'VPL only accepts submissions made through SEB',
                 p: 'After saving the .seb, copy the Browser Exam Key (Exam tab). In the VPL activity: Settings → Submission restrictions → Show more, “SEB browser required” = Yes and paste the key into “SEB exam Key/s”. Publish the .seb in the course: the student double-clicks it and SEB opens straight on the exam.',
@@ -300,10 +300,10 @@
                 p: 'In the Similarity tab, VPL compares the files of every submission. Beatriz’s and Caio’s code show up as 100% identical, even with different grades.',
                 li: ['File by file comparison (Q1.py with Q1.py)', 'Clusters show who shared code', 'Also useful for exercise lists'] } },
         { ch: 'go', full: true, cta: true,
-          pt: { k: 'Pronto para começar?', t: 'Questões no MCTest, prova no Moodle, nota automática',
+          pt: { k: 'Pronto para começar?', t: 'Questões no MCTest, exame no Moodle, nota automática',
                 p: 'O passo a passo completo, com exemplos, está nos capítulos 5 (Seção 5.4) e 10 e no Apêndice C (SEB) do livro do MCTest.',
-                c1: ['O que preparar no MCTest', 'Questões VPL com moodle_cases (e description, para o enunciado aparecer no Moodle), uma prova no Fluxo 3, Criar-Variações com JSON e Criar-PDF. Os e-mails dos estudantes iguais aos do Moodle.'],
-                c2: ['O que preparar no Moodle', 'Restaure o *_vpl.mbz do e-mail do Criar-PDF (ou monte a atividade com os arquivos da V15), defina as datas e, se quiser, tranque a prova com o SEB no Windows.'],
+                c1: ['O que preparar no MCTest', 'Questões VPL com moodle_cases (e description, para o enunciado aparecer no Moodle), um exame no Fluxo 3, Criar-Variações com JSON e Criar-PDF. Os e-mails dos estudantes iguais aos do Moodle.'],
+                c2: ['O que preparar no Moodle', 'Restaure o *_vpl.mbz do e-mail do Criar-PDF (ou monte a atividade com os arquivos da V15), defina as datas e, se quiser, tranque o exame com o SEB no Windows.'],
                 gh: 'Arquivos do VPL (V15)', book: 'Livro' },
           en: { k: 'Ready to start?', t: 'Questions in MCTest, exam in Moodle, automatic grading',
                 p: 'The complete walkthrough, with examples, is in chapters 5 (Section 5.4) and 10 and Appendix C (SEB) of the MCTest book.',
@@ -326,7 +326,7 @@
     // fluxo: MCTest (esquerda) → arquivos (centro) → Moodle (direita)
     var G = {
         pt: { mc: 'MCTest', fi: 'arquivos', mo: 'Moodle + VPL',
-              q: ['🧩', 'Questão + casos'], prova: ['📝', 'Prova (Fluxo 3)'], vari: ['🔄', 'Criar-Variações'], cpdf: ['🖨️', 'Criar-PDF'],
+              q: ['🧩', 'Questão + casos'], prova: ['📝', 'Exame (Fluxo 3)'], vari: ['🔄', 'Criar-Variações'], cpdf: ['🖨️', 'Criar-PDF'],
               linker: ['{ }', 'linker.json'], csv: ['📇', 'variations.csv'], pdf: ['📄', 'PDF de cada um'],
               aluno: ['🎓', 'Estudante'], vpl: ['💻', 'Atividade VPL'], nota: ['✅', 'Nota + similaridade'],
               qb: ['🗂️ XML · Aiken', 'múltipla escolha → banco'], qbT: 'Opcional: exporte as questões de múltipla escolha em XML ou Aiken e importe no Banco de questões do Moodle',
@@ -588,7 +588,7 @@
     });
 
     setLang(lang);
-    $('mtvLaunchTxt').textContent = lang === 'pt' ? 'Prova no Moodle' : 'Moodle exam';
+    $('mtvLaunchTxt').textContent = lang === 'pt' ? 'Exame no Moodle' : 'Moodle exam';
     var reopen = null;
     try { reopen = sessionStorage.getItem('mctest.tourvpl.reopen'); sessionStorage.removeItem('mctest.tourvpl.reopen'); } catch (e) {}
     if (reopen !== null) open(+reopen || 0);

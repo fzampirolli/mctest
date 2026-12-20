@@ -69,7 +69,7 @@ def _num(v, default=0):
 
 def _classroom_json(c):
     return {'id': c.pk, 'discipline': c.discipline_id, 'code': c.classroom_code or '', 'room': c.classroom_room or '',
-            'days': c.classroom_days or '', 'type': c.get_classroom_type_display() if c.classroom_type else '',
+            'days': c.classroom_days or '', 'type': _(c.get_classroom_type_display()) if c.classroom_type else '',
             'students': c.students.count(),
             'profs': ', '.join((p.get_full_name() or p.email or p.username) for p in c.classroom_profs.all())[:120],
             'exams': c.exams2.count(),

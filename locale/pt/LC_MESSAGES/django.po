@@ -960,7 +960,7 @@ msgstr "Incluir vários professores em um arquivo CSV"
 
 #: course/templates/discipline/discipline_update.html:87
 msgid "Upload-Profs"
-msgstr "Upload-Profs"
+msgstr "Enviar-Professores"
 
 #: course/templates/discipline/discipline_update.html:99
 msgid "First Name"
