@@ -3076,7 +3076,8 @@ def UpdateExam(request, pk):
 
     # 2. Lógica de Versão (NEW)
     # Pega a versão da URL (GET) ou define '5.3' como padrão
-    current_version = request.GET.get('version', '5.3')
+    from main.ui_version import get_ui_version
+    current_version = get_ui_version(request)   # botão v5.3/v5.4 do menu; ?version= tem prioridade
 
     # Define qual template usar
     if current_version == '5.4':
@@ -3303,5 +3304,11 @@ class LoanedExamByUserListView(LoginRequiredMixin, generic.ListView):
         # tela "Meus exames" agrupada por instituto › curso › disciplina (exam/views_myexams.py)
         ctx = super().get_context_data(**kwargs)
         from exam.views_myexams import my_exams_data
-        ctx['my_exams'] = my_exams_data(self.request.user)
+        from main.ui_version import is53
+        if not is53(self.request):
+            ctx['my_exams'] = my_exams_data(self.request.user)
         return ctx
+
+    def get_template_names(self):
+        from main.ui_version import is53
+        return ['exam/exam_list_who_created_user_53.html' if is53(self.request) else self.template_name]

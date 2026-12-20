@@ -588,6 +588,10 @@ class ClassroomDelete(LoginRequiredMixin, generic.DeleteView):
         ctx['n_students'] = self.object.students.count()
         return ctx
 
+    def get_template_names(self):
+        from main.ui_version import is53
+        return ['classroom/classroom_confirm_delete_53.html' if is53(self.request) else self.template_name]
+
     def form_valid(self, form):
         classroom = self.object
         if self.request.user not in classroom.discipline.discipline_profs.all():
@@ -628,8 +632,14 @@ class LoanedClassroomByUserListView(LoginRequiredMixin, generic.ListView):
         # tela "Minhas turmas" agrupada por instituto › curso › disciplina (course/views_myclassrooms.py)
         ctx = super().get_context_data(**kwargs)
         from course.views_myclassrooms import my_classrooms_data
-        ctx['my_rooms'] = my_classrooms_data(self.request.user)
+        from main.ui_version import is53
+        if not is53(self.request):
+            ctx['my_rooms'] = my_classrooms_data(self.request.user)
         return ctx
+
+    def get_template_names(self):
+        from main.ui_version import is53
+        return ['classroom/classroom_list_who_created_user_53.html' if is53(self.request) else self.template_name]
 
 #########################################################################
 # IMPORTANTE: Adicionado LoginRequiredMixin para segurança

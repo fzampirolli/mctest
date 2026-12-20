@@ -43,7 +43,7 @@
                                                 <!-- Period -->
                                                 <td>
                                                     {{ classroom.classroom_days }}
-                                                    {% include "classroom/_validity.html" %}
+                                                    {% if ui_version != '5.3' %}{% include "classroom/_validity.html" %}{% endif %}
                                                 </td>
                                                 <!-- Profs -->
                                                 <td>

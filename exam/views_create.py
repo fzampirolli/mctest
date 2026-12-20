@@ -80,7 +80,9 @@ def _classroom_json(c):
 
 @login_required
 def exam_create(request):
-    if request.GET.get('version') == '5.3' or not can_create(request.user):
+    from main.ui_version import is53
+    old = request.POST.get('ui') != '5.4' if request.method == 'POST' else is53(request)
+    if old or not can_create(request.user):
         from exam.views import ExamCreate
         return ExamCreate.as_view()(request)
     rooms = list(allowed_classrooms(request.user))

@@ -163,6 +163,7 @@
     {% if messages %}{% for m in messages %}<div class="alert alert-danger py-2">⚠️ {{ m }}</div>{% endfor %}{% endif %}
 
     <form method="post" id="nxForm" autocomplete="off">
+        <input type="hidden" name="ui" value="5.4">
         {% csrf_token %}
         <div class="nx-grid">
             <div>

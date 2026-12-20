@@ -1159,7 +1159,9 @@ class LoanedQuestionByUserListView(LoginRequiredMixin, generic.ListView):
         # árvore instituto › curso › disciplina › tópico com as contagens (topic/views_myquestions.py);
         # as questões de cada disciplina vêm por JSON quando ela é aberta
         from topic.views_myquestions import tree_data
-        context['my_tree'] = tree_data(self.request.user)
+        from main.ui_version import is53
+        if not is53(self.request):
+            context['my_tree'] = tree_data(self.request.user)
 
         # 2. ALTERAÇÃO AQUI:
         # Carrega apenas disciplinas onde o usuário é Professor OU Coordenador
@@ -1193,7 +1195,14 @@ class LoanedQuestionByUserListView(LoginRequiredMixin, generic.ListView):
 
         return context
 
+    def get_template_names(self):
+        from main.ui_version import is53
+        return ['question/question_list_who_created_user_53.html' if is53(self.request) else self.template_name]
+
     def get_queryset(self):
+        from main.ui_version import is53
+        if is53(self.request):   # tela antiga: lista filtrada por disciplina/tópico
+            return self._old_get_queryset()
         # a tela nova (árvore) não usa esta lista: as questões de cada disciplina vêm por JSON
         # (topic/views_myquestions.py) só quando o professor abre a disciplina
         return Question.objects.none()
@@ -1266,7 +1275,8 @@ def UpdateQuestion(request, pk):
         return HttpResponseRedirect("/")
 
     # Lógica de Versão (mesmo padrão de UpdateExam): ?version=5.4 usa o novo layout
-    current_version = request.GET.get('version', '5.3')
+    from main.ui_version import get_ui_version
+    current_version = get_ui_version(request)   # botão v5.3/v5.4 do menu; ?version= tem prioridade
     if current_version == '5.4':
         template_name = 'question/question_update5.4.html'
     else:
@@ -1720,6 +1730,7 @@ class QuestionCreate(LoginRequiredMixin, generic.CreateView):
     def get_form_kwargs(self):
         kwargs = super(QuestionCreate, self).get_form_kwargs()
         kwargs['user'] = self.request.user
+        kwargs['simple'] = not self._is53()   # tela nova: só o essencial é obrigatório
         return kwargs
 
     def form_valid(self, form):
@@ -1752,7 +1763,16 @@ class QuestionCreate(LoginRequiredMixin, generic.CreateView):
         q2 = Question.objects.filter(topic__discipline__discipline_coords=self.request.user)
         return (q1 | q2).order_by('question_short_description').distinct()
 
+    def _is53(self):
+        # o POST da tela nova traz ui=5.4 (o professor pode ter trocado de versão em outra aba)
+        if self.request.method == 'POST' and self.request.POST.get('ui') == '5.4':
+            return False
+        from main.ui_version import is53
+        return is53(self.request)
+
     def get_success_url(self):
+        if self._is53():
+            return super().get_success_url()
         # direto para a tela de atualizar (5.4), onde se escreve a questão: enunciado, alternativas, prévia e IA
         start = self.request.POST.get('start')
         start = start if start in ('ai', 'text') else ''
@@ -1760,14 +1780,14 @@ class QuestionCreate(LoginRequiredMixin, generic.CreateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        if self.request.GET.get('version') != '5.3':
+        if not self._is53():
             from topic.views_myquestions import create_tree
             ctx['create_tree'] = create_tree(self.request.user)
         return ctx
 
     def get_template_names(self):
         # ?version=5.3: a tela antiga, com todos os campos
-        return ['question/question_create.html' if self.request.GET.get('version') == '5.3' else 'question/question_create54.html']
+        return ['question/question_create.html' if self._is53() else 'question/question_create54.html']
 
 
 class QuestionUpdate(UpdateView):

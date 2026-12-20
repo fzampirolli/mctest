@@ -46,12 +46,14 @@ from django.conf.urls import include
 from django.urls import path
 from . import views
 from . import tour_demo
+from . import ui_version
 from django.contrib.auth import views as auth_views
 
 app_name = 'main'
 
 urlpatterns = [
     path('', views.index, name='index'),
+    path('ui-version/<str:v>/', ui_version.set_ui_version, name='ui-version'),
     path('compare', views.compare, name='compareTexts'),
     path('readme', views.readme, name='readme'),
     path('license', views.license, name='license'),

@@ -64,6 +64,7 @@
         {% if user.groups.all.0.name == 'professor' %}
         {{ create_tree|json_script:"qcData" }}
         <form method="post" id="qcForm" class="qc-grid" novalidate>
+            <input type="hidden" name="ui" value="5.4">
             {% csrf_token %}
             <input type="hidden" name="topic" id="qcTopic" value="{{ form.topic.value|default_if_none:'' }}">
             <input type="hidden" name="question_type" id="qcType" value="{{ form.question_type.value|default_if_none:'' }}">

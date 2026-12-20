@@ -45,9 +45,9 @@
                                                            class="btn btn-outline-warning text-dark btn-sm">
                                                             {{ c.classroom_code }}
                                                         </a>
-                                                    {% empty %}
+                                                    {% empty %}{% if ui_version != '5.3' %}
                                                         <a href="{% url 'exam:exam-create' %}?from={{ exam.pk }}" class="badge badge-secondary"
-                                                           title="{% trans "This exam has no classroom (its old classroom was deleted). Choose a new classroom in Classrooms List and save, or use Reapply to create a new exam from this one." %}">📦 {% trans "without classroom" %} · ♻️</a>
+                                                           title="{% trans "This exam has no classroom (its old classroom was deleted). Choose a new classroom in Classrooms List and save, or use Reapply to create a new exam from this one." %}">📦 {% trans "without classroom" %} · ♻️</a>{% endif %}
                                                     {% endfor %}
                                                 </td>
 
@@ -67,12 +67,14 @@
                                                         {% trans "Update" %}
                                                     </a>
 
+                                                    {% if ui_version != '5.3' %}
                                                     <!-- Reapply: a new exam for another classroom, copied from this one -->
                                                     <a href="{% url 'exam:exam-create' %}?from={{ exam.pk }}"
                                                        class="btn btn-outline-success btn-sm"
                                                        title="{% trans "Reapply: create a new exam for another classroom, copied from this one (the original keeps its classroom, grades and variations)" %}">
                                                         ♻️ {% trans "Reapply" %}
                                                     </a>
+                                                    {% endif %}
 
                                                     <!-- Delete -->
                                                     <a href="{% url 'exam:exam-delete'  pk=exam.pk %}"

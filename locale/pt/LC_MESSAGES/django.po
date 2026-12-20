@@ -8180,3 +8180,12 @@ msgstr "Questão criada! Agora escreva-a aqui: enunciado, alternativas, prévia 
 
 msgid "used last time"
 msgstr "usado da última vez"
+
+msgid "Screen version"
+msgstr "Versão das telas"
+
+msgid "v5.3: the previous screens"
+msgstr "v5.3: as telas anteriores"
+
+msgid "v5.4: the new screens (trees, assistants, AI)"
+msgstr "v5.4: as telas novas (árvores, assistentes, IA)"

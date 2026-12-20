@@ -81,6 +81,7 @@ class QuestionCreateForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         user = kwargs.pop('user')
+        simple = kwargs.pop('simple', True)
         super(QuestionCreateForm, self).__init__(*args, **kwargs)
         try:
             t1 = Topic.objects.filter(discipline__discipline_profs=user)
@@ -89,6 +90,8 @@ class QuestionCreateForm(forms.ModelForm):
         except:
             pass
         # tela nova de criar: só o essencial; o resto se completa na tela de atualizar (com a IA)
+        if not simple:   # v5.3: a tela antiga, com os campos obrigatórios de antes
+            return
         for f in ('question_group', 'question_text', 'question_bloom_taxonomy'):
             self.fields[f].required = False
         self.fields['question_parametric'].required = False
