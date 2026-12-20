@@ -8829,3 +8829,128 @@ msgstr "As questões e as turmas não são apagadas: só saem deste exame."
 
 msgid "The grades and answers of the corrected students are deleted too. Download the CSV of grades before."
 msgstr "As notas e respostas dos estudantes corrigidos também são apagadas. Baixe antes o CSV de notas."
+
+msgid "Integration with Moodle (Quiz)"
+msgstr "Integração com o Moodle (Questionário)"
+
+msgid "Questions sent to the Moodle quiz."
+msgstr "Questões enviadas ao questionário do Moodle."
+
+msgid "Answers requested from the Moodle quiz."
+msgstr "Respostas pedidas ao questionário do Moodle."
+
+msgid "The quiz must already exist in the Moodle course, with the names typed below exactly as they are in Moodle."
+msgstr "O questionário já deve existir no curso do Moodle, com os nomes digitados abaixo exatamente como estão no Moodle."
+
+msgid "The exam must have only one variation: the same questions go to all students."
+msgstr "O exame deve ter só uma variação: as mesmas questões vão para todos os estudantes."
+
+msgid "For programming exams (VPL), use Create-PDF in the exam page: it sends the .mbz file to restore in Moodle."
+msgstr "Para exames de programação (VPL), use Criar-PDF na tela do exame: ele envia o arquivo .mbz para restaurar no Moodle."
+
+msgid "Get answers from Moodle"
+msgstr "Pegar respostas do Moodle"
+
+msgid "Send questions to Moodle"
+msgstr "Enviar questões ao Moodle"
+
+msgid "Something went wrong"
+msgstr "Algo deu errado"
+
+msgid "PDF of this question, with three versions of the values"
+msgstr "PDF desta questão, com três versões dos valores"
+
+msgid "Delete question"
+msgstr "Apagar questão"
+
+msgid "updated"
+msgstr "atualizada em"
+
+msgid "the first one is the correct answer"
+msgstr "a primeira é a correta"
+
+msgid "Exams with this question"
+msgstr "Exames com esta questão"
+
+msgid "No exam uses this question yet."
+msgstr "Nenhum exame usa esta questão ainda."
+
+msgid "Questions of my disciplines"
+msgstr "Questões das minhas disciplinas"
+
+msgid "All the questions of the disciplines where you teach or coordinate, including those of other professors. Yours are in My questions."
+msgstr "Todas as questões das disciplinas em que você é professor ou coordenador, inclusive as de outros professores. As suas estão em Minhas questões."
+
+msgid "You are not in any discipline yet: ask the coordinator to register you."
+msgstr "Você ainda não está em nenhuma disciplina: peça ao coordenador para cadastrá-lo."
+
+msgid "Search question, topic, group or author..."
+msgstr "Buscar questão, tópico, grupo ou autor..."
+
+msgid "No question in this discipline yet."
+msgstr "Nenhuma questão nesta disciplina ainda."
+
+msgid "Choose a discipline to see its questions."
+msgstr "Escolha uma disciplina para ver as questões dela."
+
+msgid "hide"
+msgstr "ocultar"
+
+msgid "show"
+msgstr "mostrar"
+
+msgid "Your session was closed on this computer."
+msgstr "A sua sessão foi encerrada neste computador."
+
+msgid "Home page"
+msgstr "Página inicial"
+
+msgid "Use the user of your institutional e-mail (the part before the @)."
+msgstr "Use o usuário do seu e-mail institucional (a parte antes do @)."
+
+
+msgid "User"
+msgstr "Usuário"
+
+msgid "Password"
+msgstr "Senha"
+
+msgid "Create account (teachers)"
+msgstr "Criar conta (professores)"
+
+
+
+msgid "Type the e-mail of your account: we send a link to create a new password."
+msgstr "Digite o e-mail da sua conta: enviamos um link para criar uma nova senha."
+
+msgid "A different exam for each student, graded automatically"
+msgstr "Um exame diferente para cada estudante, corrigido automaticamente"
+
+msgid "Parametric questions in LaTeX and Python"
+msgstr "Questões paramétricas em LaTeX e Python"
+
+msgid "Correction of the scanned answer sheets"
+msgstr "Correção das folhas de respostas escaneadas"
+
+msgid "Individual feedback by e-mail"
+msgstr "Retorno individual por e-mail"
+
+msgid "AI assistant for the questions"
+msgstr "Assistente de IA para as questões"
+
+
+
+msgid "I already have an account"
+msgstr "Já tenho conta"
+
+msgid "corrected answers"
+msgstr "respostas corrigidas"
+
+msgid "The question leaves the exams that use it."
+msgstr "A questão sai dos exames que a usam."
+
+msgid "The answers of the students to this question in corrected exams are deleted too."
+msgstr "As respostas dos estudantes a esta questão nos exames corrigidos também são apagadas."
+
+msgid "To keep a copy, use Save JSON in the question page before."
+msgstr "Para guardar uma cópia, use antes Salvar JSON na tela da questão."

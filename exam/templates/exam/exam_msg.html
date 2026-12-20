@@ -2,6 +2,23 @@
 {% load i18n %}
 {% load widget_tweaks %}
 {% block content %}
+{% if ui_version != '5.3' %}
+    {% include "_page54.html" with no_messages=1 %}
+    <div class="container p54 mb-5" style="max-width:860px">
+        <div class="p54-card" style="border-left:4px solid #4f46e5">
+            <h4 class="mb-3">💬 {% trans "Message" %}</h4>
+            {% for message in messages %}
+                {% if 'safe' in message.tags %}<div class="mb-2">{{ message|safe }}</div>
+                {% elif 'upper' in message.tags %}<div class="mb-2 font-weight-bold">{{ message|upper }}</div>
+                {% else %}<div class="mb-2">{{ message }}</div>{% endif %}
+            {% endfor %}
+        </div>
+        <div class="p54-save">
+            <button type="button" onclick="history.length > 1 ? history.back() : location.assign('/')" class="btn btn-primary">← {% trans "Back" %}</button>
+            <a href="/exam/myexams/" class="btn btn-outline-secondary ml-auto">📝 {% trans "My exams" %}</a>
+        </div>
+    </div>
+{% else %}
     <div class="container mt-5">
         <div class="card">
             <div class="card-body">
@@ -30,4 +47,5 @@
             </div>
         </div>
     </div>
+{% endif %}
 {% endblock %}

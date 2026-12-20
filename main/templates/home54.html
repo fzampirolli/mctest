@@ -1,6 +1,6 @@
 {% load i18n static %}
 {% comment %}Página inicial 5.4 (incluída por index.html só na v5.4): abertura, atalhos do professor, como funciona em 7
-  passos (cada um abre o tour naquele slide), recursos e números. O resto da página (seções sanfonadas) continua embaixo.{% endcomment %}
+  passos (cada um abre o tour naquele slide), recursos e como começar. O resto da página (seções sanfonadas) continua embaixo.{% endcomment %}
 <style>
     .h54 { --ink: #1e2340; --mut: #5b6380; --pri: #4f46e5; --pri2: #7c3aed; --line: #e3e6f0; color: var(--ink); }
     .h54 a { text-decoration: none; }
@@ -79,12 +79,6 @@
     .h54-f h3 { font-size: 1.02rem; font-weight: 700; margin-bottom: 4px; }
     .h54-f p { font-size: .87rem; color: var(--mut); margin: 0; }
     .h54-f code { font-size: .8rem; background: #f3f4fb; color: #4338ca; border-radius: 5px; padding: 1px 5px; }
-    /* números */
-    .h54-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line);
-        border-radius: 16px; overflow: hidden; }
-    .h54-nums div { background: #fff; padding: 18px 12px; text-align: center; }
-    .h54-nums b { display: block; font-size: 1.75rem; font-weight: 800; color: #3730a3; font-variant-numeric: tabular-nums; }
-    .h54-nums span { font-size: .8rem; color: var(--mut); }
     /* começar */
     .h54-join { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
     .h54-j { border-radius: 16px; padding: 20px 22px; border: 1px solid var(--line); background: #fff; }
@@ -190,19 +184,6 @@
         </div>
     </section>
 
-    <section class="h54-sec">
-        <div class="h54-kick">{% trans "In numbers" %}</div>
-        <h2>{% trans "MCTest in use" %}</h2>
-        <div class="h54-nums mt-3">
-            <div><b data-n="{{ num_questions }}">{{ num_questions }}</b><span>{% trans "questions" %}</span></div>
-            <div><b data-n="{{ num_Parametric }}">{{ num_Parametric }}</b><span>{% trans "parametric" %}</span></div>
-            <div><b data-n="{{ num_exams }}">{{ num_exams }}</b><span>{% trans "exams" %}</span></div>
-            <div><b data-n="{{ num_students }}">{{ num_students }}</b><span>{% trans "students" %}</span></div>
-            <div><b data-n="{{ num_disciplines }}">{{ num_disciplines }}</b><span>{% trans "disciplines" %}</span></div>
-            <div><b data-n="{{ num_users }}">{{ num_users }}</b><span>{% trans "users" %}</span></div>
-        </div>
-    </section>
-
     {% if not user.is_authenticated %}
     <section class="h54-sec">
         <div class="h54-kick">{% trans "Ready to start?" %}</div>
@@ -226,18 +207,5 @@
     document.querySelectorAll('.h54-st').forEach(function (b) {
         b.addEventListener('click', function () { if (window.MCTestTour) MCTestTour.open(b.getAttribute('data-img')); });
     });
-    // números sobem até o valor quando aparecem na tela
-    var nums = document.querySelectorAll('.h54-nums b[data-n]'), fmt = new Intl.NumberFormat(document.documentElement.lang || 'pt-BR');
-    nums.forEach(function (b) { b.textContent = fmt.format(+b.getAttribute('data-n')); });
-    if (!('IntersectionObserver' in window) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-    var io = new IntersectionObserver(function (es) {
-        es.forEach(function (e) {
-            if (!e.isIntersecting) return; io.unobserve(e.target);
-            var b = e.target, n = +b.getAttribute('data-n'), t0 = null;
-            function step(t) { t0 = t0 || t; var k = Math.min(1, (t - t0) / 1100); b.textContent = fmt.format(Math.round(n * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); }
-            requestAnimationFrame(step);
-        });
-    }, {threshold: .4});
-    nums.forEach(function (b) { b.textContent = '0'; io.observe(b); });
 })();
 </script>

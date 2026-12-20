@@ -1,0 +1,27 @@
+{% load i18n %}
+{% include "registration/a54/_css.html" %}
+<div class="a54">
+    {% include "registration/a54/_side.html" %}
+    <div class="a54-main">
+        <h1>✍️ {% trans "Sign up" %}</h1>
+        <div class="sub">{% trans "Only teachers can register for this service." %} {% trans "It is necessary to use the institutional email, as stated in the institution's registration." %}
+            <br><small>{% trans "For example, user@ufabc.edu.br is valid, while user@aluno.ufabc.edu.br is invalid." %}</small></div>
+        {% if form.non_field_errors %}<div class="a54-err">{{ form.non_field_errors }}</div>{% endif %}
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="a54-f">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {% if 'password' in field.name %}<div class="a54-pw">{{ field }}<button type="button">{% trans "show" %}</button></div>{% else %}{{ field }}{% endif %}
+                    {% for error in field.errors %}<div class="a54-err mt-1 mb-0 py-1">{{ error }}</div>{% endfor %}
+                    {% if field.help_text and 'password1' in field.name %}<small>{{ field.help_text|safe }}</small>{% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="a54-go">{% trans "Sign up" %} →</button>
+        </form>
+        <div class="a54-links">
+            <a href="{% url 'main:According' %}">📄 {% trans "According" %}</a>
+            <a href="{% url 'login' %}">{% trans "I already have an account" %}</a>
+        </div>
+    </div>
+</div>

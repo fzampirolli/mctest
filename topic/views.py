@@ -1167,9 +1167,10 @@ def see_topic_PDF(request, pk):
 ###################################################################
 # views.py
 
-class QuestionListView(LoginRequiredMixin, generic.ListView):
+class QuestionListView(UI54Mixin, LoginRequiredMixin, generic.ListView):
     model = Question
     template_name = 'question/question_list.html'
+    template_name_54 = 'question/question_list_54.html'
 
     # Sem paginação (paginate_by removido)
 
@@ -1206,7 +1207,7 @@ class QuestionListView(LoginRequiredMixin, generic.ListView):
             qs = qs.filter(topic__discipline__id=disc_id)
 
             # Otimização de Performance
-            return qs.select_related('topic') \
+            return qs.select_related('topic', 'question_who_created') \
                 .prefetch_related(
                 'topic__discipline',
                 'topic__discipline__discipline_coords',
@@ -1331,9 +1332,21 @@ class LoanedQuestionByUserListView(LoginRequiredMixin, generic.ListView):
 #         return lista.order_by('question_text').distinct()
 
 
-class QuestionDetailView(generic.DetailView):
+class QuestionDetailView(UI54Mixin, LoginRequiredMixin, generic.DetailView):
     model = Question
     template_name = 'question/question_detail.html'
+    template_name_54 = 'question/question_detail_54.html'
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        if not is53(self.request):
+            from course.views import _crumb
+            q = self.object
+            ctx['crumb'] = _crumb(q.topic.discipline.order_by('discipline_name').first() if q.topic_id else None)
+            ctx['answers'] = list(q.answers2.all().order_by('id'))
+            ctx['exams'] = list(q.exams2.all().order_by('-id')[:50])
+            ctx['can_delete'] = _can_delete_question(self.request.user, q)
+        return ctx
 
     def get_queryset(self):
         q1 = Question.objects.filter(topic__discipline__discipline_profs=self.request.user)
@@ -1890,12 +1903,35 @@ class QuestionUpdate(UpdateView):
         return (q1 | q2).order_by('question_short_description').distinct()
 
 
-class QuestionDelete(DeleteView):
+def _can_delete_question(user, q):
+    """apaga a questão: quem a criou, o coordenador da disciplina ou o superusuário"""
+    return bool(user.is_superuser or q.question_who_created_id == user.pk or
+                (q.topic_id and q.topic.discipline.filter(discipline_coords=user).exists()))
+
+
+class QuestionDelete(UI54Mixin, LoginRequiredMixin, DeleteView):
     model = Question
     template_name = 'question/question_confirm_delete.html'
+    template_name_54 = 'delete54.html'
     success_url = reverse_lazy('topic:myquestions-list')
 
     def get_queryset(self):
-        q1 = Question.objects.filter(topic__discipline__discipline_profs=self.request.user)
-        q2 = Question.objects.filter(topic__discipline__discipline_coords=self.request.user)
-        return (q1 | q2).order_by('question_short_description').distinct()
+        # antes: qualquer professor da disciplina apagava a questão de outro professor
+        u = self.request.user
+        qs = Question.objects.all() if u.is_superuser else Question.objects.filter(
+            Q(question_who_created=u) | Q(topic__discipline__discipline_coords=u))
+        return qs.order_by('question_short_description').distinct()
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        from exam.models import StudentExamQuestion
+        q = self.object
+        ne = q.exams2.count()
+        ns = StudentExamQuestion.objects.filter(question=q).count()
+        ctx['d54'] = {'icon': '🧩', 'title': _('Delete question'), 'name': q.question_short_description, 'sub': '#%d' % q.pk,
+                      'back': '/topic/question/%d' % q.pk, 'confirm': q.question_short_description if (ne or ns) else '',
+                      'stats': [(q.answers2.count(), _('answers'), False), (ne, _('exams'), True), (ns, _('corrected answers'), True)],
+                      'notes': ([(_('The question leaves the exams that use it.'), True)] if ne else []) +
+                               ([(_('The answers of the students to this question in corrected exams are deleted too.'), True)] if ns else []) +
+                               [(_('To keep a copy, use Save JSON in the question page before.'), False)]}
+        return ctx

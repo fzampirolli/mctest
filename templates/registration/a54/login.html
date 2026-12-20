@@ -1,0 +1,25 @@
+{% load i18n %}
+{% include "registration/a54/_css.html" %}
+<div class="a54">
+    {% include "registration/a54/_side.html" %}
+    <div class="a54-main">
+        <h1>🔑 {% trans "Login" %}</h1>
+        <div class="sub">{% trans "Use the user of your institutional e-mail (the part before the @)." %}</div>
+        {% if form.errors %}<div class="a54-err">{% trans "Your username and password didn't match. Please try again" %}</div>
+        {% elif next and user.is_authenticated %}<div class="a54-info">{% trans "Your account doesn't have access to this page. To proceed, please login with an account that has access" %}</div>
+        {% elif next %}<div class="a54-info">{% trans "Please login to see this page" %}</div>{% endif %}
+        <form method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+            <div class="a54-f"><label for="id_username">{% trans "User" %}</label>
+                <input type="text" name="username" id="id_username" value="{{ form.username.value|default:'' }}" autocomplete="username" autocapitalize="none" required autofocus></div>
+            <div class="a54-f"><label for="id_password">{% trans "Password" %}</label>
+                <div class="a54-pw"><input type="password" name="password" id="id_password" autocomplete="current-password" required><button type="button">{% trans "show" %}</button></div></div>
+            <input type="hidden" name="next" value="{{ next }}">
+            <button type="submit" class="a54-go">{% trans "Login" %} →</button>
+        </form>
+        <div class="a54-links">
+            <a href="{% url 'password_reset' %}">{% trans "Lost password?" %}</a>
+            <a href="{% url 'main:signup' %}">{% trans "Create account (teachers)" %}</a>
+        </div>
+    </div>
+</div>

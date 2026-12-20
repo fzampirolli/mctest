@@ -1,0 +1,43 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% block content %}
+    {% include "_page54.html" %}
+    <div class="container p54 mb-5" style="max-width:760px">
+        <div class="p54-head">
+            <div>
+                <h4>🔗 {% trans "Integration with Moodle (Quiz)" %}</h4>
+                <div class="p54-crumb"><a href="{% url 'exam:exam_update' pk=exam.pk %}">📝 {{ exam.exam_name }} <small>#{{ exam.pk }}</small></a></div>
+            </div>
+        </div>
+
+        {% if sent %}
+            <div class="alert alert-success">✓ {% if sent == 'send' %}{% trans "Questions sent to the Moodle quiz." %}{% else %}{% trans "Answers requested from the Moodle quiz." %}{% endif %}</div>
+        {% endif %}
+
+        <div class="p54-card small">
+            <ul class="mb-0 pl-3">
+                <li>{% trans "The quiz must already exist in the Moodle course, with the names typed below exactly as they are in Moodle." %}</li>
+                <li>{% trans "The exam must have only one variation: the same questions go to all students." %}</li>
+                <li>{% trans "For programming exams (VPL), use Create-PDF in the exam page: it sends the .mbz file to restore in Moodle." %}</li>
+            </ul>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="p54-card">
+                {% for f in form %}
+                    <div class="form-group">
+                        <label for="{{ f.id_for_label }}" class="small font-weight-bold mb-1">{{ f.label }}</label>
+                        <input type="text" name="{{ f.html_name }}" id="{{ f.id_for_label }}" value="{{ f.value|default:'' }}" class="form-control" required>
+                        {% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="p54-save">
+                <a href="{% url 'exam:exam_update' pk=exam.pk %}" class="btn btn-outline-secondary">← {% trans "Back" %}</a>
+                <button type="submit" name="pegar_respostas_moodle" class="btn btn-outline-primary ml-auto">⬇️ {% trans "Get answers from Moodle" %}</button>
+                <button type="submit" name="enviar_questoes_moodle" class="btn btn-primary">⬆️ {% trans "Send questions to Moodle" %}</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

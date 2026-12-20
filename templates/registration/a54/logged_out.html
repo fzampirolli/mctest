@@ -1,0 +1,12 @@
+{% load i18n %}
+{% include "registration/a54/_css.html" %}
+<div class="a54">
+    {% include "registration/a54/_side.html" %}
+    <div class="a54-main">
+        <div class="a54-big">👋</div>
+        <h1>{% trans "Logged out!" %}</h1>
+        <div class="sub">{% trans "Your session was closed on this computer." %}</div>
+        <a href="{% url 'login' %}" class="a54-go d-flex align-items-center justify-content-center text-white" style="text-decoration:none">{% trans "Click here to login again" %}</a>
+        <div class="a54-links"><a href="/">← {% trans "Home page" %}</a></div>
+    </div>
+</div>

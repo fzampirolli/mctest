@@ -1,0 +1,49 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% block content %}
+    {% include "_page54.html" %}
+    <div class="container p54 mb-5">
+        <div class="p54-head">
+            <div>
+                <h4>❓ {% trans "Questions of my disciplines" %}</h4>
+                <div class="p54-sub">{% trans "All the questions of the disciplines where you teach or coordinate, including those of other professors. Yours are in My questions." %}</div>
+            </div>
+            <div class="p54-hact">
+                <a href="{% url 'topic:myquestions-list' %}" class="btn btn-sm btn-outline-primary">🧩 {% trans "My questions" %}</a>
+                <a href="{% url 'topic:topic-list' %}" class="btn btn-sm btn-outline-secondary">🏷️ {% trans "Topics" %}</a>
+            </div>
+        </div>
+        <div class="p54-card">
+            <h6>📘 {% trans "Discipline" %}</h6>
+            <div class="d-flex flex-wrap" style="gap:6px">
+                {% for d in filter_disciplines %}
+                    <a class="mx-room" href="?discipline={{ d.id }}"{% if selected_discipline == d.id %} style="background:#4f46e5;border-color:#4f46e5;color:#fff"{% endif %}>{{ d.discipline_name }}</a>
+                {% empty %}<span class="text-muted">{% trans "You are not in any discipline yet: ask the coordinator to register you." %}</span>{% endfor %}
+            </div>
+        </div>
+        {% if selected_discipline %}
+        <div class="p54-card">
+            <h6>❓ {% trans "Questions" %} <span class="p54-n" id="qCount"></span></h6>
+            {% if question_list %}
+                <input type="search" class="form-control form-control-sm mb-2" id="qQ" placeholder="{% trans "Search question, topic, group or author..." %}">
+                <div class="table-responsive"><table class="p54-tbl" id="qTbl">
+                    <thead><tr><th data-sort># ↕</th><th data-sort>{% trans "Question" %} ↕</th><th data-sort>{% trans "Topic" %} ↕</th><th data-sort>{% trans "Type" %} ↕</th><th data-sort>{% trans "Group" %} ↕</th><th data-sort>{% trans "Difficulty" %} ↕</th><th data-sort>{% trans "Author" %} ↕</th><th></th></tr></thead>
+                    <tbody>{% for q in question_list %}
+                        <tr><td class="text-muted">{{ q.pk }}</td>
+                            <td><a href="{% url 'topic:question-detail' pk=q.pk %}">{{ q.question_short_description }}</a>{% if q.question_parametric == 'yes' %} <span class="mx-tag" title="{% trans "Parametric" %}">🎲</span>{% endif %}</td>
+                            <td><a href="{% url 'topic:topic-detail' pk=q.topic_id %}" class="text-muted">{{ q.topic.topic_text }}</a></td>
+                            <td>{{ q.question_type }}{% if q.question_type == 'QM' %} <small class="text-muted">({{ q.num_answers }})</small>{% endif %}</td>
+                            <td class="text-muted">{{ q.question_group|default:"—" }}</td>
+                            <td>{{ q.question_difficulty }}</td>
+                            <td class="text-muted small">{{ q.question_who_created.get_full_name|default:q.question_who_created.email|default:"—" }}</td>
+                            <td class="act"><a class="btn btn-outline-primary" href="/topic/question/{{ q.pk }}/update/">✏️</a></td></tr>
+                    {% endfor %}</tbody>
+                </table></div>
+            {% else %}<div class="p54-empty">{% trans "No question in this discipline yet." %}</div>{% endif %}
+        </div>
+        {% else %}
+            <div class="p54-card p54-empty">👆 {% trans "Choose a discipline to see its questions." %}</div>
+        {% endif %}
+    </div>
+    <script>(function ($) { if ($('#qTbl').length) P54.table('#qTbl', '#qQ', '#qCount'); })(window.jQuery);</script>
+{% endblock %}

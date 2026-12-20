@@ -81,7 +81,7 @@
     body.dark-mode .pk54-it:hover, body.dark-mode .p54-tbl tr:hover td { background: #262b3b; }
     body.dark-mode .p54-tbl td { border-color: #2c3142; }
 </style>
-{% if messages %}<div class="container p54 pt-3">{% for m in messages %}
+{% if messages and not no_messages %}<div class="container p54 pt-3">{% for m in messages %}
     <div class="alert alert-{% if m.tags == 'error' %}danger{% elif m.tags %}{{ m.tags }}{% else %}info{% endif %} alert-dismissible fade show py-2 mb-2" role="alert">
         {% if m.tags == 'success' %}✅{% elif m.tags == 'error' %}⚠️{% else %}ℹ️{% endif %} {{ m }}
         <button type="button" class="close py-2" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>

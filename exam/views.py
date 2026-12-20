@@ -51,6 +51,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages import get_messages
 from django.core.files.storage import FileSystemStorage
 from django.db import transaction
+from django.db.models import Q
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.utils.translation import gettext_lazy as _
@@ -58,7 +59,7 @@ from django.views import generic
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.views.static import serve
 from django.views.decorators.csrf import csrf_exempt
-from django.urls import reverse_lazy
+from django.urls import reverse_lazy, reverse
 from main.ui_version import UI54Mixin, is53
 from pdf2image import convert_from_path
 
@@ -68,7 +69,7 @@ from exam import vpl_mbz
 from mctest.settings import webMCTest_FROM
 from mctest.settings import webMCTest_PASS
 from mctest.settings import webMCTest_SERVER
-from .forms import UpdateExamForm, ExamCreateForm
+from .forms import UpdateExamForm, ExamCreateForm, QuizForm
 from .models import Exam, StudentExam, StudentExamQuestion
 from .models import VariationExam
 from .models import StudentExam
@@ -2163,6 +2164,12 @@ def moodle_question(request, pk):
 
     As respostas dos alunos são recebidas pelo método get_moodle_question()
     """
+    # só quem criou o exame ou professor de uma disciplina das turmas dele (antes: aberto, até sem login)
+    if not request.user.is_authenticated:
+        return HttpResponseRedirect(reverse('login') + '?next=' + request.path)
+    exam = get_object_or_404(Exam.objects.filter(Q(exam_who_created=request.user) |
+                                                 Q(classrooms__discipline__discipline_profs=request.user)).distinct(), pk=pk)
+    sent = None
     if request.method == 'POST':
         form = QuizForm(request.POST)
         if form.is_valid():
@@ -2171,12 +2178,12 @@ def moodle_question(request, pk):
             nome_quiz_moodle = request.POST.get('nome_quiz_moodle')
             nome_disciplina_moodle = request.POST.get('nome_disciplina_moodle')
 
-            exam = get_object_or_404(Exam, pk=pk)
-
             if 'enviar_questoes_moodle' in request.POST:
                 generate_moodle_question(exam, nome_quiz_moodle, nome_disciplina_moodle)
+                sent = 'send'
             elif 'pegar_respostas_moodle' in request.POST:
                 get_moodle_question(exam, nome_quiz_moodle, nome_disciplina_moodle)
+                sent = 'get'
             else:
                 # Caso nenhum botão seja pressionado
                 return HttpResponse('Nenhum botão pressionado')
@@ -2186,7 +2193,8 @@ def moodle_question(request, pk):
     else:
         form = QuizForm()
 
-    return render(request, 'exam/exam_moodle.html', {'form': form})
+    return render(request, 'exam/exam_moodle.html' if is53(request) else 'exam/exam_moodle_54.html',
+                  {'form': form, 'exam': exam, 'sent': sent})
 
 
 def get_moodle_question(exam, nome_quiz_moodle, nome_disciplina_moodle):
