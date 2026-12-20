@@ -1,38 +1,45 @@
 {% load i18n static %}
-{# Rodapé da v5.4 (base_generic.html o inclui fora da v5.3): faixa compacta com os mesmos links e créditos do rodapé antigo. #}
+{# Rodapé da v5.4 (base_generic.html o inclui fora da v5.3): marca à esquerda, links em 3 grupos rotulados e linha de créditos. #}
 <style>
-    .f54 { margin-top: 40px; background: rgba(255,255,255,.75); border-top: 1px solid #e3e6f0; color: #6b7280; font-size: .8rem; }
-    .f54-in { max-width: 1140px; margin: 0 auto; padding: 12px 20px; display: flex; flex-direction: column; gap: 6px; }
-    .f54-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
-    .f54 a { color: #4b5375; text-decoration: none; } .f54 a:hover { color: #4f46e5; text-decoration: underline; }
-    .f54 .sep { color: #c3c8d8; }
-    .f54 b { color: #1e2340; font-weight: 800; }
-    .f54 img.agpl { height: 18px; vertical-align: -4px; }
-    .f54 .top { margin-left: auto; }
+    .f54 { margin-top: 44px; background: #fff; border-top: 1px solid #e3e6f0; color: #6b7280; font-size: .84rem; }
+    .f54 a { color: #3b4263; text-decoration: none; } .f54 a:hover { color: #4f46e5; text-decoration: underline; }
+    .f54-in { max-width: 1140px; margin: 0 auto; padding: 20px 20px 14px; display: flex; flex-wrap: wrap; gap: 16px 40px; align-items: flex-start; }
+    .f54-brand { flex: 1 1 260px; max-width: 340px; }
+    .f54-brand b { display: flex; align-items: center; gap: 8px; color: #1e2340; font-size: 1rem; font-weight: 800; margin-bottom: 4px; }
+    .f54-brand b small { font-size: .62rem; font-weight: 700; color: #4f46e5; background: #eef2ff; border-radius: 99px; padding: 1px 6px; }
+    .f54-brand p { margin: 0; line-height: 1.45; }
+    .f54-links { flex: 2 1 480px; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: baseline; }
+    .f54-links span.k { font-size: .68rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #4f46e5; }
+    .f54-links div { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+    .f54-bot { border-top: 1px solid #eef0f6; }
+    .f54-bot div { max-width: 1140px; margin: 0 auto; padding: 9px 20px; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between; font-size: .78rem; }
+    .f54-bot img { height: 18px; vertical-align: -4px; margin-right: 4px; }
 </style>
 <footer class="f54">
     <div class="f54-in">
-        <div class="f54-row">
-            <b>MCTest 5.4</b>
-            <a href="/#tour">{% trans "Guided tour" %}</a>
-            <a href="/#tour-vpl">{% trans "Exam in Moodle" %}</a>
-            <a href="{% url 'main:readme' %}">{% trans "README" %}</a>
-            <a href="https://fzampirolli.github.io/publications/2023-mctest-livro/" target="_blank" rel="noopener">{% trans "Book" %}</a>
-            <span class="sep">·</span>
-            <a href="http://github.com/fzampirolli/mctest" target="_blank" rel="noopener">GitHub</a>
-            <a href="https://github.com/fzampirolli/mctest/tree/master/book/" target="_blank" rel="noopener">{% trans "Installation" %}</a>
-            <a href="/#citar">{% trans "How to cite" %}</a>
-            <a class="top" href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">↑ {% trans "Back to top" %}</a>
+        <div class="f54-brand">
+            <b>MCTest <small>5.4</small></b>
+            <p>{% trans "A different exam for each student, graded automatically. Free software, made at UFABC." %}</p>
         </div>
-        <div class="f54-row">
-            <span><a href="https://www.gnu.org/licenses/agpl-3.0.html" title="AGPL v3"><img class="agpl" src="{% static 'agplv3.png' %}" alt="AGPL v3"></a>
-                <a href="{% url 'main:license' %}">Copyright © 2018-2026</a> {% trans "by" %}
-                <a href="https://fzampirolli.github.io/" target="_blank" rel="noopener">Francisco de Assis Zampirolli</a> {% trans "from" %} <a href="http://www.ufabc.edu.br">UFABC</a></span>
-            <span class="sep">·</span>
-            <span>{% trans "Grant" %}: <a href="http://www.ufabc.edu.br">UFABC</a>;
-                <a href="https://bv.fapesp.br/pt/auxilios/28430/modelagem-de-objetos-usando-morfologia-matematica-e-grafos-de-vizinhanca/" target="_blank" rel="noopener">#2009/14430–1</a> {% trans "and" %}
-                <a href="https://bv.fapesp.br/pt/auxilios/105047/um-sistema-universal-para-geracao-e-correcao-automatica-de-questoes-parametrizadas/" target="_blank" rel="noopener">#2018/23561-1</a> –
-                <a href="http://fapesp.br" target="_blank" rel="noopener">FAPESP</a></span>
+        <div class="f54-links">
+            <span class="k">{% trans "Learn" %}</span>
+            <div><a href="/#tour">{% trans "Guided tour" %}</a><a href="/#tour-vpl">{% trans "Exam in Moodle" %}</a><a href="{% url 'main:readme' %}">{% trans "README" %}</a>
+                <a href="https://fzampirolli.github.io/publications/2023-mctest-livro/" target="_blank" rel="noopener">{% trans "Book" %}</a></div>
+            <span class="k">{% trans "Code" %}</span>
+            <div><a href="http://github.com/fzampirolli/mctest" target="_blank" rel="noopener">GitHub</a>
+                <a href="https://github.com/fzampirolli/mctest/tree/master/book/" target="_blank" rel="noopener">{% trans "Installation" %}</a>
+                <a href="/#citar">{% trans "How to cite" %}</a><a href="{% url 'main:license' %}">{% trans "License" %}</a></div>
+            <span class="k">{% trans "Grant" %}</span>
+            <div><a href="http://www.ufabc.edu.br" target="_blank" rel="noopener">UFABC</a>
+                <span><a href="http://fapesp.br" target="_blank" rel="noopener">FAPESP</a>
+                    <a href="https://bv.fapesp.br/pt/auxilios/28430/modelagem-de-objetos-usando-morfologia-matematica-e-grafos-de-vizinhanca/" target="_blank" rel="noopener">#2009/14430–1</a> {% trans "and" %}
+                    <a href="https://bv.fapesp.br/pt/auxilios/105047/um-sistema-universal-para-geracao-e-correcao-automatica-de-questoes-parametrizadas/" target="_blank" rel="noopener">#2018/23561-1</a></span></div>
         </div>
     </div>
+    <div class="f54-bot"><div>
+        <span><a href="https://www.gnu.org/licenses/agpl-3.0.html" title="AGPL v3"><img src="{% static 'agplv3.png' %}" alt="AGPL v3"></a>
+            <a href="{% url 'main:license' %}">Copyright © 2018-2026</a> {% trans "by" %}
+            <a href="https://fzampirolli.github.io/" target="_blank" rel="noopener">Francisco de Assis Zampirolli</a> {% trans "from" %} <a href="http://www.ufabc.edu.br">UFABC</a></span>
+        <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">↑ {% trans "Back to top" %}</a>
+    </div></div>
 </footer>
