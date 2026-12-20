@@ -1,0 +1,68 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% block content %}
+    {% include "_page54.html" %}
+    <div class="container p54 mb-5">
+        <div class="p54-head">
+            <div>
+                <h4>📝 {% trans "Exam" %} <span class="text-primary">{{ exam.exam_name }}</span> <small class="text-muted">#{{ exam.pk }}</small></h4>
+                <div class="p54-crumb">
+                    {% if crumb.institute %}<span class="c">🏛️ {{ crumb.institute.institute_name }}</span>›{% endif %}
+                    {% if crumb.course %}<span class="c">🎓 {{ crumb.course.course_name }}</span>›{% endif %}
+                    {% if crumb.discipline %}<a href="{% url 'course:discipline-detail' pk=crumb.discipline.pk %}">📘 {{ crumb.discipline.discipline_name }}</a>{% endif %}
+                </div>
+            </div>
+            {% if is_owner %}
+            <div class="p54-hact">
+                <a href="{% url 'exam:exam_update' pk=exam.pk %}" class="btn btn-sm btn-outline-primary">✏️ {% trans "Edit" %}</a>
+                <a href="{% url 'exam:exam-delete' pk=exam.pk %}" class="btn btn-sm btn-outline-danger" title="{% trans "Delete Exam" %}">🗑️</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="p54-card">
+            <div class="p54-kv">
+                <div><b>{{ n_q }}</b>{% trans "questions" %}</div>
+                <div><b>{{ exam.exam_variations|default:"—" }}</b>{% trans "Variations" %}</div>
+                <div><b>{{ n_var }}</b>{% trans "variations created" %}</div>
+                <div><b>{{ n_graded }}</b>{% trans "corrected students" %}</div>
+                <div><b>{{ exam.exam_hour|date:"d/m/Y"|default:"—" }}</b>{% trans "Date" %}</div>
+            </div>
+            <div class="mt-3 small">
+                <b>👤 {% trans "Created by" %}:</b> {{ exam.exam_who_created.get_full_name|default:exam.exam_who_created.email|default:"—" }}
+                {% if not is_owner %}<span class="text-muted">· {% trans "Only who created the exam edits it." %}</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="p54-card">
+            <h6>👥 {% trans "Classrooms" %} <span class="p54-n">{{ rooms|length }}</span></h6>
+            {% if rooms %}
+                <div class="table-responsive"><table class="p54-tbl">
+                    <thead><tr><th>{% trans "Classroom" %}</th><th>{% trans "Period" %}</th><th>{% trans "students" %}</th></tr></thead>
+                    <tbody>{% for c in rooms %}
+                        <tr><td><a href="{% url 'course:classroom-detail' pk=c.pk %}"><b>{{ c.classroom_code }}</b></a></td>
+                            <td>{{ c.classroom_days|default:"—" }}</td><td>{{ c.n_s }}</td></tr>
+                    {% endfor %}</tbody>
+                </table></div>
+            {% else %}
+                <div class="p54-empty">⚠️ {% trans "This exam has no classroom (its old classroom was deleted). Choose a new classroom in Classrooms of the exam." %}</div>
+            {% endif %}
+        </div>
+
+        <div class="p54-card">
+            <h6>🗂️ {% trans "Questions by topic" %} <span class="p54-n">{{ n_q }}</span></h6>
+            {% if topics %}
+                <div class="table-responsive"><table class="p54-tbl">
+                    <thead><tr><th>{% trans "Topic" %}</th><th>{% trans "questions" %}</th></tr></thead>
+                    <tbody>{% for t in topics %}<tr><td>{{ t.topic__topic_text|default:"—" }}</td><td>{{ t.n }}</td></tr>{% endfor %}</tbody>
+                </table></div>
+            {% else %}
+                <div class="p54-empty">{% trans "No question in this exam yet." %}</div>
+            {% endif %}
+        </div>
+
+        <div class="p54-save">
+            <a href="{% url 'exam:myexams' %}" class="btn btn-outline-secondary">← {% trans "My exams" %}</a>
+        </div>
+    </div>
+{% endblock %}

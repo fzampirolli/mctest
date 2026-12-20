@@ -535,6 +535,8 @@
     }
 
     $('mtvLaunch').addEventListener('click', function () { open(0); });
+
+    window.MCTestTourVPL = { open: function () { open(0); } };
     $('mtvClose').addEventListener('click', close);
     $('mtvPrev').addEventListener('click', function () { go(i - 1); });
     $('mtvNext').addEventListener('click', function () { if (i === S.length - 1) close(); else go(i + 1); });

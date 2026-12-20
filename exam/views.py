@@ -59,6 +59,7 @@ from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.views.static import serve
 from django.views.decorators.csrf import csrf_exempt
 from django.urls import reverse_lazy
+from main.ui_version import UI54Mixin, is53
 from pdf2image import convert_from_path
 
 from exam.CVMCTest import cvMCTest
@@ -3234,9 +3235,26 @@ class ExamUpdate(UpdateView):
             return render(self.request, 'exam/exam_errors.html', {})
 
 
-class ExamDetailView(generic.DetailView):
+class ExamDetailView(UI54Mixin, LoginRequiredMixin, generic.DetailView):
     model = Exam
     template_name = 'exam/exam_detail.html'
+    template_name_54 = 'exam/exam_detail_54.html'
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        if not is53(self.request):
+            from course.views import _crumb
+            from django.db.models import Count
+            e = self.object
+            rooms = list(e.classrooms.all().select_related('discipline').annotate(n_s=Count('students', distinct=True)))
+            ctx['crumb'] = _crumb(rooms[0].discipline if rooms else None)
+            ctx['rooms'] = rooms
+            ctx['topics'] = list(e.questions.values('topic__topic_text').annotate(n=Count('id')).order_by('topic__topic_text'))
+            ctx['n_q'] = e.questions.count()
+            ctx['n_var'] = e.variationsExams2.count()
+            ctx['n_graded'] = e.studentExams2.count()
+            ctx['is_owner'] = e.exam_who_created_id == self.request.user.pk
+        return ctx
 
     def get_queryset(self):
         li = Exam.objects.filter(classrooms__discipline__discipline_profs=self.request.user)
@@ -3269,10 +3287,23 @@ class ExamCreate(CreateView):
         return super(ExamCreate, self).form_valid(form)
 
 
-class ExamDelete(DeleteView):
+class ExamDelete(UI54Mixin, LoginRequiredMixin, DeleteView):
     model = Exam
     template_name = 'exam/exam_confirm_delete.html'
+    template_name_54 = 'delete54.html'
     success_url = reverse_lazy('exam:myexams')
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        e = self.object
+        ng = e.studentExams2.count()
+        ctx['d54'] = {'icon': '📝', 'title': _('Delete Exam'), 'name': e.exam_name, 'sub': '#%d' % e.pk,
+                      'back': '/exam/exam/%d/update/' % e.pk, 'confirm': e.exam_name if ng else '',
+                      'stats': [(e.classrooms.count(), _('classrooms'), False), (e.questions.count(), _('questions'), False),
+                                (e.variationsExams2.count(), _('variations'), False), (ng, _('corrected students'), True)],
+                      'notes': [(_('The questions and the classrooms are not deleted: they only leave this exam.'), False)] +
+                               ([(_('The grades and answers of the corrected students are deleted too. Download the CSV of grades before.'), True)] if ng else [])}
+        return ctx
 
     def get_queryset(self):
         return Exam.objects.filter(exam_who_created=self.request.user).distinct()

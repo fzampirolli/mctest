@@ -708,6 +708,11 @@ window.MCTestTourDemo = (function () {
     }
 
     $('mttLaunch').addEventListener('click', function () { open(0); });
+    // a página inicial 5.4 abre o tour pelos seus botões e pelos passos de "Como funciona" (slide pela imagem)
+    window.MCTestTour = { open: function (img) {
+        for (var j = 0; img && j < S.length; j++) if (S[j].img === img) return open(j);
+        open(0);
+    } };
     $('mttClose').addEventListener('click', close);
     $('mttPrev').addEventListener('click', function () { go(i - 1); });
     $('mttNext').addEventListener('click', function () { if (i === S.length - 1) close(); else go(i + 1); });

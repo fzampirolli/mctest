@@ -8616,3 +8616,216 @@ msgstr "Apagar curso"
 
 msgid "Disciplines are not deleted: they only stop being linked to this course."
 msgstr "As disciplinas não são apagadas: só deixam de estar ligadas a este curso."
+
+msgid "stable version in production"
+msgstr "versão estável em produção"
+
+msgid "A different exam for each student,"
+msgstr "Um exame diferente para cada estudante,"
+
+msgid "graded automatically"
+msgstr "corrigido automaticamente"
+
+msgid "Parametric questions in LaTeX and Python, an answer sheet with QR code read from the scanned PDF, individual feedback by e-mail, programming exams in Moodle and an AI assistant to write and fix questions. Free software, made at UFABC."
+msgstr "Questões paramétricas em LaTeX e Python, folha de respostas com QR code lida do PDF escaneado, retorno individual por e-mail, exames de programação no Moodle e um assistente de IA para escrever e corrigir questões. Software livre, feito na UFABC."
+
+msgid "Discover MCTest"
+msgstr "Conheça o MCTest"
+
+msgid "3 min"
+msgstr "3 min"
+
+msgid "Exam in Moodle"
+msgstr "Exame no Moodle"
+
+msgid "Development version and daily backup:"
+msgstr "Versão de desenvolvimento e backup diário:"
+
+msgid "See this screen in the tour"
+msgstr "Ver esta tela no tour"
+
+msgid "New exam assistant"
+msgstr "Assistente Novo exame"
+
+msgid "1 variation per student"
+msgstr "1 variação por estudante"
+
+msgid "grades in CSV"
+msgstr "notas em CSV"
+
+msgid "Hello"
+msgstr "Olá"
+
+msgid "Continue where you left off"
+msgstr "Continue de onde parou"
+
+msgid "assistant in 3 steps"
+msgstr "assistente em 3 passos"
+
+msgid "My exams"
+msgstr "Meus exames"
+
+msgid "variations, PDF, correction"
+msgstr "variações, PDF, correção"
+
+msgid "My questions"
+msgstr "Minhas questões"
+
+msgid "bank, AI, warnings"
+msgstr "banco, IA, avisos"
+
+msgid "students by CSV"
+msgstr "estudantes por CSV"
+
+msgid "topics and professors"
+msgstr "tópicos e professores"
+
+msgid "How it works"
+msgstr "Como funciona"
+
+msgid "From the question bank to the grade, in 7 steps"
+msgstr "Do banco de questões à nota, em 7 passos"
+
+msgid "Click a step to see the real screen in the guided tour (fictitious data)."
+msgstr "Clique num passo para ver a tela real no tour guiado (dados fictícios)."
+
+msgid "see in the tour"
+msgstr "ver no tour"
+
+msgid "Discipline and professors"
+msgstr "Disciplina e professores"
+
+msgid "Registers the professors (by search or CSV) and creates the topics of the discipline."
+msgstr "Cadastra os professores (pela busca ou por CSV) e cria os tópicos da disciplina."
+
+msgid "Professor"
+msgstr "Professor"
+
+msgid "Classroom and students"
+msgstr "Turma e estudantes"
+
+msgid "Drop the CSV of the students: the preview shows the problems before importing."
+msgstr "Arraste o CSV dos estudantes: a prévia mostra os problemas antes de importar."
+
+msgid "Parametric questions"
+msgstr "Questões paramétricas"
+
+msgid "LaTeX for the text, Python for the values: each student gets other numbers."
+msgstr "LaTeX para o texto, Python para os valores: cada estudante recebe outros números."
+
+msgid "Classroom, flow and how many questions of each difficulty to draw."
+msgstr "Turma, fluxo e quantas questões de cada dificuldade sortear."
+
+msgid "Variations + PDF"
+msgstr "Variações + PDF"
+
+msgid "One PDF per student, with name, QR code and its own order of questions and answers."
+msgstr "Um PDF por estudante, com nome, QR code e ordem própria de questões e alternativas."
+
+msgid "Automatic correction"
+msgstr "Correção automática"
+
+msgid "Upload the scanned answer sheets in a single PDF: grades in CSV and statistics."
+msgstr "Envie as folhas escaneadas num único PDF: notas em CSV e estatísticas."
+
+msgid "Each student receives the corrected exam by e-mail, with a comment for each wrong answer."
+msgstr "Cada estudante recebe o exame corrigido por e-mail, com um comentário para cada erro."
+
+msgid "Watch the full tour"
+msgstr "Veja o tour completo"
+
+msgid "All the screens, including the AI assistant. Use the arrow keys to move between them."
+msgstr "Todas as telas, inclusive o assistente de IA. Use as setas do teclado para avançar."
+
+msgid "Features"
+msgstr "Recursos"
+
+msgid "Made for teachers with many students"
+msgstr "Feito para professores com muitos estudantes"
+
+msgid "Everything the classroom needs, without depending on the system administrator."
+msgstr "Tudo o que a sala de aula precisa, sem depender do administrador do sistema."
+
+msgid "Values drawn by Python between"
+msgstr "Valores sorteados pelo Python entre"
+
+msgid "copying from a classmate does not help."
+msgstr "colar do colega não adianta."
+
+msgid "Suggests distractors, improves the text and fixes the code of the question, showing the difference line by line."
+msgstr "Sugere distratores, melhora o texto e corrige o código da questão, mostrando a diferença linha a linha."
+
+msgid "Correction by image"
+msgstr "Correção por imagem"
+
+msgid "Reads the QR code and the marks of each sheet, even pale scans, and compares with the key of that student."
+msgstr "Lê o QR code e as marcações de cada folha, mesmo em digitalizações claras, e confere com o gabarito daquele estudante."
+
+msgid "Individual feedback"
+msgstr "Retorno individual"
+
+msgid "Each wrong answer can carry its own explanation: the exam becomes learning."
+msgstr "Cada alternativa errada pode levar a sua explicação: o exame vira aprendizagem."
+
+msgid "Programming in Moodle"
+msgstr "Programação no Moodle"
+
+msgid "Programming questions become VPL activities with test cases, locked with Safe Exam Browser."
+msgstr "Questões de programação viram atividades VPL com casos de teste, trancadas com o Safe Exam Browser."
+
+msgid "Shared bank"
+msgstr "Banco compartilhado"
+
+msgid "The professors of a discipline share topics and questions; each exam draws from the same bank."
+msgstr "Os professores de uma disciplina compartilham tópicos e questões; cada exame sorteia do mesmo banco."
+
+msgid "In numbers"
+msgstr "Em números"
+
+msgid "MCTest in use"
+msgstr "O MCTest em uso"
+
+msgid "Ready to start?"
+msgstr "Pronto para começar?"
+
+msgid "Free software, made at a public university"
+msgstr "Software livre, feito numa universidade pública"
+
+msgid "I teach at UFABC"
+msgstr "Sou professor da UFABC"
+
+msgid "Ask the coordinator of your discipline to register you; then sign in and create your first exam."
+msgstr "Peça ao coordenador da sua disciplina para cadastrá-lo; depois, entre e crie o seu primeiro exame."
+
+msgid "I am from another institution"
+msgstr "Sou de outra instituição"
+
+msgid "Download the code (AGPL) and install it on your server; the book explains every step."
+msgstr "Baixe o código (AGPL) e instale no seu servidor; o livro explica cada passo."
+
+msgid "Learn more"
+msgstr "Saiba mais"
+
+msgid "variations created"
+msgstr "variações criadas"
+
+msgid "corrected students"
+msgstr "estudantes corrigidos"
+
+msgid "Only who created the exam edits it."
+msgstr "Só quem criou o exame pode editá-lo."
+
+msgid "This exam has no classroom (its old classroom was deleted). Choose a new classroom in Classrooms of the exam."
+msgstr "Este exame não tem turma (a turma antiga foi apagada). Escolha uma nova turma em Turmas do exame."
+
+msgid "Questions by topic"
+msgstr "Questões por tópico"
+
+msgid "No question in this exam yet."
+msgstr "Nenhuma questão neste exame ainda."
+
+msgid "The questions and the classrooms are not deleted: they only leave this exam."
+msgstr "As questões e as turmas não são apagadas: só saem deste exame."
+
+msgid "The grades and answers of the corrected students are deleted too. Download the CSV of grades before."
+msgstr "As notas e respostas dos estudantes corrigidos também são apagadas. Baixe antes o CSV de notas."

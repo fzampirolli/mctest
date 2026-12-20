@@ -181,6 +181,23 @@
         {% endif %}
 
         <ul class="navbar-nav float-right">
+                {# botão v5.3 | v5.4 (também sem login): escolhe as telas antigas ou as novas em todo o site (main/ui_version.py) #}
+                <li class="nav-item d-flex align-items-center mr-2">
+                    <div class="mc-uiv" role="group" aria-label="{% trans "Screen version" %}">
+                        <a href="{% url 'main:ui-version' '5.3' %}?next={{ request.get_full_path|urlencode }}"
+                           class="{% if ui_version == '5.3' %}on{% endif %}"
+                           title="{% trans "v5.3: the previous screens" %}">v5.3</a><a
+                           href="{% url 'main:ui-version' '5.4' %}?next={{ request.get_full_path|urlencode }}"
+                           class="{% if ui_version == '5.4' %}on{% endif %}"
+                           title="{% trans "v5.4: the new screens (trees, assistants, AI)" %}">v5.4</a>
+                    </div>
+                </li>
+                <style>
+                    .mc-uiv{display:inline-flex;border:1px solid #17a2b8;border-radius:16px;overflow:hidden;margin-top:4px;font-size:.82rem;line-height:1}
+                    .mc-uiv a{padding:5px 10px;color:#17a2b8;text-decoration:none;font-weight:600;transition:background .15s,color .15s}
+                    .mc-uiv a:hover{background:#e3f6f9;text-decoration:none}
+                    .mc-uiv a.on{background:#17a2b8;color:#fff;cursor:default}
+                </style>
             {% if user.is_authenticated %}
 
                 {% if user.groups.all.0.name == 'professor' %}
@@ -227,23 +244,6 @@
                     </script>
                 {% endif %}
 
-                {# botão v5.3 | v5.4: escolhe as telas antigas ou as novas em todo o site (main/ui_version.py) #}
-                <li class="nav-item d-flex align-items-center mr-2">
-                    <div class="mc-uiv" role="group" aria-label="{% trans "Screen version" %}">
-                        <a href="{% url 'main:ui-version' '5.3' %}?next={{ request.get_full_path|urlencode }}"
-                           class="{% if ui_version == '5.3' %}on{% endif %}"
-                           title="{% trans "v5.3: the previous screens" %}">v5.3</a><a
-                           href="{% url 'main:ui-version' '5.4' %}?next={{ request.get_full_path|urlencode }}"
-                           class="{% if ui_version == '5.4' %}on{% endif %}"
-                           title="{% trans "v5.4: the new screens (trees, assistants, AI)" %}">v5.4</a>
-                    </div>
-                </li>
-                <style>
-                    .mc-uiv{display:inline-flex;border:1px solid #17a2b8;border-radius:16px;overflow:hidden;margin-top:4px;font-size:.82rem;line-height:1}
-                    .mc-uiv a{padding:5px 10px;color:#17a2b8;text-decoration:none;font-weight:600;transition:background .15s,color .15s}
-                    .mc-uiv a:hover{background:#e3f6f9;text-decoration:none}
-                    .mc-uiv a.on{background:#17a2b8;color:#fff;cursor:default}
-                </style>
 
                 <li class="nav-item">
                     <a class="nav-link" href="#">{{ user.username }}:</a>

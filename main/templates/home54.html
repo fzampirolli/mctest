@@ -1,0 +1,243 @@
+{% load i18n static %}
+{% comment %}Página inicial 5.4 (incluída por index.html só na v5.4): abertura, atalhos do professor, como funciona em 7
+  passos (cada um abre o tour naquele slide), recursos e números. O resto da página (seções sanfonadas) continua embaixo.{% endcomment %}
+<style>
+    .h54 { --ink: #1e2340; --mut: #5b6380; --pri: #4f46e5; --pri2: #7c3aed; --line: #e3e6f0; color: var(--ink); }
+    .h54 a { text-decoration: none; }
+    /* abertura */
+    .h54-hero { position: relative; overflow: hidden; border-radius: 20px; margin-top: 28px; padding: 44px 44px 40px;
+        background: radial-gradient(1200px 400px at 110% -10%, rgba(255,255,255,.18), transparent 60%),
+                    linear-gradient(135deg, #312e81 0%, #4f46e5 45%, #7c3aed 100%); color: #fff;
+        box-shadow: 0 18px 40px -18px rgba(49,46,129,.55); }
+    .h54-hero:before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .09;
+        background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 18px 18px; }
+    .h54-hero .row { position: relative; }
+    .h54-tag { display: inline-flex; gap: 6px; align-items: center; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25);
+        border-radius: 99px; padding: 4px 12px; font-size: .8rem; font-weight: 600; letter-spacing: .02em; }
+    .h54-tag b { color: #a7f3d0; }
+    .h54-hero h1 { font-size: 2.6rem; font-weight: 800; line-height: 1.12; margin: 16px 0 12px; letter-spacing: -.02em; }
+    .h54-hero h1 em { font-style: normal; background: linear-gradient(90deg, #fde68a, #fca5a5); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .h54-hero p.lead { font-size: 1.08rem; color: #e0e7ff; max-width: 560px; margin-bottom: 22px; }
+    .h54-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+    .h54-btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 12px; padding: 11px 18px; font-weight: 700;
+        font-size: .97rem; cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s; }
+    .h54-btn:hover { transform: translateY(-2px); }
+    .h54-btn.w { background: #fff; color: #3730a3; box-shadow: 0 8px 20px -8px rgba(0,0,0,.45); }
+    .h54-btn.g { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.35); }
+    .h54-btn.g:hover { background: rgba(255,255,255,.2); color: #fff; }
+    .h54-btn small { font-weight: 500; opacity: .75; }
+    .h54-mini { margin-top: 16px; font-size: .82rem; color: #c7d2fe; }
+    .h54-mini a { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
+    .h54-shot { position: relative; margin-top: 8px; }
+    .h54-win { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 60px -20px rgba(0,0,0,.55);
+        transform: perspective(1400px) rotateY(-9deg) rotateX(3deg); transition: transform .5s; cursor: zoom-in; }
+    .h54-win:hover { transform: perspective(1400px) rotateY(0) rotateX(0); }
+    .h54-win .bar { height: 26px; background: #eef0f7; display: flex; align-items: center; gap: 6px; padding: 0 10px; }
+    .h54-win .bar i { width: 10px; height: 10px; border-radius: 50%; background: #f87171; display: block; }
+    .h54-win .bar i:nth-child(2) { background: #fbbf24; } .h54-win .bar i:nth-child(3) { background: #34d399; }
+    .h54-win .bar span { margin-left: 8px; font-size: .72rem; color: #6b7280; }
+    .h54-win img { display: block; width: 100%; }
+    .h54-float { position: absolute; background: #fff; color: var(--ink); border-radius: 12px; padding: 8px 12px; font-size: .8rem; font-weight: 600;
+        box-shadow: 0 12px 26px -10px rgba(0,0,0,.4); display: flex; gap: 8px; align-items: center; animation: h54f 5s ease-in-out infinite; }
+    .h54-float.a { left: -14px; bottom: 26px; } .h54-float.b { right: -10px; top: 46px; animation-delay: -2.5s; }
+    @keyframes h54f { 50% { transform: translateY(-7px); } }
+    /* seções */
+    .h54-sec { margin-top: 46px; }
+    .h54-sec > h2 { font-size: 1.55rem; font-weight: 800; letter-spacing: -.01em; margin-bottom: 4px; }
+    .h54-sec > p.sub { color: var(--mut); margin-bottom: 20px; }
+    .h54-kick { text-transform: uppercase; font-size: .74rem; font-weight: 800; letter-spacing: .1em; color: var(--pri); }
+    /* atalhos */
+    .h54-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .h54-q { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; color: var(--ink); display: block;
+        transition: border-color .15s, box-shadow .15s, transform .15s; }
+    .h54-q:hover { border-color: #a5b4fc; box-shadow: 0 10px 24px -14px rgba(79,70,229,.6); transform: translateY(-2px); color: var(--ink); }
+    .h54-q .i { font-size: 1.5rem; } .h54-q b { display: block; margin-top: 4px; } .h54-q small { color: var(--mut); }
+    .h54-q.new { background: linear-gradient(135deg, #ecfdf5, #fff); border-color: #a7f3d0; }
+    /* passos */
+    .h54-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; counter-reset: st; }
+    .h54-st { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; cursor: pointer;
+        text-align: left; padding: 0; color: var(--ink); transition: box-shadow .2s, transform .2s, border-color .2s; }
+    .h54-st:hover, .h54-st:focus-visible { transform: translateY(-3px); box-shadow: 0 16px 30px -16px rgba(30,35,64,.45); border-color: #c7d2fe; outline: none; }
+    .h54-st .th { height: 128px; background: #f3f4fb center top / cover no-repeat; border-bottom: 1px solid var(--line); position: relative; }
+    .h54-st .th:after { content: "▶ " attr(data-see); position: absolute; right: 10px; bottom: 10px; background: rgba(30,35,64,.82); color: #fff;
+        font-size: .72rem; font-weight: 700; border-radius: 99px; padding: 3px 10px; opacity: 0; transition: opacity .2s; }
+    .h54-st:hover .th:after, .h54-st:focus-visible .th:after { opacity: 1; }
+    .h54-st .bd { padding: 14px 16px 16px; }
+    .h54-st .n { counter-increment: st; display: inline-flex; width: 26px; height: 26px; border-radius: 50%; align-items: center; justify-content: center;
+        background: var(--pri); color: #fff; font-size: .8rem; font-weight: 800; margin-right: 8px; }
+    .h54-st .n:before { content: counter(st); }
+    .h54-st .who { font-size: .72rem; font-weight: 700; color: var(--mut); text-transform: uppercase; letter-spacing: .06em; }
+    .h54-st h3 { font-size: 1.02rem; font-weight: 700; margin: 8px 0 4px; display: flex; align-items: center; }
+    .h54-st p { font-size: .86rem; color: var(--mut); margin: 0; }
+    .h54-all { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; border: 0; display: flex; align-items: center; }
+    .h54-all .bd { padding: 22px; } .h54-all h3 { color: #fff; font-size: 1.15rem; } .h54-all p { color: #e0e7ff; }
+    .h54-all .big { display: inline-flex; width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,.2); align-items: center; justify-content: center; font-size: 1.2rem; }
+    /* recursos */
+    .h54-feat { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .h54-f { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+    .h54-f .ic { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; margin-bottom: 10px; }
+    .h54-f h3 { font-size: 1.02rem; font-weight: 700; margin-bottom: 4px; }
+    .h54-f p { font-size: .87rem; color: var(--mut); margin: 0; }
+    .h54-f code { font-size: .8rem; background: #f3f4fb; color: #4338ca; border-radius: 5px; padding: 1px 5px; }
+    /* números */
+    .h54-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line);
+        border-radius: 16px; overflow: hidden; }
+    .h54-nums div { background: #fff; padding: 18px 12px; text-align: center; }
+    .h54-nums b { display: block; font-size: 1.75rem; font-weight: 800; color: #3730a3; font-variant-numeric: tabular-nums; }
+    .h54-nums span { font-size: .8rem; color: var(--mut); }
+    /* começar */
+    .h54-join { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .h54-j { border-radius: 16px; padding: 20px 22px; border: 1px solid var(--line); background: #fff; }
+    .h54-j h3 { font-size: 1.05rem; font-weight: 700; }
+    .h54-j p { font-size: .88rem; color: var(--mut); }
+    .h54-more { margin-top: 46px; }
+    /* o carrossel e os botões antigos dos tours não aparecem na 5.4 (os tours abrem pelos botões daqui) */
+    #mttLaunch, #mtvLaunch { display: none !important; }
+    @media (max-width: 767px) { .h54-hero { padding: 30px 22px; } .h54-hero h1 { font-size: 1.9rem; } .h54-shot { margin-top: 28px; } .h54-win { transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .h54-float, .h54-win, .h54-st, .h54-q, .h54-btn { animation: none; transition: none; } }
+</style>
+
+<div class="h54">
+    <section class="h54-hero mt-keep-colors">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <span class="h54-tag">MCTest 5.4 · <b>✓ {% trans "stable version in production" %}</b></span>
+                <h1>{% trans "A different exam for each student," %} <em>{% trans "graded automatically" %}</em></h1>
+                <p class="lead">{% trans "Parametric questions in LaTeX and Python, an answer sheet with QR code read from the scanned PDF, individual feedback by e-mail, programming exams in Moodle and an AI assistant to write and fix questions. Free software, made at UFABC." %}</p>
+                <div class="h54-cta">
+                    <button type="button" class="h54-btn w" onclick="window.MCTestTour && MCTestTour.open()">▶ {% trans "Discover MCTest" %} <small>· {% trans "3 min" %}</small></button>
+                    <button type="button" class="h54-btn g" onclick="window.MCTestTourVPL && MCTestTourVPL.open()">💻 {% trans "Exam in Moodle" %}</button>
+                    {% if not user.is_authenticated %}
+                        <a class="h54-btn g" href="{% url 'login' %}">🔑 {% trans "Login" %}</a>
+                    {% endif %}
+                </div>
+                <div class="h54-mini">
+                    🔗 {% trans "Development version and daily backup:" %} <a href="http://vision.ufabc.edu.br:80" target="_blank" rel="noopener">vision.ufabc.edu.br</a>
+                    · <a href="https://github.com/fzampirolli/mctest" target="_blank" rel="noopener">GitHub</a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="h54-shot">
+                    <div class="h54-win" role="button" tabindex="0" title="{% trans "See this screen in the tour" %}"
+                         onclick="window.MCTestTour && MCTestTour.open('08-exame.webp')"
+                         onkeydown="if(event.key==='Enter'){this.click()}">
+                        <div class="bar"><i></i><i></i><i></i><span>mctest.ufabc.edu.br · {% trans "New exam" %}</span></div>
+                        <img src="{% static 'website/images/tour/08-exame.webp' %}" alt="{% trans "New exam assistant" %}" loading="eager">
+                    </div>
+                    <div class="h54-float a">🔀 {% trans "1 variation per student" %}</div>
+                    <div class="h54-float b">✅ {% trans "grades in CSV" %}</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {% if user.is_authenticated and user.groups.all.0.name == 'professor' %}
+    <section class="h54-sec">
+        <div class="h54-kick">{% trans "Hello" %}, {{ user.first_name|default:user.username }}</div>
+        <h2>{% trans "Continue where you left off" %}</h2>
+        <div class="h54-quick mt-3">
+            <a class="h54-q new" href="/exam/exam/create/"><span class="i">🆕</span><b>{% trans "New exam" %}</b><small>{% trans "assistant in 3 steps" %}</small></a>
+            <a class="h54-q" href="/exam/myexams/"><span class="i">📝</span><b>{% trans "My exams" %}</b><small>{% trans "variations, PDF, correction" %}</small></a>
+            <a class="h54-q" href="/topic/myquestions/"><span class="i">🧩</span><b>{% trans "My questions" %}</b><small>{% trans "bank, AI, warnings" %}</small></a>
+            <a class="h54-q" href="/course/classroomsmy/"><span class="i">👥</span><b>{% trans "My classrooms" %}</b><small>{% trans "students by CSV" %}</small></a>
+            <a class="h54-q" href="/course/disciplines/"><span class="i">📘</span><b>{% trans "Disciplines" %}</b><small>{% trans "topics and professors" %}</small></a>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="h54-sec">
+        <div class="h54-kick">{% trans "How it works" %}</div>
+        <h2>{% trans "From the question bank to the grade, in 7 steps" %}</h2>
+        <p class="sub">{% trans "Click a step to see the real screen in the guided tour (fictitious data)." %}</p>
+        <div class="h54-steps">
+            {% trans "see in the tour" as see %}
+            <button type="button" class="h54-st" data-img="01-coordenador.webp"><div class="th" data-see="{{ see }}" style="background-image:url('{% static 'website/images/tour/01-coordenador.webp' %}')"></div>
+                <div class="bd"><span class="who">{% trans "Coordinator" %}</span><h3><span class="n"></span>{% trans "Discipline and professors" %}</h3><p>{% trans "Registers the professors (by search or CSV) and creates the topics of the discipline." %}</p></div></button>
+            <button type="button" class="h54-st" data-img="02-turma.webp"><div class="th" data-see="{{ see }}" style="background-image:url('{% static 'website/images/tour/02-turma.webp' %}')"></div>
+                <div class="bd"><span class="who">{% trans "Professor" %}</span><h3><span class="n"></span>{% trans "Classroom and students" %}</h3><p>{% trans "Drop the CSV of the students: the preview shows the problems before importing." %}</p></div></button>
+            <button type="button" class="h54-st" data-img="03-questao.webp"><div class="th" data-see="{{ see }}" style="background-image:url('{% static 'website/images/tour/03-questao.webp' %}')"></div>
+                <div class="bd"><span class="who">{% trans "Professor" %}</span><h3><span class="n"></span>{% trans "Parametric questions" %}</h3><p>{% trans "LaTeX for the text, Python for the values: each student gets other numbers." %}</p></div></button>
+            <button type="button" class="h54-st" data-img="08-exame.webp"><div class="th" data-see="{{ see }}" style="background-image:url('{% static 'website/images/tour/08-exame.webp' %}')"></div>
+                <div class="bd"><span class="who">{% trans "Professor" %}</span><h3><span class="n"></span>{% trans "New exam" %}</h3><p>{% trans "Classroom, flow and how many questions of each difficulty to draw." %}</p></div></button>
+            <button type="button" class="h54-st" data-img="09-variacoes.webp"><div class="th" data-see="{{ see }}" style="background-image:url('{% static 'website/images/tour/09-variacoes.webp' %}')"></div>
+                <div class="bd"><span class="who">MCTest</span><h3><span class="n"></span>{% trans "Variations + PDF" %}</h3><p>{% trans "One PDF per student, with name, QR code and its own order of questions and answers." %}</p></div></button>
+            <button type="button" class="h54-st" data-img="10-correcao.webp"><div class="th" data-see="{{ see }}" style="background-image:url('{% static 'website/images/tour/10-correcao.webp' %}')"></div>
+                <div class="bd"><span class="who">MCTest</span><h3><span class="n"></span>{% trans "Automatic correction" %}</h3><p>{% trans "Upload the scanned answer sheets in a single PDF: grades in CSV and statistics." %}</p></div></button>
+            <button type="button" class="h54-st" data-img="10b-retorno-estudante.webp"><div class="th" data-see="{{ see }}" style="background-image:url('{% static 'website/images/tour/10b-retorno-estudante.webp' %}')"></div>
+                <div class="bd"><span class="who">{% trans "Student" %}</span><h3><span class="n"></span>{% trans "Feedback" %}</h3><p>{% trans "Each student receives the corrected exam by e-mail, with a comment for each wrong answer." %}</p></div></button>
+            <button type="button" class="h54-st h54-all mt-keep-colors" data-img="">
+                <div class="bd"><span class="big">▶</span><h3>{% trans "Watch the full tour" %}</h3><p>{% trans "All the screens, including the AI assistant. Use the arrow keys to move between them." %}</p></div></button>
+        </div>
+    </section>
+
+    <section class="h54-sec">
+        <div class="h54-kick">{% trans "Features" %}</div>
+        <h2>{% trans "Made for teachers with many students" %}</h2>
+        <p class="sub">{% trans "Everything the classroom needs, without depending on the system administrator." %}</p>
+        <div class="h54-feat">
+            <div class="h54-f"><div class="ic" style="background:#eef2ff">🧮</div><h3>{% trans "Parametric questions" %}</h3>
+                <p>{% trans "Values drawn by Python between" %} <code>[[def: ]]</code>: {% trans "copying from a classmate does not help." %}</p></div>
+            <div class="h54-f"><div class="ic" style="background:#f5f3ff">🤖</div><h3>{% trans "AI assistant" %}</h3>
+                <p>{% trans "Suggests distractors, improves the text and fixes the code of the question, showing the difference line by line." %}</p></div>
+            <div class="h54-f"><div class="ic" style="background:#ecfdf5">📷</div><h3>{% trans "Correction by image" %}</h3>
+                <p>{% trans "Reads the QR code and the marks of each sheet, even pale scans, and compares with the key of that student." %}</p></div>
+            <div class="h54-f"><div class="ic" style="background:#fff7ed">✉️</div><h3>{% trans "Individual feedback" %}</h3>
+                <p>{% trans "Each wrong answer can carry its own explanation: the exam becomes learning." %}</p></div>
+            <div class="h54-f"><div class="ic" style="background:#eff6ff">💻</div><h3>{% trans "Programming in Moodle" %}</h3>
+                <p>{% trans "Programming questions become VPL activities with test cases, locked with Safe Exam Browser." %}</p></div>
+            <div class="h54-f"><div class="ic" style="background:#fdf2f8">🤝</div><h3>{% trans "Shared bank" %}</h3>
+                <p>{% trans "The professors of a discipline share topics and questions; each exam draws from the same bank." %}</p></div>
+        </div>
+    </section>
+
+    <section class="h54-sec">
+        <div class="h54-kick">{% trans "In numbers" %}</div>
+        <h2>{% trans "MCTest in use" %}</h2>
+        <div class="h54-nums mt-3">
+            <div><b data-n="{{ num_questions }}">{{ num_questions }}</b><span>{% trans "questions" %}</span></div>
+            <div><b data-n="{{ num_Parametric }}">{{ num_Parametric }}</b><span>{% trans "parametric" %}</span></div>
+            <div><b data-n="{{ num_exams }}">{{ num_exams }}</b><span>{% trans "exams" %}</span></div>
+            <div><b data-n="{{ num_students }}">{{ num_students }}</b><span>{% trans "students" %}</span></div>
+            <div><b data-n="{{ num_disciplines }}">{{ num_disciplines }}</b><span>{% trans "disciplines" %}</span></div>
+            <div><b data-n="{{ num_users }}">{{ num_users }}</b><span>{% trans "users" %}</span></div>
+        </div>
+    </section>
+
+    {% if not user.is_authenticated %}
+    <section class="h54-sec">
+        <div class="h54-kick">{% trans "Ready to start?" %}</div>
+        <h2>{% trans "Free software, made at a public university" %}</h2>
+        <div class="h54-join mt-3">
+            <div class="h54-j"><h3>🎓 {% trans "I teach at UFABC" %}</h3>
+                <p>{% trans "Ask the coordinator of your discipline to register you; then sign in and create your first exam." %}</p>
+                <a class="btn btn-primary" href="{% url 'login' %}">🔑 {% trans "Login" %}</a></div>
+            <div class="h54-j"><h3>🏫 {% trans "I am from another institution" %}</h3>
+                <p>{% trans "Download the code (AGPL) and install it on your server; the book explains every step." %}</p>
+                <a class="btn btn-outline-primary" href="https://github.com/fzampirolli/mctest" target="_blank" rel="noopener">GitHub</a>
+                <a class="btn btn-outline-secondary" href="https://fzampirolli.github.io/publications/2023-mctest-livro/" target="_blank" rel="noopener">📖 {% trans "Book" %}</a></div>
+        </div>
+    </section>
+    {% endif %}
+
+    <div class="h54-more"><div class="h54-kick">{% trans "Learn more" %}</div></div>
+</div>
+<script>
+(function () {
+    document.querySelectorAll('.h54-st').forEach(function (b) {
+        b.addEventListener('click', function () { if (window.MCTestTour) MCTestTour.open(b.getAttribute('data-img')); });
+    });
+    // números sobem até o valor quando aparecem na tela
+    var nums = document.querySelectorAll('.h54-nums b[data-n]'), fmt = new Intl.NumberFormat(document.documentElement.lang || 'pt-BR');
+    nums.forEach(function (b) { b.textContent = fmt.format(+b.getAttribute('data-n')); });
+    if (!('IntersectionObserver' in window) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+            if (!e.isIntersecting) return; io.unobserve(e.target);
+            var b = e.target, n = +b.getAttribute('data-n'), t0 = null;
+            function step(t) { t0 = t0 || t; var k = Math.min(1, (t - t0) / 1100); b.textContent = fmt.format(Math.round(n * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); }
+            requestAnimationFrame(step);
+        });
+    }, {threshold: .4});
+    nums.forEach(function (b) { b.textContent = '0'; io.observe(b); });
+})();
+</script>

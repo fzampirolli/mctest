@@ -245,10 +245,9 @@
                                     </a>
 
                                     {% if user.groups.all.0.name == 'professor' %}
-                                        <button type="button" class="btn btn-outline-danger" data-toggle="modal"
-                                                data-target="#deleteModal">
+                                        <a href="../delete/" class="btn btn-outline-danger" title="{% trans "Delete Exam" %}">
                                             <i class="fa fa-trash"></i>
-                                        </button>
+                                        </a>
                                     {% endif %}
                                 </div>
                             </div>

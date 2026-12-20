@@ -342,10 +342,18 @@
 
     </style>
 
-    <div class="container mt-5">
+    {# v5.4: página inicial nova (home54.html) + os tours, que mostram as telas 5.4; v5.3: cabeçalho e carrossel antigos #}
+    {% if ui_version != '5.3' %}
+        <div class="container">
+            {% include "tour_home.html" %}
+            {% include "tour_vpl.html" %}
+            {% include "home54.html" %}
+        </div>
+    {% endif %}
+    <div class="container {% if ui_version != '5.3' %}mt-2{% else %}mt-5{% endif %}">
         <div class="card shadow-sm border-0 rounded-lg">
             <div class="card-body p-4 p-md-5">
-
+                {% if ui_version == '5.3' %}
                 <div class="text-center mb-4">
                     <div class="wow bounceInDown" data-wow-offset="0" data-wow-delay="0.6s">
 
@@ -359,11 +367,6 @@
                             <span style="opacity: 0.6; font-size: 0.45em; vertical-align: super;">v.5.4</span>
                         </h1>
 
-                        {# os tours mostram as telas 5.4: só aparecem na v5.4 (a padrão) #}
-                        {% if ui_version != '5.3' %}
-                        {% include "tour_home.html" %}
-                        {% include "tour_vpl.html" %}
-                        {% endif %}
 
                         <div class="d-inline-block bg-green-100 text-green-800 px-4 py-2 rounded-full mb-2"
                              style="background-color: #f0fff4; color: #2f855a; border-radius: 50px; font-weight: 600;">
@@ -841,6 +844,7 @@
 
                 </div>
 
+                {% endif %}{# fim do cabeçalho e carrossel da v5.3 #}
 
                 <div class="card mb-4 shadow-sm border-0">
                     <div class="card-header bg-white" style="cursor: pointer;"
