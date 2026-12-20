@@ -1,0 +1,186 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% load widget_tweaks %}
+{% block content %}
+    {% include "_page54.html" %}
+    <div class="container p54 mb-5">
+        <div class="p54-head">
+            <div>
+                <h4>✏️ {% trans "Edit classroom" %} <span class="text-primary">{{ classroom.classroom_code }}</span></h4>
+                <div class="p54-crumb">
+                    {% if crumb.institute %}<span class="c">🏛️ {{ crumb.institute.institute_name }}</span>›{% endif %}
+                    {% if crumb.course %}<span class="c">🎓 {{ crumb.course.course_name }}</span>›{% endif %}
+                    {% if crumb.discipline %}<a href="{% url 'course:discipline-detail' pk=crumb.discipline.pk %}">📘 {{ crumb.discipline.discipline_name }}</a>{% endif %}
+                    {% include "classroom/_validity.html" %}
+                </div>
+            </div>
+            <div class="p54-hact">
+                <a href="{% url 'course:classroom-detail' pk=classroom.pk %}" class="btn btn-sm btn-outline-info">ℹ️ {% trans "Details" %}</a>
+                {% if not classroom.expired %}<a href="/exam/exam/create/?room={{ classroom.pk }}" class="btn btn-sm btn-outline-success"
+                   title="{% trans "New exam for this classroom (opens New exam with it already chosen)" %}">🆕 {% trans "Exam" %}</a>{% endif %}
+                <a href="{% url 'course:classroom-delete' pk=classroom.pk %}" class="btn btn-sm btn-outline-danger" title="{% trans "Delete classroom" %}">🗑️</a>
+            </div>
+        </div>
+
+        {% if user.is_superuser or user in classroom.discipline.discipline_coords.all or user in classroom.classroom_profs.all %}
+            {% if form.non_field_errors %}<div class="alert alert-danger mt-3">{{ form.non_field_errors }}</div>{% endif %}
+
+            {# CSV: formulário próprio (não dá para aninhar forms); o arquivo fica na aba Alunos com form="csvForm" #}
+            <form id="csvForm" action="{% url 'course:classroom-students-import' pk=classroom.pk %}" method="POST" enctype="multipart/form-data">{% csrf_token %}</form>
+
+            <form method="post" id="crForm" novalidate>
+                {% csrf_token %}
+                <div id="crTabs">
+                    <div class="p54-tabs" role="tablist">
+                        <button type="button" data-tab="data" role="tab">📋 {% trans "Data" %}</button>
+                        <button type="button" data-tab="profs" role="tab">👩‍🏫 {% trans "Professors" %} <span class="badge badge-light" id="nProfs"></span></button>
+                        <button type="button" data-tab="students" role="tab">🎓 {% trans "Students" %} <span class="badge badge-light" id="nStudents"></span></button>
+                    </div>
+
+                    <div class="p54-pane" data-pane="data">
+                        <div class="p54-card">
+                            <div class="p54-grid">
+                                <div class="p54-f{% if form.classroom_code.errors %} has-err{% endif %}">
+                                    <label for="{{ form.classroom_code.id_for_label }}">{% trans "Code" %}
+                                        <span class="p54-help" title="{% trans "How the classroom appears in the lists, in the exams and in the PDF, for example A1-diurno." %}">ⓘ</span></label>
+                                    {% render_field form.classroom_code class+="form-control" %}
+                                    {% for e in form.classroom_code.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                                </div>
+                                <div class="p54-f{% if form.classroom_room.errors %} has-err{% endif %}">
+                                    <label for="{{ form.classroom_room.id_for_label }}">{% trans "Room" %}</label>
+                                    {% render_field form.classroom_room class+="form-control" %}
+                                    {% for e in form.classroom_room.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                                </div>
+                                <div class="p54-f{% if form.classroom_days.errors %} has-err{% endif %}">
+                                    <label for="{{ form.classroom_days.id_for_label }}">{% trans "Period" %}
+                                        <span class="p54-help" title="{% trans "The classroom is valid for 5 years after its period. To keep it longer, edit its period." %}">ⓘ</span></label>
+                                    {% render_field form.classroom_days class+="form-control" placeholder="2026.3" %}
+                                    <div class="p54-hint" id="crPeriodOut"></div>
+                                    {% for e in form.classroom_days.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                                </div>
+                                <div class="p54-f{% if form.classroom_type.errors %} has-err{% endif %}">
+                                    <label for="{{ form.classroom_type.id_for_label }}">{% trans "Type" %}</label>
+                                    {% render_field form.classroom_type class+="form-control" %}
+                                    {% for e in form.classroom_type.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                                </div>
+                                <div class="p54-f{% if form.discipline.errors %} has-err{% endif %}" style="grid-column: 1 / -1">
+                                    <label for="{{ form.discipline.id_for_label }}">📘 {% trans "Discipline" %}</label>
+                                    {% render_field form.discipline class+="form-control" %}
+                                    {% for e in form.discipline.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                                </div>
+                            </div>
+                            <div class="p54-kv mt-3">
+                                <div><b>{{ classroom.students.count }}</b>{% trans "students" %}</div>
+                                <div><b>{{ n_exams }}</b>{% trans "exams" %}</div>
+                                <div><b>#{{ classroom.pk }}</b>{% trans "classroom number" %}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p54-pane" data-pane="profs">
+                        <div class="p54-card">
+                            <h6>👩‍🏫 {% trans "Professors of the classroom" %}
+                                <span class="p54-help" title="{% trans "If you are not the course coordinator, to include students you must choose at least one teacher from the class" %}">ⓘ</span></h6>
+                            {% render_field form.classroom_profs class+="form-control" %}
+                            {% for e in form.classroom_profs.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                            <div class="p54-hint small text-muted mt-2">{% trans "Only professors of the discipline appear here. To add another one, ask the discipline coordinator." %}</div>
+                        </div>
+                    </div>
+
+                    <div class="p54-pane" data-pane="students">
+                        <div class="p54-card">
+                            <h6>📥 {% trans "Include multiple Students from a CSV file" %}</h6>
+                            <div class="p54-drop" id="csvDrop">
+                                <input type="file" name="myfileClassrooms" accept=".csv,text/csv" form="csvForm" required>
+                                📄 <b>{% trans "Choose the CSV file" %}</b> {% trans "or drag it here" %}
+                                <div class="small mt-1 p54-fname"></div>
+                            </div>
+                            <div class="p54-csv" id="csvOut"></div>
+                            <div class="d-flex flex-wrap align-items-center mt-2" style="gap:8px">
+                                <button type="submit" form="csvForm" class="btn btn-primary btn-sm" id="csvGo" disabled>⬆️ {% trans "Upload-Students" %}</button>
+                                <button type="button" class="btn btn-link btn-sm" data-toggle="collapse" data-target="#csvSyntax">{% trans "CSV Syntax" %} ▾</button>
+                            </div>
+                            <div class="collapse" id="csvSyntax">
+                                <div class="small text-muted mt-2">{% trans "Separators" %}: <b>;</b> {% trans "or" %} <b>,</b> · {% trans "Encoding" %}: <b>UTF-8</b> {% trans "or" %} <b>Latin-1</b></div>
+<pre class="p54-pre"><b>ID; {% trans "Name" %}; Email</b>
+112018123; João da Silva; joao@aluno.ufabc.edu.br
+112019456, Maria Campos, maria@gmail.com</pre>
+                            </div>
+                        </div>
+
+                        <div class="p54-card">
+                            <h6>➕ {% trans "Add one student" %}</h6>
+                            <div class="d-flex flex-wrap" style="gap:8px">
+                                <input class="form-control form-control-sm" style="max-width:150px" id="nsID" placeholder="{% trans "ID" %}" autocomplete="off">
+                                <input class="form-control form-control-sm" style="flex:1;min-width:180px" id="nsName" placeholder="{% trans "Name" %}" autocomplete="off">
+                                <input class="form-control form-control-sm" style="flex:1;min-width:180px" id="nsEmail" type="email" placeholder="Email" autocomplete="off">
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="nsGo">➕ {% trans "Add" %}</button>
+                            </div>
+                            <div class="p54-hint small mt-1" id="nsOut">{% trans "If the ID already exists, the existing student is added to this classroom." %}</div>
+                        </div>
+
+                        <div class="p54-card">
+                            <h6>🎓 {% trans "Students of the classroom" %}
+                                <span class="p54-help" title="{% trans "Unmark a student and save to remove them from this classroom (the student is not deleted from the system)." %}">ⓘ</span></h6>
+                            {% render_field form.students class+="form-control" %}
+                            {% for e in form.students.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p54-save" id="crSave">
+                    <a href="{% url 'course:classroom-mylist' %}" class="btn btn-outline-secondary">← {% trans "Back" %}</a>
+                    <span class="p54-dirty">● {% trans "unsaved changes" %}</span>
+                    <span class="ml-auto p54-kbd">Ctrl+S</span>
+                    <button class="btn btn-primary px-4">💾 {% trans "Save" %}</button>
+                </div>
+            </form>
+        {% else %}
+            <div class="p54-card p54-empty">🔒 {% trans "Only teacher registered in classroom or coordenator" %}<br>{% trans "Contact your discipline coordinator" %}</div>
+        {% endif %}
+    </div>
+
+    <script>
+    (function ($) {
+        var form = document.getElementById('crForm'); if (!form) return;
+        var profs = P54.picker(document.getElementById('{{ form.classroom_profs.id_for_label }}'), {placeholder: "{% filter escapejs %}{% trans "Search professor by name or e-mail..." %}{% endfilter %}"});
+        var studs = P54.picker(document.getElementById('{{ form.students.id_for_label }}'), {placeholder: "{% filter escapejs %}{% trans "Search student by ID, name or e-mail..." %}{% endfilter %}", chips: false});
+        function counts() {
+            $('#nProfs').text($('#{{ form.classroom_profs.id_for_label }} option:selected').length);
+            $('#nStudents').text($('#{{ form.students.id_for_label }} option:selected').length);
+        }
+        $(form).on('change', 'select', counts); counts();
+        P54.tabs('#crTabs');
+        P54.dirty(form, '#crSave');
+        P54.period('#{{ form.classroom_days.id_for_label }}', '#crPeriodOut');
+        {% if form.errors %}$('#crTabs .p54-tabs button[data-tab="data"]').click();{% endif %}
+
+        var EMAIL = /^[^\s@;,]+@[^\s@;,]+\.[^\s@;,]+$/;
+        P54.csv('#csvDrop', '#csvOut', {
+            header: function (r) { return !/^\d/.test(r[0] || '') && !EMAIL.test(r[2] || ''); },
+            check: function (r) { return r.length >= 3 && r[0] && r[1] && EMAIL.test(r[2]); },
+            done: function (n) { $('#csvGo').prop('disabled', !n); }
+        });
+
+        $('#nsGo').on('click', function () {
+            var b = this, data = {student_ID: $('#nsID').val().trim(), student_name: $('#nsName').val().trim(), student_email: $('#nsEmail').val().trim()};
+            if (!data.student_ID || !data.student_name || !EMAIL.test(data.student_email)) {
+                $('#nsOut').html('<span class="text-danger">{% filter escapejs %}{% trans "Fill in ID, name and e-mail." %}{% endfilter %}</span>'); return;
+            }
+            b.disabled = true;
+            $.ajax({url: '{% url 'course:classroom-student-create' pk=classroom.pk %}?format=json', method: 'POST', data: data,
+                    headers: {'X-CSRFToken': $('#crForm [name=csrfmiddlewaretoken]').val()}})
+                .done(function (r) {
+                    var s = r.student;
+                    studs.add(s.id, [s.ID, s.name, s.email].join('; ')); counts();
+                    $('#nsID, #nsName, #nsEmail').val('');
+                    $('#nsOut').html('<span class="text-success">✅ ' + P54.esc(s.name) + ' ' +
+                        (r.created ? '{% filter escapejs %}{% trans "created and added" %}{% endfilter %}' : '{% filter escapejs %}{% trans "added (already existed)" %}{% endfilter %}') + '</span>');
+                })
+                .fail(function (x) { $('#nsOut').html('<span class="text-danger">' + P54.esc((x.responseJSON || {}).error || x.statusText) + '</span>'); })
+                .always(function () { b.disabled = false; });
+        });
+        $('#nsID, #nsName, #nsEmail').on('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('#nsGo').click(); } });
+    })(window.jQuery);
+    </script>
+{% endblock %}

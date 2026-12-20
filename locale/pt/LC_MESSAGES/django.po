@@ -490,10 +490,8 @@ msgstr "Voltar"
 #: topic/templates/question/question_update.html:267
 #: topic/templates/topic/topic_create.html:49
 #: topic/templates/topic/topic_update.html:53
-#, fuzzy
-#| msgid "Save-Json"
 msgid "Save"
-msgstr "Salva"
+msgstr "Salvar"
 
 #: course/templates/classroom/classroom_create.html:107
 msgid "Import students by csv file in My Classrooms"
@@ -8189,3 +8187,267 @@ msgstr "v5.3: as telas anteriores"
 
 msgid "v5.4: the new screens (trees, assistants, AI)"
 msgstr "v5.4: as telas novas (árvores, assistentes, IA)"
+
+msgid "Search..."
+msgstr "Buscar..."
+
+msgid "only selected"
+msgstr "só marcados"
+
+msgid "{n} selected"
+msgstr "{n} marcados"
+
+msgid "Showing {n} of {t}: type to narrow the search."
+msgstr "Mostrando {n} de {t}: digite para refinar a busca."
+
+msgid "Nothing found."
+msgstr "Nada encontrado."
+
+msgid "mark the ones shown"
+msgstr "marcar os mostrados"
+
+msgid "clear"
+msgstr "limpar"
+
+msgid "Remove"
+msgstr "Remover"
+
+msgid "There are unsaved changes. Leave anyway?"
+msgstr "Há alterações não salvas. Sair mesmo assim?"
+
+msgid "{n} lines read"
+msgstr "{n} linhas lidas"
+
+msgid "{n} lines with problems (in red): fix them in the file or they will be skipped."
+msgstr "{n} linhas com problema (em vermelho): corrija no arquivo ou elas serão ignoradas."
+
+msgid "separator"
+msgstr "separador"
+
+msgid "encoding"
+msgstr "codificação"
+
+msgid "first lines"
+msgstr "primeiras linhas"
+
+msgid "Use the format YEAR.TERM, for example 2026.3."
+msgstr "Use o formato ANO.QUADRIMESTRE, por exemplo 2026.3."
+
+msgid "valid until"
+msgstr "válida até"
+
+msgid "Edit classroom"
+msgstr "Editar turma"
+
+msgid "Data"
+msgstr "Dados"
+
+msgid "Professors"
+msgstr "Professores"
+
+msgid "How the classroom appears in the lists, in the exams and in the PDF, for example A1-diurno."
+msgstr "Como a turma aparece nas listas, nos exames e no PDF, por exemplo A1-diurno."
+
+msgid "classroom number"
+msgstr "número da turma"
+
+msgid "Professors of the classroom"
+msgstr "Professores da turma"
+
+msgid "Only professors of the discipline appear here. To add another one, ask the discipline coordinator."
+msgstr "Só aparecem os professores da disciplina. Para incluir outro, peça ao coordenador da disciplina."
+
+msgid "Choose the CSV file"
+msgstr "Escolha o arquivo CSV"
+
+msgid "or drag it here"
+msgstr "ou arraste-o para cá"
+
+msgid "Add one student"
+msgstr "Adicionar um aluno"
+
+msgid "Add"
+msgstr "Adicionar"
+
+msgid "If the ID already exists, the existing student is added to this classroom."
+msgstr "Se o RA já existir, o aluno existente é incluído nesta turma."
+
+msgid "Students of the classroom"
+msgstr "Alunos da turma"
+
+msgid "Unmark a student and save to remove them from this classroom (the student is not deleted from the system)."
+msgstr "Desmarque um aluno e salve para tirá-lo desta turma (o aluno não é apagado do sistema)."
+
+msgid "unsaved changes"
+msgstr "alterações não salvas"
+
+msgid "Search professor by name or e-mail..."
+msgstr "Buscar professor por nome ou e-mail..."
+
+msgid "Search student by ID, name or e-mail..."
+msgstr "Buscar aluno por RA, nome ou e-mail..."
+
+msgid "Fill in ID, name and e-mail."
+msgstr "Preencha RA, nome e e-mail."
+
+msgid "created and added"
+msgstr "criado e incluído"
+
+msgid "added (already existed)"
+msgstr "incluído (já existia)"
+
+msgid "New classroom"
+msgstr "Nova turma"
+
+msgid "Every exam belongs to a classroom. After saving, you include the students (CSV or one by one)."
+msgstr "Todo exame pertence a uma turma. Depois de salvar, você inclui os alunos (CSV ou um a um)."
+
+msgid "You are not registered in any discipline yet. Contact your discipline coordinator."
+msgstr "Você ainda não está cadastrado em nenhuma disciplina. Fale com o coordenador da disciplina."
+
+msgid "You are already marked. Only professors of your disciplines appear here."
+msgstr "Você já está marcado. Só aparecem os professores das suas disciplinas."
+
+msgid "Exams of the classroom"
+msgstr "Exames da turma"
+
+msgid "No exam for this classroom yet."
+msgstr "Nenhum exame nesta turma ainda."
+
+msgid "Create the first one"
+msgstr "Criar o primeiro"
+
+msgid "Removing takes the student out of this classroom only."
+msgstr "Remover tira o aluno só desta turma."
+
+msgid "Import CSV"
+msgstr "Importar CSV"
+
+msgid "Edit student"
+msgstr "Editar aluno"
+
+msgid "Remove from this classroom"
+msgstr "Remover desta turma"
+
+msgid "No students yet. Import a CSV or add them one by one below."
+msgstr "Nenhum aluno ainda. Importe um CSV ou adicione um a um abaixo."
+
+msgid "Remove this student from the classroom? The student stays in the system and in other classrooms."
+msgstr "Remover este aluno da turma? O aluno continua no sistema e nas outras turmas."
+
+msgid "Search institute, course, discipline, code or coordinator..."
+msgstr "Buscar instituto, curso, disciplina, código ou coordenador..."
+
+msgid "by number of classrooms"
+msgstr "por número de turmas"
+
+msgid "professor"
+msgstr "professor"
+
+msgid "Click to show only the disciplines where you are professor or coordinator"
+msgstr "Clique para mostrar só as disciplinas em que você é professor ou coordenador"
+
+msgid "{n} professors"
+msgstr "{n} professores"
+
+msgid "No discipline matches the filters."
+msgstr "Nenhuma disciplina corresponde aos filtros."
+
+msgid "There is no discipline registered yet."
+msgstr "Ainda não há disciplina cadastrada."
+
+msgid "Coordinators"
+msgstr "Coordenadores"
+
+msgid "professors"
+msgstr "professores"
+
+msgid "Search classroom, period or professor..."
+msgstr "Buscar turma, período ou professor..."
+
+msgid "No classroom in this discipline yet."
+msgstr "Nenhuma turma nesta disciplina ainda."
+
+msgid "Search topic..."
+msgstr "Buscar tópico..."
+
+msgid "No topic in this discipline yet."
+msgstr "Nenhum tópico nesta disciplina ainda."
+
+msgid "Edit discipline"
+msgstr "Editar disciplina"
+
+msgid "Classrooms by CSV"
+msgstr "Turmas por CSV"
+
+msgid "A discipline can belong to more than one course."
+msgstr "Uma disciplina pode pertencer a mais de um curso."
+
+msgid "Professors of the discipline"
+msgstr "Professores da disciplina"
+
+msgid "Professors of the discipline can create classrooms, questions and exams in it."
+msgstr "Os professores da disciplina podem criar turmas, questões e exames nela."
+
+msgid "Coordinators of the discipline"
+msgstr "Coordenadores da disciplina"
+
+msgid "Coordinators edit the discipline and its topics, and can change the questions of the discipline."
+msgstr "Os coordenadores editam a disciplina e seus tópicos e podem alterar as questões da disciplina."
+
+msgid "You are removing yourself as coordinator: after saving you will no longer be able to edit this discipline."
+msgstr "Você está se removendo da coordenação: depois de salvar, não poderá mais editar esta disciplina."
+
+msgid "I understand: students of existing classrooms in the file will be replaced."
+msgstr "Entendo: os alunos das turmas do arquivo que já existem serão substituídos."
+
+msgid "Search course..."
+msgstr "Buscar curso..."
+
+msgid "New discipline"
+msgstr "Nova disciplina"
+
+msgid "After saving, the coordinators edit the discipline and its topics, and the professors create classrooms, questions and exams in it."
+msgstr "Depois de salvar, os coordenadores editam a disciplina e seus tópicos, e os professores criam turmas, questões e exames nela."
+
+msgid "You can also include them later from a CSV file, in Edit discipline."
+msgstr "Você também pode incluí-los depois por um arquivo CSV, em Editar disciplina."
+
+msgid "Create discipline"
+msgstr "Criar disciplina"
+
+msgid "Delete discipline"
+msgstr "Apagar disciplina"
+
+msgid "students in them"
+msgstr "alunos nelas"
+
+msgid "The classrooms of this discipline are deleted together."
+msgstr "As turmas desta disciplina são apagadas junto."
+
+msgid "Their exams stay in the list of whoever created them, without classroom."
+msgstr "Os exames delas continuam na lista de quem os criou, sem turma."
+
+msgid "Students are not deleted from the system."
+msgstr "Os alunos não são apagados do sistema."
+
+msgid "Topics and questions are not deleted: they only stop being linked to this discipline."
+msgstr "Tópicos e questões não são apagados: só deixam de estar ligados a esta disciplina."
+
+msgid "This cannot be undone."
+msgstr "Isto não pode ser desfeito."
+
+msgid "To confirm, type the discipline code"
+msgstr "Para confirmar, digite o código da disciplina"
+
+msgid "Classroom created. Now include the students (CSV or one by one)."
+msgstr "Turma criada. Agora inclua os alunos (CSV ou um a um)."
+
+msgid "Discipline saved."
+msgstr "Disciplina salva."
+
+msgid "Discipline created."
+msgstr "Disciplina criada."
+
+msgid "my disciplines"
+msgstr "minhas"

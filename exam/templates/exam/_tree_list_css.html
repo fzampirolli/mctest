@@ -41,6 +41,10 @@
         .mx-act { display: flex; gap: 4px; justify-content: flex-end; flex-wrap: wrap; }
         .mx-act .btn { font-size: 12px; padding: 2px 8px; }
         .mx-kb { font-variant-numeric: tabular-nums; }
+        .mx-tag { display: inline-block; font-size: 11px; font-weight: 500; border: 1px solid #dee2e6; border-radius: 8px; padding: 0 6px; background: #f8f9fa; color: #495057; white-space: nowrap; text-decoration: none; }
+        .mx-tag.warn { background: #fff9db; border-color: #f0c36d; color: #7a5600; }
+        a.mx-tag:hover { text-decoration: none; filter: brightness(.96); }
+        body.dark-mode .mx-tag { background: #2a2f40; border-color: #3d4458; color: #c5c9d6; }
         .mx-empty { text-align: center; color: #6c757d; padding: 40px 10px; }
         @media (max-width: 860px) { .mx-row { grid-template-columns: 1fr 1fr; } .mx-act { grid-column: 1 / -1; justify-content: flex-start; } }
         body.dark-mode .mx-stat, body.dark-mode .mx-bar { background: #1f2330; border-color: #353b4d; color: #e4e6ef; }

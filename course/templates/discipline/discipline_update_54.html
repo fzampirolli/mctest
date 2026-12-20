@@ -1,0 +1,176 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% load widget_tweaks %}
+{% block content %}
+    {% include "_page54.html" %}
+    <div class="container p54 mb-5">
+        <div class="p54-head">
+            <div>
+                <h4>✏️ {% trans "Edit discipline" %} <span class="text-primary">{{ discipline.discipline_name }}</span></h4>
+                <div class="p54-crumb">
+                    {% if crumb.institute %}<span class="c">🏛️ {{ crumb.institute.institute_name }}</span>›{% endif %}
+                    {% if crumb.course %}<span class="c">🎓 {{ crumb.course.course_name }}</span>›{% endif %}
+                    <a href="{% url 'course:discipline-detail' pk=discipline.pk %}">📘 {{ discipline.discipline_code }}</a>
+                </div>
+            </div>
+            <div class="p54-hact">
+                <a href="{% url 'course:discipline-detail' pk=discipline.pk %}" class="btn btn-sm btn-outline-info">ℹ️ {% trans "Details" %}</a>
+                {% if user.is_superuser %}<a href="{% url 'course:discipline-delete' pk=discipline.pk %}" class="btn btn-sm btn-outline-danger">🗑️</a>{% endif %}
+            </div>
+        </div>
+
+        {% if form.non_field_errors %}<div class="alert alert-danger mt-3">{{ form.non_field_errors }}</div>{% endif %}
+        <form id="profsCsv" action="{% url 'course:discipline-profs-import' pk=discipline.pk %}" method="POST" enctype="multipart/form-data">{% csrf_token %}</form>
+        <form id="roomsCsv" action="{% url 'course:discipline-classrooms-import' pk=discipline.pk %}" method="POST" enctype="multipart/form-data">{% csrf_token %}</form>
+
+        <form method="post" id="dsForm" novalidate>
+            {% csrf_token %}
+            <div id="dsTabs">
+                <div class="p54-tabs" role="tablist">
+                    <button type="button" data-tab="data">📋 {% trans "Data" %}</button>
+                    <button type="button" data-tab="profs">👩‍🏫 {% trans "Professors" %} <span class="badge badge-light" id="nProfs"></span></button>
+                    <button type="button" data-tab="coords">👑 {% trans "Coordinators" %} <span class="badge badge-light" id="nCoords"></span></button>
+                    <button type="button" data-tab="rooms">👥 {% trans "Classrooms by CSV" %}</button>
+                </div>
+
+                <div class="p54-pane" data-pane="data">
+                    <div class="p54-card">
+                        <div class="p54-grid">
+                            <div class="p54-f{% if form.discipline_name.errors %} has-err{% endif %}" style="grid-column: span 2">
+                                <label for="{{ form.discipline_name.id_for_label }}">{% trans "Name" %}</label>
+                                {% render_field form.discipline_name class+="form-control" %}
+                                {% for e in form.discipline_name.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                            </div>
+                            <div class="p54-f{% if form.discipline_code.errors %} has-err{% endif %}">
+                                <label for="{{ form.discipline_code.id_for_label }}">{% trans "Code" %}</label>
+                                {% render_field form.discipline_code class+="form-control" %}
+                                {% for e in form.discipline_code.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                            </div>
+                            <div class="p54-f" style="grid-column: 1 / -1">
+                                <label for="{{ form.discipline_objective.id_for_label }}">🎯 {% trans "Objective" %}</label>
+                                {% render_field form.discipline_objective class+="form-control" rows="3" %}
+                                {% for e in form.discipline_objective.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                            </div>
+                            <div class="p54-f{% if form.courses.errors %} has-err{% endif %}" style="grid-column: 1 / -1">
+                                <label>🎓 {% trans "Courses" %}
+                                    <span class="p54-help" title="{% trans "A discipline can belong to more than one course." %}">ⓘ</span></label>
+                                {% render_field form.courses class+="form-control" %}
+                                {% for e in form.courses.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p54-pane" data-pane="profs">
+                    <div class="p54-card">
+                        <h6>👩‍🏫 {% trans "Professors of the discipline" %}
+                            <span class="p54-help" title="{% trans "Professors of the discipline can create classrooms, questions and exams in it." %}">ⓘ</span></h6>
+                        {% render_field form.discipline_profs class+="form-control" %}
+                        {% for e in form.discipline_profs.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="p54-card">
+                        <h6>📥 {% trans "Include multiple Profs from a CSV file" %}</h6>
+                        <div class="p54-drop" id="profsDrop">
+                            <input type="file" name="myfileProfs" accept=".csv,text/csv" form="profsCsv" required>
+                            📄 <b>{% trans "Choose the CSV file" %}</b> {% trans "or drag it here" %}
+                            <div class="small mt-1 p54-fname"></div>
+                        </div>
+                        <div class="p54-csv" id="profsOut"></div>
+                        <div class="d-flex flex-wrap align-items-center mt-2" style="gap:8px">
+                            <button type="submit" form="profsCsv" class="btn btn-primary btn-sm" id="profsGo" disabled>⬆️ {% trans "Upload-Profs" %}</button>
+                            <button type="button" class="btn btn-link btn-sm" data-toggle="collapse" data-target="#profsSyntax">{% trans "CSV Syntax" %} ▾</button>
+                        </div>
+                        <div class="collapse" id="profsSyntax">
+<pre class="p54-pre"><b>{% trans "First Name" %}, {% trans "Last Name" %}, Email</b>
+João, Silva, joao@ufabc.edu.br
+Maria; Campos; maria@ufabc.edu.br</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p54-pane" data-pane="coords">
+                    <div class="p54-card">
+                        <h6>👑 {% trans "Coordinators of the discipline" %}
+                            <span class="p54-help" title="{% trans "Coordinators edit the discipline and its topics, and can change the questions of the discipline." %}">ⓘ</span></h6>
+                        {% render_field form.discipline_coords class+="form-control" %}
+                        {% for e in form.discipline_coords.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                        <div class="alert alert-warning small mt-2 mb-0" id="noSelfCoord" style="display:none">⚠️ {% trans "You are removing yourself as coordinator: after saving you will no longer be able to edit this discipline." %}</div>
+                    </div>
+                </div>
+
+                <div class="p54-pane" data-pane="rooms">
+                    <div class="p54-card">
+                        <h6>👥 {% trans "Create multiple Classrooms from a CSV file" %}</h6>
+                        <div class="alert alert-danger py-2 small">⚠️ <b>{% trans "ATTENTION" %}:</b> {% trans "This scheme will remove all students from existing classrooms!" %}</div>
+                        <div class="p54-drop" id="roomsDrop">
+                            <input type="file" name="myfileClassrooms" accept=".csv,text/csv" form="roomsCsv" required>
+                            📄 <b>{% trans "Choose the CSV file" %}</b> {% trans "or drag it here" %}
+                            <div class="small mt-1 p54-fname"></div>
+                        </div>
+                        <div class="p54-csv" id="roomsOut"></div>
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" id="roomsOk">
+                            <label class="form-check-label small" for="roomsOk">{% trans "I understand: students of existing classrooms in the file will be replaced." %}</label>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center mt-2" style="gap:8px">
+                            <button type="submit" form="roomsCsv" class="btn btn-danger btn-sm" id="roomsGo" disabled>⬆️ {% trans "Upload-Classrooms" %}</button>
+                            <button type="button" class="btn btn-link btn-sm" data-toggle="collapse" data-target="#roomsSyntax">{% trans "CSV Syntax & Example" %} ▾</button>
+                        </div>
+                        <div class="collapse" id="roomsSyntax">
+<pre class="p54-pre"><b>ID, Name, Email, ClassCode, Room, Type, ProfEmail</b>
+1234, João Silva, joao@ufabc.edu.br, 08h-SA-DA1, sala1, PClass, fzprof@ufabc.edu.br
+4321, Maria Campos, maria@ufabc.edu.br, 10h-SB-DA2, sala2, TClass, fzprof@ufabc.edu.br</pre>
+                            <ul class="small text-muted mb-0 pl-3 mt-2">
+                                <li>{% trans "Existing students with same ID will be updated." %}</li>
+                                <li>{% trans "Classrooms will be created automatically if they don't exist." %}</li>
+                                <li>{% trans "Professors must already be registered in the system to be added." %}</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p54-save" id="dsSave">
+                <a href="{% url 'course:discipline-detail' pk=discipline.pk %}" class="btn btn-outline-secondary">← {% trans "Back" %}</a>
+                <span class="p54-dirty">● {% trans "unsaved changes" %}</span>
+                <span class="ml-auto p54-kbd">Ctrl+S</span>
+                <button class="btn btn-primary px-4">💾 {% trans "Save" %}</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+    (function ($) {
+        var form = document.getElementById('dsForm'), ME = '{{ user.pk }}';
+        var sel = {profs: '#{{ form.discipline_profs.id_for_label }}', coords: '#{{ form.discipline_coords.id_for_label }}', courses: '#{{ form.courses.id_for_label }}'};
+        var ph = "{% filter escapejs %}{% trans "Search professor by name or e-mail..." %}{% endfilter %}";
+        P54.picker($(sel.profs)[0], {placeholder: ph});
+        P54.picker($(sel.coords)[0], {placeholder: ph});
+        P54.picker($(sel.courses)[0], {placeholder: "{% filter escapejs %}{% trans "Search course..." %}{% endfilter %}"});
+        function counts() {
+            $('#nProfs').text($(sel.profs + ' option:selected').length);
+            $('#nCoords').text($(sel.coords + ' option:selected').length);
+            var wasMe = $(sel.coords + ' option[value="' + ME + '"]').length;
+            $('#noSelfCoord').toggle(!!wasMe && !$(sel.coords + ' option[value="' + ME + '"]:selected').length && !{{ user.is_superuser|yesno:"true,false" }});
+        }
+        $(form).on('change', 'select', counts); counts();
+        P54.tabs('#dsTabs');
+        P54.dirty(form, '#dsSave');
+        var EMAIL = /^[^\s@;,]+@[^\s@;,]+\.[^\s@;,]+$/;
+        P54.csv('#profsDrop', '#profsOut', {
+            header: function (r) { return !EMAIL.test(r[2] || ''); },
+            check: function (r) { return r.length >= 3 && r[0] && EMAIL.test(r[2]); },
+            done: function (n) { $('#profsGo').prop('disabled', !n); }
+        });
+        var roomsN = 0;
+        function roomsBtn() { $('#roomsGo').prop('disabled', !(roomsN && $('#roomsOk').prop('checked'))); }
+        P54.csv('#roomsDrop', '#roomsOut', {
+            header: function (r) { return !EMAIL.test(r[2] || ''); },
+            check: function (r) { return r.length >= 7 && r[0] && EMAIL.test(r[2]) && r[3] && EMAIL.test(r[6]); },
+            done: function (n) { roomsN = n; roomsBtn(); }
+        });
+        $('#roomsOk').on('change', roomsBtn);
+        {% if form.errors %}$('#dsTabs .p54-tabs button[data-tab="data"]').click();{% endif %}
+    })(window.jQuery);
+    </script>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% load widget_tweaks %}
+{% block content %}
+    {% include "_page54.html" %}
+    <div class="container p54 mb-5" style="max-width:900px">
+        <div class="p54-head">
+            <div>
+                <h4>➕ {% trans "New discipline" %}</h4>
+                <div class="p54-sub">{% trans "After saving, the coordinators edit the discipline and its topics, and the professors create classrooms, questions and exams in it." %}</div>
+            </div>
+            <div class="p54-hact"><a href="{% url 'course:discipline-list' %}" class="btn btn-sm btn-outline-secondary">📘 {% trans "Disciplines" %}</a></div>
+        </div>
+        {% if form.non_field_errors %}<div class="alert alert-danger mt-3">{{ form.non_field_errors }}</div>{% endif %}
+        <form method="post" id="dcForm" novalidate>
+            {% csrf_token %}
+            <div class="p54-card">
+                <h6>📘 1. {% trans "Discipline" %}</h6>
+                <div class="p54-grid">
+                    <div class="p54-f{% if form.discipline_name.errors %} has-err{% endif %}" style="grid-column: span 2">
+                        <label for="{{ form.discipline_name.id_for_label }}">{% trans "Name" %}</label>
+                        {% render_field form.discipline_name class+="form-control" autofocus="autofocus" %}
+                        {% for e in form.discipline_name.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="p54-f{% if form.discipline_code.errors %} has-err{% endif %}">
+                        <label for="{{ form.discipline_code.id_for_label }}">{% trans "Code" %}</label>
+                        {% render_field form.discipline_code class+="form-control" %}
+                        {% for e in form.discipline_code.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="p54-f" style="grid-column: 1 / -1">
+                        <label for="{{ form.discipline_objective.id_for_label }}">🎯 {% trans "Objective" %}</label>
+                        {% render_field form.discipline_objective class+="form-control" rows="3" %}
+                    </div>
+                </div>
+            </div>
+            <div class="p54-card">
+                <h6>🎓 2. {% trans "Courses" %} <span class="p54-help" title="{% trans "A discipline can belong to more than one course." %}">ⓘ</span></h6>
+                {% render_field form.courses class+="form-control" %}
+                {% for e in form.courses.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="p54-card">
+                <h6>👑 3. {% trans "Coordinators of the discipline" %}</h6>
+                {% render_field form.discipline_coords class+="form-control" %}
+                {% for e in form.discipline_coords.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="p54-card">
+                <h6>👩‍🏫 4. {% trans "Professors of the discipline" %}</h6>
+                {% render_field form.discipline_profs class+="form-control" %}
+                {% for e in form.discipline_profs.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                <div class="p54-hint small text-muted mt-2">{% trans "You can also include them later from a CSV file, in Edit discipline." %}</div>
+            </div>
+            <div class="p54-save" id="dcSave">
+                <a href="{% url 'course:discipline-list' %}" class="btn btn-outline-secondary">← {% trans "Back" %}</a>
+                <span class="p54-dirty">● {% trans "unsaved changes" %}</span>
+                <span class="ml-auto p54-kbd">Ctrl+S</span>
+                <button class="btn btn-primary px-4">➕ {% trans "Create discipline" %}</button>
+            </div>
+        </form>
+    </div>
+    <script>
+    (function ($) {
+        var ph = "{% filter escapejs %}{% trans "Search professor by name or e-mail..." %}{% endfilter %}";
+        P54.picker(document.getElementById('{{ form.courses.id_for_label }}'), {placeholder: "{% filter escapejs %}{% trans "Search course..." %}{% endfilter %}"});
+        P54.picker(document.getElementById('{{ form.discipline_coords.id_for_label }}'), {placeholder: ph});
+        P54.picker(document.getElementById('{{ form.discipline_profs.id_for_label }}'), {placeholder: ph});
+        P54.dirty(document.getElementById('dcForm'), '#dcSave');
+    })(window.jQuery);
+    </script>
+{% endblock %}

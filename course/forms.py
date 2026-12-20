@@ -67,7 +67,10 @@ class ClassroomUpdateForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         user = kwargs.pop('user')
+        only_own_students = kwargs.pop('only_own_students', False)
         super(ClassroomUpdateForm, self).__init__(*args, **kwargs)
+        if only_own_students and self.instance.pk:   # 5.4: não carrega todos os alunos do sistema
+            self.fields['students'].queryset = self.instance.students.all().order_by('student_name')
 
         profs = []
         for d in Discipline.objects.filter(discipline_profs=user):

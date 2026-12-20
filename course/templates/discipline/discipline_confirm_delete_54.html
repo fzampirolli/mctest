@@ -1,0 +1,40 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% block content %}
+    {% include "_page54.html" %}
+    <div class="container p54 mb-5" style="max-width:760px">
+        <div class="p54-head"><h4>🗑️ {% trans "Delete discipline" %}</h4></div>
+        <div class="p54-card">
+            <h5 class="mb-1">📘 {{ discipline.discipline_name }} <small class="text-muted">{{ discipline.discipline_code }}</small></h5>
+            <div class="p54-kv mt-3">
+                <div><b class="{% if n_rooms %}text-danger{% endif %}">{{ n_rooms }}</b>{% trans "classrooms" %}</div>
+                <div><b>{{ n_students }}</b>{% trans "students in them" %}</div>
+                <div><b>{{ n_topics }}</b>{% trans "topics" %}</div>
+            </div>
+            <ul class="small mt-3 mb-0 pl-3">
+                {% if n_rooms %}<li class="text-danger"><b>{% trans "The classrooms of this discipline are deleted together." %}</b> {% trans "Their exams stay in the list of whoever created them, without classroom." %}</li>{% endif %}
+                <li>{% trans "Students are not deleted from the system." %}</li>
+                {% if n_topics %}<li>{% trans "Topics and questions are not deleted: they only stop being linked to this discipline." %}</li>{% endif %}
+                <li>{% trans "This cannot be undone." %}</li>
+            </ul>
+        </div>
+        <form method="post" id="ddForm">
+            {% csrf_token %}
+            <div class="p54-card">
+                <label class="small mb-1" for="ddConfirm">{% trans "To confirm, type the discipline code" %}: <code>{{ discipline.discipline_code }}</code></label>
+                <input class="form-control" id="ddConfirm" autocomplete="off">
+            </div>
+            <div class="p54-save">
+                <a href="{% url 'course:discipline-detail' pk=discipline.pk %}" class="btn btn-outline-secondary">← {% trans "Cancel" %}</a>
+                <button class="btn btn-danger ml-auto px-4" id="ddGo" disabled>🗑️ {% trans "Delete" %}</button>
+            </div>
+        </form>
+    </div>
+    {{ discipline.discipline_code|default:""|json_script:"ddCode" }}
+    <script>
+    (function ($) {
+        var want = JSON.parse(document.getElementById('ddCode').textContent).trim().toLowerCase();
+        $('#ddConfirm').on('input', function () { $('#ddGo').prop('disabled', this.value.trim().toLowerCase() !== want); }).focus();
+    })(window.jQuery);
+    </script>
+{% endblock %}

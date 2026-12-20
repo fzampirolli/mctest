@@ -1,0 +1,142 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% block content %}
+    {% include "_page54.html" %}
+    <div class="container p54 mb-5">
+        <div class="p54-head">
+            <div>
+                <h4>👥 {% trans "Classroom" %} <span class="text-primary">{{ classroom.classroom_code }}</span></h4>
+                <div class="p54-crumb">
+                    {% if crumb.institute %}<span class="c">🏛️ {{ crumb.institute.institute_name }}</span>›{% endif %}
+                    {% if crumb.course %}<span class="c">🎓 {{ crumb.course.course_name }}</span>›{% endif %}
+                    {% if crumb.discipline %}<a href="{% url 'course:discipline-detail' pk=crumb.discipline.pk %}">📘 {{ crumb.discipline.discipline_name }}</a>{% endif %}
+                    {% include "classroom/_validity.html" %}
+                </div>
+            </div>
+            {% if can_manage %}
+            <div class="p54-hact">
+                <a href="{% url 'course:classroom-update' pk=classroom.pk %}" class="btn btn-sm btn-outline-primary">✏️ {% trans "Edit" %}</a>
+                {% if not classroom.expired %}<a href="/exam/exam/create/?room={{ classroom.pk }}" class="btn btn-sm btn-outline-success"
+                   title="{% trans "New exam for this classroom (opens New exam with it already chosen)" %}">🆕 {% trans "Exam" %}</a>{% endif %}
+                <a href="{% url 'course:classroom-delete' pk=classroom.pk %}" class="btn btn-sm btn-outline-danger" title="{% trans "Delete classroom" %}">🗑️</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="p54-card">
+            <div class="p54-kv">
+                <div><b id="kvStudents">{{ students|length }}</b>{% trans "students" %}</div>
+                <div><b>{{ exams|length }}</b>{% trans "exams" %}</div>
+                <div><b>{{ classroom.classroom_days|default:"—" }}</b>{% trans "Period" %}</div>
+                <div><b>{% if classroom.classroom_type == 'PClass' %}{% trans "Practical Class" %}{% elif classroom.classroom_type == 'TClass' %}{% trans "Theoretical Class" %}{% else %}—{% endif %}</b>{% trans "Type" %}</div>
+                <div><b>{{ classroom.classroom_room|default:"—" }}</b>{% trans "Room" %}</div>
+            </div>
+            <div class="mt-3 small">
+                <b>👩‍🏫 {% trans "Professors" %}:</b>
+                {% for p in classroom.classroom_profs.all %}<span class="mx-room" style="border-color:#c3c9e8;background:#f1f3fd;color:#3b46b0">{{ p.get_full_name|default:p.email }}</span>{% empty %}—{% endfor %}
+            </div>
+        </div>
+
+        {% if can_manage %}
+            <div class="p54-card">
+                <h6>📄 {% trans "Exams of the classroom" %} <span class="p54-n">{{ exams|length }}</span></h6>
+                {% if exams %}
+                    <div class="table-responsive"><table class="p54-tbl">
+                        <thead><tr><th>{% trans "Exam" %}</th><th>{% trans "Date" %}</th><th>{% trans "Created by" %}</th><th></th></tr></thead>
+                        <tbody>
+                        {% for e in exams %}
+                            <tr>
+                                <td><b>{{ e.exam_name }}</b> <small class="text-muted">#{{ e.pk }}</small></td>
+                                <td>{{ e.exam_hour|date:"d/m/Y H:i"|default:"—" }}</td>
+                                <td class="text-muted">{{ e.exam_who_created.get_full_name|default:e.exam_who_created.email|default:"—" }}</td>
+                                <td class="act">{% if e.exam_who_created_id == user.pk %}<a class="btn btn-outline-primary" href="/exam/exam/{{ e.pk }}/update/">✏️ {% trans "Edit" %}</a>{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table></div>
+                {% else %}
+                    <div class="p54-empty">{% trans "No exam for this classroom yet." %}
+                        {% if not classroom.expired %}<a href="/exam/exam/create/?room={{ classroom.pk }}">🆕 {% trans "Create the first one" %}</a>{% endif %}</div>
+                {% endif %}
+            </div>
+
+            <div class="p54-card">
+                <h6>🎓 {% trans "Students" %} <span class="p54-n" id="stCount"></span>
+                    <span class="p54-help" title="{% trans "Attention, a student may be many classrooms" %}. {% trans "Removing takes the student out of this classroom only." %}">ⓘ</span>
+                    <a href="{% url 'course:classroom-update' pk=classroom.pk %}#students" class="btn btn-sm btn-outline-primary ml-auto">📥 {% trans "Import CSV" %}</a></h6>
+                <div class="d-flex flex-wrap mb-2" style="gap:8px">
+                    <input type="search" class="form-control form-control-sm" style="flex:2;min-width:200px" id="stQ" placeholder="{% trans "Search student by ID, name or e-mail..." %}">
+                </div>
+                <div class="table-responsive"><table class="p54-tbl" id="stTbl">
+                    <thead><tr><th data-sort>{% trans "ID" %} ↕</th><th data-sort>{% trans "Student" %} ↕</th><th data-sort>{% trans "Email" %} ↕</th><th></th></tr></thead>
+                    <tbody>
+                    {% for s in students %}
+                        <tr data-id="{{ s.pk }}">
+                            <td><a href="{% url 'student:student-detail' pk=s.pk %}">{{ s.student_ID }}</a></td>
+                            <td>{{ s.student_name }}</td>
+                            <td class="text-muted">{{ s.student_email }}</td>
+                            <td class="act">
+                                <a class="btn btn-outline-primary" href="{% url 'student:student-update' pk=s.pk %}" title="{% trans "Edit student" %}">✏️</a>
+                                <button type="button" class="btn btn-outline-danger st-rm" title="{% trans "Remove from this classroom" %}">➖</button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table></div>
+                {% if not students %}<div class="p54-empty" id="stEmpty">{% trans "No students yet. Import a CSV or add them one by one below." %}</div>{% endif %}
+
+                <hr>
+                <div class="small font-weight-bold mb-1">➕ {% trans "Add one student" %}</div>
+                <div class="d-flex flex-wrap" style="gap:8px">
+                    <input class="form-control form-control-sm" style="max-width:150px" id="nsID" placeholder="{% trans "ID" %}" autocomplete="off">
+                    <input class="form-control form-control-sm" style="flex:1;min-width:180px" id="nsName" placeholder="{% trans "Name" %}" autocomplete="off">
+                    <input class="form-control form-control-sm" style="flex:1;min-width:180px" id="nsEmail" type="email" placeholder="Email" autocomplete="off">
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="nsGo">➕ {% trans "Add" %}</button>
+                </div>
+                <div class="p54-hint small mt-1 text-muted" id="nsOut">{% trans "If the ID already exists, the existing student is added to this classroom." %}</div>
+                {% csrf_token %}
+            </div>
+        {% else %}
+            <div class="p54-card p54-empty">🔒 {% trans "Only teacher registered in Classroom or coordinator" %}<br>{% trans "Contact your discipline coordinator" %}</div>
+        {% endif %}
+    </div>
+
+    {% if can_manage %}
+    <script>
+    (function ($) {
+        var CSRF = $('[name=csrfmiddlewaretoken]').val(), EMAIL = /^[^\s@;,]+@[^\s@;,]+\.[^\s@;,]+$/;
+        P54.table('#stTbl', '#stQ', '#stCount');
+        function n(k) { $('#kvStudents').text(k); $('#stQ').trigger('input'); }
+        $('#stTbl').on('click', '.st-rm', function () {
+            var $tr = $(this).closest('tr'), name = $tr.children().eq(1).text();
+            if (!confirm("{% filter escapejs %}{% trans "Remove this student from the classroom? The student stays in the system and in other classrooms." %}{% endfilter %}\n\n" + name)) return;
+            $.ajax({url: '/course/classroom/{{ classroom.pk }}/student/' + $tr.data('id') + '/delete?format=json', method: 'POST', headers: {'X-CSRFToken': CSRF}})
+                .done(function (r) { $tr.fadeOut(150, function () { $tr.remove(); P54.table('#stTbl', '#stQ', '#stCount'); n(r.n); }); })
+                .fail(function (x) { alert((x.responseJSON || {}).error || x.statusText); });
+        });
+        $('#nsGo').on('click', function () {
+            var b = this, data = {student_ID: $('#nsID').val().trim(), student_name: $('#nsName').val().trim(), student_email: $('#nsEmail').val().trim()};
+            if (!data.student_ID || !data.student_name || !EMAIL.test(data.student_email)) {
+                $('#nsOut').html('<span class="text-danger">{% filter escapejs %}{% trans "Fill in ID, name and e-mail." %}{% endfilter %}</span>'); return;
+            }
+            b.disabled = true;
+            $.ajax({url: '{% url 'course:classroom-student-create' pk=classroom.pk %}?format=json', method: 'POST', data: data, headers: {'X-CSRFToken': CSRF}})
+                .done(function (r) {
+                    var s = r.student, E = P54.esc;
+                    if (!$('#stTbl tr[data-id="' + s.id + '"]').length)
+                        $('#stTbl tbody').prepend('<tr data-id="' + s.id + '"><td><a href="/student/student/' + s.id + '/">' + E(s.ID) + '</a></td><td>' + E(s.name) + '</td><td class="text-muted">' + E(s.email) +
+                            '</td><td class="act"><a class="btn btn-outline-primary" href="/student/student/' + s.id + '/update">✏️</a> <button type="button" class="btn btn-outline-danger st-rm">➖</button></td></tr>');
+                    $('#stEmpty').remove();
+                    P54.table('#stTbl', '#stQ', '#stCount'); n(r.n);
+                    $('#nsID, #nsName, #nsEmail').val('');
+                    $('#nsOut').html('<span class="text-success">✅ ' + E(s.name) + ' ' +
+                        (r.created ? '{% filter escapejs %}{% trans "created and added" %}{% endfilter %}' : '{% filter escapejs %}{% trans "added (already existed)" %}{% endfilter %}') + '</span>');
+                })
+                .fail(function (x) { $('#nsOut').html('<span class="text-danger">' + P54.esc((x.responseJSON || {}).error || x.statusText) + '</span>'); })
+                .always(function () { b.disabled = false; });
+        });
+        $('#nsID, #nsName, #nsEmail').on('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('#nsGo').click(); } });
+    })(window.jQuery);
+    </script>
+    {% endif %}
+{% endblock %}

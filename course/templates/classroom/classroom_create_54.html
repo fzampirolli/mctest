@@ -1,0 +1,101 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% load widget_tweaks %}
+{% block content %}
+    {% include "_page54.html" %}
+    <div class="container p54 mb-5" style="max-width:860px">
+        <div class="p54-head">
+            <div>
+                <h4>➕ {% trans "New classroom" %}</h4>
+                <div class="p54-sub">{% trans "Every exam belongs to a classroom. After saving, you include the students (CSV or one by one)." %}</div>
+            </div>
+            <div class="p54-hact"><a href="{% url 'course:classroom-mylist' %}" class="btn btn-sm btn-outline-secondary">👥 {% trans "My classrooms" %}</a></div>
+        </div>
+
+        {% if request.GET.next %}<div class="alert alert-info py-2 mt-3 mb-0">ℹ️ {% trans "After saving the classroom you go back to the New exam assistant." %}</div>{% endif %}
+
+        {% if user.groups.all.0.name == 'professor' %}
+            {% if form.non_field_errors %}<div class="alert alert-danger mt-3">{{ form.non_field_errors }}</div>{% endif %}
+            <form method="post" id="ccForm" novalidate>
+                {% csrf_token %}
+                {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
+
+                <div class="p54-card">
+                    <h6>📘 1. {% trans "Discipline" %}</h6>
+                    <div class="p54-f{% if form.discipline.errors %} has-err{% endif %}">
+                        {% render_field form.discipline class+="form-control" %}
+                        <div class="p54-hint" id="ccDiscInfo"></div>
+                        {% for e in form.discipline.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                    </div>
+                    {% if not form.discipline.field.queryset.exists %}
+                        <div class="alert alert-warning small mt-2 mb-0">{% trans "You are not registered in any discipline yet. Contact your discipline coordinator." %}</div>
+                    {% endif %}
+                </div>
+
+                <div class="p54-card">
+                    <h6>🏷️ 2. {% trans "Classroom" %}</h6>
+                    <div class="p54-grid">
+                        <div class="p54-f{% if form.classroom_code.errors %} has-err{% endif %}">
+                            <label for="{{ form.classroom_code.id_for_label }}">{% trans "Code" %}
+                                <span class="p54-help" title="{% trans "How the classroom appears in the lists, in the exams and in the PDF, for example A1-diurno." %}">ⓘ</span></label>
+                            {% render_field form.classroom_code class+="form-control" placeholder="A1-diurno" autofocus="autofocus" %}
+                            {% for e in form.classroom_code.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                        </div>
+                        <div class="p54-f{% if form.classroom_room.errors %} has-err{% endif %}">
+                            <label for="{{ form.classroom_room.id_for_label }}">{% trans "Room" %}</label>
+                            {% render_field form.classroom_room class+="form-control" placeholder="S-301" %}
+                            {% for e in form.classroom_room.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                        </div>
+                        <div class="p54-f{% if form.classroom_days.errors %} has-err{% endif %}">
+                            <label for="{{ form.classroom_days.id_for_label }}">{% trans "Period" %}
+                                <span class="p54-help" title="{% trans "The classroom is valid for 5 years after its period. To keep it longer, edit its period." %}">ⓘ</span></label>
+                            {% render_field form.classroom_days class+="form-control" placeholder="2026.3" %}
+                            <div class="p54-hint" id="ccPeriodOut"></div>
+                            {% for e in form.classroom_days.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                        </div>
+                        <div class="p54-f{% if form.classroom_type.errors %} has-err{% endif %}">
+                            <label for="{{ form.classroom_type.id_for_label }}">{% trans "Type" %}</label>
+                            {% render_field form.classroom_type class+="form-control" %}
+                            {% for e in form.classroom_type.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p54-card">
+                    <h6>👩‍🏫 3. {% trans "Professors of the classroom" %}
+                        <span class="p54-help" title="{% trans "If you are not the course coordinator, to include students you must choose at least one teacher from the class" %}">ⓘ</span></h6>
+                    {% render_field form.classroom_profs class+="form-control" %}
+                    {% for e in form.classroom_profs.errors %}<div class="p54-err">{{ e }}</div>{% endfor %}
+                    <div class="p54-hint small text-muted mt-2">{% trans "You are already marked. Only professors of your disciplines appear here." %}</div>
+                </div>
+
+                <div class="p54-save" id="ccSave">
+                    <a href="{{ request.GET.next|default:'/course/classroomsmy/' }}" class="btn btn-outline-secondary">← {% trans "Back" %}</a>
+                    <span class="p54-dirty">● {% trans "unsaved changes" %}</span>
+                    <span class="ml-auto p54-kbd">Ctrl+S</span>
+                    <button class="btn btn-primary px-4">➕ {% trans "Create classroom" %}</button>
+                </div>
+            </form>
+        {% else %}
+            <div class="p54-card p54-empty">🔒 {% trans "Only teacher registered in a discipline" %}. {% trans "Contact your discipline coordinator" %}</div>
+        {% endif %}
+    </div>
+
+    {{ disc_info|json_script:"ccDiscData" }}
+    <script>
+    (function ($) {
+        var form = document.getElementById('ccForm'); if (!form) return;
+        var INFO = JSON.parse(document.getElementById('ccDiscData').textContent || '{}');
+        var $d = $('#{{ form.discipline.id_for_label }}');
+        function disc() { var v = $d.val(); $('#ccDiscInfo').text(v && INFO[v] ? '🏛️ ' + INFO[v] : ''); }
+        $d.on('change', disc); disc();
+        // um professor com uma só disciplina não precisa escolher
+        var real = $d.find('option').filter(function () { return this.value; });
+        if (!$d.val() && real.length === 1) { $d.val(real.val()); disc(); }
+        var $p = $('#{{ form.classroom_days.id_for_label }}');
+        P54.period($p, '#ccPeriodOut');
+        P54.picker(document.getElementById('{{ form.classroom_profs.id_for_label }}'), {placeholder: "{% filter escapejs %}{% trans "Search professor by name or e-mail..." %}{% endfilter %}"});
+        P54.dirty(form, '#ccSave');
+    })(window.jQuery);
+    </script>
+{% endblock %}

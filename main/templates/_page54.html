@@ -1,0 +1,281 @@
+{% load i18n %}{% comment %}Base das telas 5.4 de cadastro (turma, disciplina, curso, ...): cartões, campos, abas, seletor com busca,
+   prévia de CSV, aviso de alterações não salvas e Ctrl+S. Mesmo visual de Meus exames / Minhas turmas.{% endcomment %}
+{% include "exam/_tree_list_css.html" %}
+<style>
+    .p54 { max-width: 1100px; }
+    .p54-head { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin: 24px 0 4px; }
+    .p54-head h4 { margin: 0; font-weight: 700; }
+    .p54-head .p54-sub { color: #6c757d; font-size: 13px; margin-top: 2px; }
+    .p54-head .p54-hact { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+    .p54-crumb { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; color: #6c757d; margin-top: 4px; }
+    .p54-crumb a, .p54-crumb span.c { background: #f1f3fd; color: #4e5bd6; border-radius: 10px; padding: 1px 8px; text-decoration: none; }
+    .p54-crumb a:hover { background: #e2e6fb; }
+    .p54-card { background: #fff; border: 1px solid #e3e6f0; border-radius: 12px; padding: 16px 18px; margin-top: 14px; }
+    .p54-card > h6 { font-weight: 700; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .p54-card > h6 .p54-n { font-weight: 400; color: #8a93a8; font-size: 13px; }
+    .p54-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 16px; }
+    .p54-f label { font-size: 12px; font-weight: 600; color: #4a5568; margin-bottom: 3px; display: flex; gap: 6px; align-items: center; }
+    .p54-f .p54-hint { font-size: 12px; color: #8a93a8; margin-top: 3px; }
+    .p54-f .p54-err, .p54-errs { font-size: 12px; color: #c92a2a; margin-top: 3px; }
+    .p54-f.has-err .form-control { border-color: #e03131; }
+    .p54-f .p54-ok { color: #2b8a3e; } .p54-f .p54-bad { color: #c92a2a; } .p54-f .p54-warn { color: #a46b00; }
+    .p54-help { cursor: help; color: #4e5bd6; font-weight: 400; }
+    .p54-seg { display: inline-flex; border: 1px solid #ced4da; border-radius: 8px; overflow: hidden; }
+    .p54-seg label { margin: 0; padding: 6px 12px; cursor: pointer; font-size: 13px; font-weight: 500; color: #495057; display: block; }
+    .p54-seg input { display: none; }
+    .p54-seg input:checked + label { background: #667eea; color: #fff; }
+    .p54-seg label + input + label, .p54-seg input + label ~ input + label { border-left: 1px solid #ced4da; }
+    /* abas */
+    .p54-tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid #e3e6f0; margin-top: 16px; }
+    .p54-tabs button { border: 0; background: none; padding: 8px 14px; font-weight: 600; color: #6c757d; border-bottom: 3px solid transparent; cursor: pointer; }
+    .p54-tabs button.on { color: #4e5bd6; border-bottom-color: #667eea; }
+    .p54-tabs button:focus { outline: none; }
+    .p54-tabs button:focus-visible { outline: 2px solid #a9b3f5; outline-offset: -2px; border-radius: 6px 6px 0 0; }
+    .p54-tabs button .badge { font-weight: 600; }
+    .p54-pane { display: none; } .p54-pane.on { display: block; }
+    /* barra de salvar */
+    .p54-save { position: sticky; bottom: 0; z-index: 6; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: rgba(255,255,255,.96);
+        border: 1px solid #e3e6f0; border-radius: 12px; padding: 10px 14px; margin-top: 16px; box-shadow: 0 -4px 14px rgba(0,0,0,.05); }
+    .p54-save .p54-dirty { display: none; color: #a46b00; font-size: 13px; }
+    .p54-save.dirty .p54-dirty { display: inline; }
+    .p54-save .p54-kbd { font-size: 11px; color: #8a93a8; }
+    /* seletor com busca (substitui <select multiple>) */
+    .pk54 { border: 1px solid #ced4da; border-radius: 10px; overflow: hidden; }
+    .pk54-top { display: flex; gap: 6px; align-items: center; padding: 6px; background: #f8f9fc; border-bottom: 1px solid #e9ecef; flex-wrap: wrap; }
+    .pk54-top input[type=search] { flex: 1; min-width: 160px; }
+    .pk54-top .pk54-cnt { font-size: 12px; color: #6c757d; white-space: nowrap; }
+    .pk54-chips { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; border-bottom: 1px solid #e9ecef; max-height: 110px; overflow: auto; }
+    .pk54-chips:empty { display: none; }
+    .pk54-chip { background: #eef0fd; color: #3b46b0; border-radius: 12px; padding: 1px 4px 1px 9px; font-size: 12px; display: inline-flex; align-items: center; gap: 2px; }
+    .pk54-chip button { border: 0; background: none; color: #6c75c9; padding: 0 4px; line-height: 1; cursor: pointer; }
+    .pk54-list { max-height: 280px; overflow: auto; }
+    .pk54-it { display: flex; gap: 8px; align-items: center; padding: 4px 10px; font-size: 13px; cursor: pointer; margin: 0; }
+    .pk54-it:hover { background: #f1f3fd; }
+    .pk54-it input { margin: 0; }
+    .pk54-it mark { padding: 0; background: #fff3bf; }
+    .pk54-more { font-size: 12px; color: #8a93a8; padding: 6px 10px; }
+    /* arquivo CSV */
+    .p54-drop { border: 2px dashed #c3c9e8; border-radius: 12px; padding: 16px; text-align: center; color: #6c757d; cursor: pointer; transition: background .15s, border-color .15s; }
+    .p54-drop:hover, .p54-drop.over { background: #f4f6fe; border-color: #667eea; }
+    .p54-drop b { color: #4e5bd6; }
+    .p54-drop input[type=file] { display: none; }
+    .p54-csv { margin-top: 10px; font-size: 13px; }
+    .p54-csv table { font-size: 12px; margin: 6px 0 0; }
+    .p54-csv td.bad { background: #fdecec; }
+    .p54-pre { font-size: 12px; background: #f8f9fc; border: 1px solid #e9ecef; border-radius: 8px; padding: 8px 10px; margin: 6px 0 0; white-space: pre; overflow: auto; }
+    /* tabela simples com busca */
+    .p54-tbl { width: 100%; font-size: 13px; }
+    .p54-tbl th { font-size: 12px; color: #6c757d; font-weight: 600; border-bottom: 1px solid #e3e6f0; padding: 6px 8px; cursor: pointer; white-space: nowrap; user-select: none; }
+    .p54-tbl td { padding: 6px 8px; border-top: 1px solid #f0f1f5; vertical-align: middle; }
+    .p54-tbl tr:hover td { background: #fafbff; }
+    .p54-tbl .act { text-align: right; white-space: nowrap; }
+    .p54-tbl .act .btn { font-size: 12px; padding: 1px 7px; }
+    .p54-kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+    .p54-kv > div { background: #f8f9fc; border-radius: 10px; padding: 8px 12px; font-size: 12px; color: #6c757d; }
+    .p54-kv > div b { display: block; font-size: 15px; color: #2d3748; }
+    .p54-empty { text-align: center; color: #6c757d; padding: 22px 10px; }
+    body.dark-mode .p54-card, body.dark-mode .p54-save { background: #1f2330; border-color: #353b4d; color: #e4e6ef; }
+    body.dark-mode .p54-f label { color: #c5c9d6; }
+    body.dark-mode .pk54, body.dark-mode .pk54-top, body.dark-mode .p54-kv > div, body.dark-mode .p54-pre { background: #1a1e2a; border-color: #353b4d; }
+    body.dark-mode .p54-kv > div b { color: #e4e6ef; }
+    body.dark-mode .pk54-it:hover, body.dark-mode .p54-tbl tr:hover td { background: #262b3b; }
+    body.dark-mode .p54-tbl td { border-color: #2c3142; }
+</style>
+{% if messages %}<div class="container p54 pt-3">{% for m in messages %}
+    <div class="alert alert-{% if m.tags == 'error' %}danger{% elif m.tags %}{{ m.tags }}{% else %}info{% endif %} alert-dismissible fade show py-2 mb-2" role="alert">
+        {% if m.tags == 'success' %}✅{% elif m.tags == 'error' %}⚠️{% else %}ℹ️{% endif %} {{ m }}
+        <button type="button" class="close py-2" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+    </div>{% endfor %}</div>{% endif %}
+<script>
+window.P54 = (function ($) {
+    var T = {
+        search: "{% filter escapejs %}{% trans "Search..." %}{% endfilter %}",
+        onlySel: "{% filter escapejs %}{% trans "only selected" %}{% endfilter %}",
+        selected: "{% filter escapejs %}{% trans "{n} selected" %}{% endfilter %}",
+        more: "{% filter escapejs %}{% trans "Showing {n} of {t}: type to narrow the search." %}{% endfilter %}",
+        none: "{% filter escapejs %}{% trans "Nothing found." %}{% endfilter %}",
+        all: "{% filter escapejs %}{% trans "mark the ones shown" %}{% endfilter %}",
+        clear: "{% filter escapejs %}{% trans "clear" %}{% endfilter %}",
+        remove: "{% filter escapejs %}{% trans "Remove" %}{% endfilter %}",
+        leave: "{% filter escapejs %}{% trans "There are unsaved changes. Leave anyway?" %}{% endfilter %}",
+        rows: "{% filter escapejs %}{% trans "{n} lines read" %}{% endfilter %}",
+        badRows: "{% filter escapejs %}{% trans "{n} lines with problems (in red): fix them in the file or they will be skipped." %}{% endfilter %}",
+        sep: "{% filter escapejs %}{% trans "separator" %}{% endfilter %}",
+        enc: "{% filter escapejs %}{% trans "encoding" %}{% endfilter %}",
+        firstRows: "{% filter escapejs %}{% trans "first lines" %}{% endfilter %}"
+    };
+    function esc(t) { return $('<div>').text(t == null ? '' : String(t)).html(); }
+    function fmt(t, o) { return t.replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
+    function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+    function hl(t, q) {
+        t = String(t || ''); if (!q) return esc(t);
+        var i = norm(t).indexOf(q); if (i < 0) return esc(t);
+        return esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length));
+    }
+
+    /* <select multiple> → busca + chips dos marcados + lista com caixas de marcar (mostra até MAX por vez) */
+    function picker(sel, opt) {
+        opt = opt || {};
+        var MAX = opt.max || 300, $s = $(sel).hide(), only = false, q = '';
+        var items = $s.find('option').map(function () { return {o: this, t: $(this).text().trim(), n: norm($(this).text())}; }).get();
+        var $w = $('<div class="pk54">' +
+            '<div class="pk54-top"><input type="search" class="form-control form-control-sm" placeholder="' + esc(opt.placeholder || T.search) + '">' +
+            '<label class="pk54-cnt mb-0"><input type="checkbox" class="pk54-only"> ' + esc(T.onlySel) + '</label>' +
+            '<button type="button" class="btn btn-link btn-sm p-0 pk54-all">' + esc(T.all) + '</button>' +
+            '<span class="pk54-cnt pk54-n"></span></div>' +
+            '<div class="pk54-chips"></div><div class="pk54-list"></div></div>').insertAfter($s);
+        function chips() {
+            var on = items.filter(function (i) { return i.o.selected; });
+            $w.find('.pk54-n').text(fmt(T.selected, {n: on.length}));
+            if (opt.chips === false) return;   // ex.: alunos da turma, quase todos marcados: as etiquetas só repetiriam a lista
+            var h = on.slice(0, 60).map(function (i) {
+                return '<span class="pk54-chip">' + esc(i.t) + '<button type="button" data-i="' + items.indexOf(i) + '" title="' + esc(T.remove) + '">×</button></span>';
+            }).join('');
+            if (on.length > 60) h += '<span class="pk54-chip" style="padding-right:9px">+' + (on.length - 60) + '</span>';
+            $w.find('.pk54-chips').html(h);
+        }
+        function list() {
+            var nq = norm(q), shown = [], tot = 0;
+            items.forEach(function (i, k) {
+                if (only && !i.o.selected) return;
+                if (nq && i.n.indexOf(nq) < 0) return;
+                tot++; if (shown.length < MAX) shown.push(k);
+            });
+            var h = shown.map(function (k) {
+                var i = items[k];
+                return '<label class="pk54-it"><input type="' + (sel.multiple ? 'checkbox' : 'radio') + '" data-i="' + k + '"' + (i.o.selected ? ' checked' : '') + '> <span>' + hl(i.t, nq) + '</span></label>';
+            }).join('');
+            if (!tot) h = '<div class="pk54-more">' + esc(T.none) + '</div>';
+            else if (tot > shown.length) h += '<div class="pk54-more">' + esc(fmt(T.more, {n: shown.length, t: tot})) + '</div>';
+            $w.find('.pk54-list').html(h);
+        }
+        function set(k, on) {
+            if (!sel.multiple) items.forEach(function (i) { i.o.selected = false; });
+            items[k].o.selected = on; $s.trigger('change');
+        }
+        $w.on('change', '.pk54-list input', function () { set(+$(this).data('i'), this.checked); chips(); if (!sel.multiple) list(); });
+        $w.on('click', '.pk54-chip button', function () { set(+$(this).data('i'), false); chips(); list(); });
+        $w.on('input', 'input[type=search]', function () { q = this.value; list(); });
+        $w.on('keydown', 'input[type=search]', function (e) { if (e.key === 'Enter') e.preventDefault(); });
+        $w.on('change', '.pk54-only', function () { only = this.checked; list(); });
+        $w.find('.pk54-all').toggle(!!sel.multiple).on('click', function () {
+            $w.find('.pk54-list input').each(function () { items[+$(this).data('i')].o.selected = true; });
+            $s.trigger('change'); chips(); list();
+        });
+        chips(); list();
+        return {
+            refresh: function () { chips(); list(); },
+            add: function (value, text) {   // nova opção já marcada (ex.: aluno adicionado sem recarregar)
+                var o = $s.find('option').filter(function () { return this.value === String(value); })[0];
+                if (!o) { o = new Option(text, value); $s.append(o); items.push({o: o, t: text, n: norm(text)}); }
+                o.selected = true; chips(); list();
+            }
+        };
+    }
+
+    /* alterações não salvas: aviso na barra, ao sair da página e Ctrl+S para salvar */
+    function dirty(form, bar) {
+        var $f = $(form), $b = $(bar), d = false, sending = false;
+        $f.on('input change', function (e) {   // só campos deste formulário (não os de form="..." nem os sem name)
+            var t = e.target; if (!t.name || t.form !== form) return;
+            if (!d) { d = true; $b.addClass('dirty'); }
+        });
+        $f.on('submit', function () { sending = true; });
+        window.addEventListener('beforeunload', function (e) { if (d && !sending) { e.preventDefault(); e.returnValue = T.leave; return T.leave; } });
+        $(document).on('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+                e.preventDefault();
+                if (form.requestSubmit) form.requestSubmit(); else $f.trigger('submit');
+            }
+        });
+    }
+
+    function tabs(root) {
+        var $r = $(root);
+        function go(k, push) {
+            $r.find('.p54-tabs button').each(function () { $(this).toggleClass('on', $(this).data('tab') === k).attr('aria-selected', $(this).data('tab') === k); });
+            $r.find('.p54-pane').each(function () { $(this).toggleClass('on', $(this).data('pane') === k); });
+            if (push) try { history.replaceState(null, '', '#' + k); } catch (e) {}
+        }
+        $r.on('click', '.p54-tabs button', function () { go($(this).data('tab'), true); });
+        var h = (location.hash || '').slice(1), first = $r.find('.p54-tabs button').first().data('tab');
+        go($r.find('.p54-tabs button[data-tab="' + h + '"]').length ? h : first, false);
+        return go;
+    }
+
+    /* arquivo CSV: área de soltar + prévia das primeiras linhas, separador e codificação detectados.
+       check(cols) devolve true se a linha está boa. */
+    function csv(drop, out, opt) {
+        var $d = $(drop), input = $d.find('input[type=file]')[0], $o = $(out);
+        $d.on('click', function (e) { if (e.target !== input) input.click(); });
+        $d.on('dragover dragenter', function (e) { e.preventDefault(); $d.addClass('over'); });
+        $d.on('dragleave drop', function () { $d.removeClass('over'); });
+        $d.on('drop', function (e) {
+            e.preventDefault();
+            var f = e.originalEvent.dataTransfer.files; if (!f || !f.length) return;
+            try { var dt = new DataTransfer(); dt.items.add(f[0]); input.files = dt.files; } catch (err) {}
+            show(f[0]);
+        });
+        $(input).on('change', function () { if (this.files[0]) show(this.files[0]); });
+        function show(file) {
+            $d.find('.p54-fname').text(file.name);
+            file.arrayBuffer().then(function (buf) {
+                var text, enc = 'UTF-8';
+                try { text = new TextDecoder('utf-8', {fatal: true}).decode(buf); }
+                catch (e) { text = new TextDecoder('iso-8859-1').decode(buf); enc = 'Latin-1'; }
+                var lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(function (l) { return l.trim(); });
+                var sep = (lines[0] || '').split(';').length >= (lines[0] || '').split(',').length ? ';' : ',';
+                var rows = lines.map(function (l) { return l.split(sep).map(function (c) { return c.trim(); }); });
+                if (opt.header && rows.length && opt.header(rows[0])) rows.shift();
+                var bad = rows.filter(function (r) { return !opt.check(r); }).length;
+                var h = '<b>' + esc(fmt(T.rows, {n: rows.length})) + '</b> · ' + esc(T.sep) + ' <code>' + sep + '</code> · ' + esc(T.enc) + ' ' + enc;
+                if (bad) h += '<div class="p54-errs">⚠️ ' + esc(fmt(T.badRows, {n: bad})) + '</div>';
+                h += '<div class="table-responsive"><table class="table table-sm table-bordered"><tbody>' + rows.slice(0, 8).map(function (r) {
+                    var ok = opt.check(r);
+                    return '<tr>' + r.map(function (c) { return '<td' + (ok ? '' : ' class="bad"') + '>' + esc(c) + '</td>'; }).join('') + '</tr>';
+                }).join('') + '</tbody></table></div>' + (rows.length > 8 ? '<small class="text-muted">' + esc(T.firstRows) + ' 8/' + rows.length + '</small>' : '');
+                $o.html(h);
+                if (opt.done) opt.done(rows.length, bad);
+            });
+        }
+    }
+
+    /* tabela: busca e ordenação ao clicar no cabeçalho */
+    function table(tbl, search, counter) {
+        var $t = $(tbl), $rows = $t.find('tbody tr');
+        $(search).off('input.p54t').on('input.p54t', function () {
+            var q = norm(this.value), n = 0;
+            $rows.each(function () { var ok = !q || norm($(this).text()).indexOf(q) >= 0; $(this).toggle(ok); if (ok) n++; });
+            if (counter) $(counter).text(n + ' / ' + $rows.length);
+        });
+        if (counter) $(counter).text($rows.length + ' / ' + $rows.length);
+        $t.find('th[data-sort]').off('click.p54t').on('click.p54t', function () {
+            var i = $(this).index(), asc = !$(this).data('asc');
+            $t.find('th').data('asc', null); $(this).data('asc', asc);
+            var arr = $t.find('tbody tr').get().sort(function (a, b) {
+                var x = $(a).children().eq(i).text().trim(), y = $(b).children().eq(i).text().trim();
+                var nx = parseFloat(x), ny = parseFloat(y);
+                var c = (!isNaN(nx) && !isNaN(ny) && /^\d/.test(x) && /^\d/.test(y)) ? nx - ny : x.localeCompare(y);
+                return asc ? c : -c;
+            });
+            $t.find('tbody').append(arr);
+        });
+    }
+
+    /* período AAAA.N → válido até 31/12 de AAAA+5 (mesma regra de course/models.py) */
+    function period(input, out) {
+        var Y = {% now "Y" %};
+        function upd() {
+            var v = ($(input).val() || '').trim(), m = /^(20\d\d)\.[1-4]$/.exec(v), $o = $(out);
+            if (!v) { $o.html(''); return; }
+            if (!m) { $o.html('<span class="p54-bad">📅 {% filter escapejs %}{% trans "Use the format YEAR.TERM, for example 2026.3." %}{% endfilter %}</span>'); return; }
+            var until = +m[1] + 5;
+            $o.html(until < Y ? '<span class="p54-bad">⚠️ {% filter escapejs %}{% trans "expired" %}{% endfilter %} (31/12/' + until + ')</span>'
+                    : '<span class="' + (until === Y ? 'p54-warn' : 'p54-ok') + '">⏳ {% filter escapejs %}{% trans "valid until" %}{% endfilter %} 31/12/' + until + '</span>');
+        }
+        $(input).on('input', upd); upd();
+    }
+
+    return {picker: picker, dirty: dirty, tabs: tabs, csv: csv, table: table, period: period, esc: esc, fmt: fmt, norm: norm};
+})(window.jQuery);
+</script>

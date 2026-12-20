@@ -1,0 +1,95 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% block content %}
+    {% include "_page54.html" %}
+    <div class="container p54 mb-5">
+        <div class="p54-head">
+            <div>
+                <h4>📘 {{ discipline.discipline_name }} <small class="text-muted">{{ discipline.discipline_code }}</small></h4>
+                <div class="p54-crumb">
+                    {% for c in discipline.courses.all %}{% for i in c.institutes.all %}<span class="c">🏛️ {{ i.institute_name }}</span>›{% endfor %}<a href="{% url 'course:course-detail' pk=c.pk %}">🎓 {{ c.course_name }}</a>{% endfor %}
+                    {% if is_coord %}<span class="mx-tag">👑 {% trans "coordinator" %}</span>{% elif is_prof %}<span class="mx-tag">👩‍🏫 {% trans "professor" %}</span>{% endif %}
+                </div>
+            </div>
+            <div class="p54-hact">
+                {% if is_coord %}<a href="{% url 'course:discipline-update' pk=discipline.pk %}" class="btn btn-sm btn-outline-primary">✏️ {% trans "Edit" %}</a>{% endif %}
+                {% if user.is_superuser %}<a href="{% url 'course:discipline-delete' pk=discipline.pk %}" class="btn btn-sm btn-outline-danger" title="{% trans "Delete" %}">🗑️</a>{% endif %}
+                <a href="{% url 'course:discipline-list' %}" class="btn btn-sm btn-outline-secondary">📘 {% trans "Disciplines" %}</a>
+            </div>
+        </div>
+
+        <div class="p54-card">
+            <div class="p54-kv">
+                <div><b>{{ rooms|length }}</b>{% trans "classrooms" %}</div>
+                <div><b>{{ topics|length }}</b>{% trans "topics" %}</div>
+                <div><b>{{ discipline.discipline_profs.count }}</b>{% trans "professors" %}</div>
+                <div><b>{{ discipline.discipline_coords.count }}</b>{% trans "Coordinators" %}</div>
+            </div>
+            {% if discipline.discipline_objective %}<div class="mt-3 small" style="white-space:pre-line"><b>🎯 {% trans "Objective" %}:</b> {{ discipline.discipline_objective }}</div>{% endif %}
+            <div class="mt-3 small"><b>👑 {% trans "Coordinators" %}:</b>
+                {% for p in discipline.discipline_coords.all %}<span class="mx-room" style="border-color:#c3c9e8;background:#f1f3fd;color:#3b46b0">{{ p.get_full_name|default:p.email }}</span>{% empty %}—{% endfor %}</div>
+            {% if is_coord or is_prof %}
+            <details class="mt-2 small"><summary><b>👩‍🏫 {% trans "Professors" %}</b> ({{ discipline.discipline_profs.count }})</summary>
+                {% for p in discipline.discipline_profs.all %}<span class="mx-room" style="border-color:#dee2e6;background:#f8f9fa;color:#495057">{{ p.get_full_name|default:p.email }}</span>{% empty %}—{% endfor %}
+            </details>
+            {% endif %}
+        </div>
+
+        <div class="p54-card">
+            <h6>👥 {% trans "Classrooms" %} <span class="p54-n" id="rmCount"></span>
+                {% if user.groups.all.0.name == 'professor' %}<a href="{% url 'course:classroom-create' %}?discipline={{ discipline.pk }}" class="btn btn-sm btn-outline-primary ml-auto">➕ {% trans "New classroom" %}</a>{% endif %}</h6>
+            {% if rooms %}
+                <input type="search" class="form-control form-control-sm mb-2" id="rmQ" placeholder="{% trans "Search classroom, period or professor..." %}">
+                <div class="table-responsive"><table class="p54-tbl" id="rmTbl">
+                    <thead><tr><th data-sort>{% trans "Code" %} ↕</th><th data-sort>{% trans "Period" %} ↕</th><th data-sort>{% trans "Students" %} ↕</th><th data-sort>{% trans "Exams" %} ↕</th><th>{% trans "Professors" %}</th><th></th></tr></thead>
+                    <tbody>
+                    {% for classroom in rooms %}
+                        <tr>
+                            <td><a href="{% url 'course:classroom-detail' pk=classroom.pk %}"><b>{{ classroom.classroom_code }}</b></a> <small class="text-muted">{{ classroom.classroom_room }}</small></td>
+                            <td>{{ classroom.classroom_days }} {% include "classroom/_validity.html" %}</td>
+                            <td>{{ classroom.n_st }}</td>
+                            <td>{{ classroom.n_ex }}</td>
+                            <td class="text-muted small">{% for p in classroom.classroom_profs.all %}{{ p.get_full_name|default:p.email }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+                            <td class="act">{% if user.is_superuser or is_coord or user in classroom.classroom_profs.all %}
+                                <a class="btn btn-outline-primary" href="{% url 'course:classroom-update' pk=classroom.pk %}">✏️</a>
+                                <a class="btn btn-outline-danger" href="{% url 'course:classroom-delete' pk=classroom.pk %}">🗑️</a>{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table></div>
+            {% else %}
+                <div class="p54-empty">{% trans "No classroom in this discipline yet." %}</div>
+            {% endif %}
+        </div>
+
+        <div class="p54-card">
+            <h6>🏷️ {% trans "Topics" %} <span class="p54-n" id="tpCount"></span>
+                {% if is_coord %}<a href="{% url 'topic:topic-create' %}" class="btn btn-sm btn-outline-primary ml-auto">➕ {% trans "New topic" %}</a>{% endif %}</h6>
+            {% if topics %}
+                <input type="search" class="form-control form-control-sm mb-2" id="tpQ" placeholder="{% trans "Search topic..." %}">
+                <div class="table-responsive"><table class="p54-tbl" id="tpTbl">
+                    <thead><tr><th data-sort>{% trans "Topic" %} ↕</th><th data-sort>{% trans "Questions" %} ↕</th><th></th></tr></thead>
+                    <tbody>
+                    {% for topic in topics %}
+                        <tr>
+                            <td><a href="{% url 'topic:topic-detail' pk=topic.pk %}">{{ topic.topic_text }}</a></td>
+                            <td>{{ topic.n_q }}</td>
+                            <td class="act">{% if is_coord %}
+                                <a class="btn btn-outline-primary" href="{% url 'topic:topic-update' pk=topic.pk %}">✏️</a>
+                                <a class="btn btn-outline-danger" href="{% url 'topic:topic-delete' pk=topic.pk %}">🗑️</a>{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table></div>
+            {% else %}
+                <div class="p54-empty">{% trans "No topic in this discipline yet." %}</div>
+            {% endif %}
+        </div>
+    </div>
+    <script>
+    (function ($) {
+        if ($('#rmTbl').length) P54.table('#rmTbl', '#rmQ', '#rmCount');
+        if ($('#tpTbl').length) P54.table('#tpTbl', '#tpQ', '#tpCount');
+    })(window.jQuery);
+    </script>
+{% endblock %}

@@ -32,6 +32,8 @@ from datetime import datetime
 # Django Imports
 from django.utils.translation import gettext_lazy as _
 from django.views import generic
+from django.http import JsonResponse
+from main.ui_version import UI54Mixin, is53
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.contrib.auth.models import Group
 from django.contrib.auth import get_user_model
@@ -461,8 +463,17 @@ def ClassroomStudentDelete(request, pk1, pk2):
 
     classroom = get_object_or_404(Classroom, pk=pk1)
     student = get_object_or_404(Student, pk=pk2)
+    if not _can_manage_classroom(request.user, classroom):
+        if request.GET.get('format') == 'json':
+            return JsonResponse({'ok': False, 'error': 'forbidden'}, status=403)
+        return HttpResponseRedirect("/")
 
     # Verifica se o aluno está na turma antes de remover
+    if request.GET.get('format') == 'json':   # tela 5.4: remove sem recarregar (só por POST)
+        if request.method != 'POST':
+            return JsonResponse({'ok': False, 'error': 'POST'}, status=405)
+        classroom.students.remove(student)
+        return JsonResponse({'ok': True, 'n': classroom.students.count()})
     if student in classroom.students.all():
         classroom.students.remove(student)
 
@@ -476,6 +487,22 @@ def ClassroomStudentCreate(request, pk):
         return HttpResponseRedirect("/")
 
     classroom = get_object_or_404(Classroom, pk=pk)
+    as_json = request.GET.get('format') == 'json'
+    if not _can_manage_classroom(request.user, classroom):
+        if as_json:
+            return JsonResponse({'ok': False, 'error': 'forbidden'}, status=403)
+        return HttpResponseRedirect("/")
+
+    if as_json:   # tela 5.4: adiciona sem sair da página
+        sid = (request.POST.get('student_ID') or '').strip()
+        name = (request.POST.get('student_name') or '').strip()
+        email = (request.POST.get('student_email') or '').strip()
+        if request.method != 'POST' or not sid or not name or not email:
+            return JsonResponse({'ok': False, 'error': str(_('Fill in ID, name and e-mail.'))}, status=400)
+        s, created = Student.objects.get_or_create(student_ID=sid, defaults={'student_name': name, 'student_email': email})
+        classroom.students.add(s)
+        return JsonResponse({'ok': True, 'created': created, 'n': classroom.students.count(),
+                             'student': {'id': s.pk, 'ID': s.student_ID, 'name': s.student_name, 'email': s.student_email}})
 
     if request.method == 'POST':
         # Uso seguro de getlist (assume que o form envia arrays)
@@ -503,16 +530,44 @@ def ClassroomStudentCreate(request, pk):
     return render(request, 'exam/exam_msg.html', {})
 # --- CLASSROOM VIEWS ---
 
-class ClassroomUpdate(LoginRequiredMixin, generic.UpdateView):
+def _can_manage_classroom(user, classroom):
+    """quem pode mexer nos alunos da turma: professor da turma, professor/coordenador da disciplina ou admin"""
+    d = classroom.discipline
+    return bool(user.is_superuser or classroom.classroom_profs.filter(pk=user.pk).exists() or
+                (d and (d.discipline_profs.filter(pk=user.pk).exists() or d.discipline_coords.filter(pk=user.pk).exists())))
+
+
+def _crumb(discipline):
+    """instituto › curso › disciplina (o primeiro curso/instituto em ordem alfabética), para o cabeçalho 5.4"""
+    if not discipline:
+        return {}
+    course = sorted(discipline.courses.all(), key=lambda c: c.course_name)
+    course = course[0] if course else None
+    inst = sorted(course.institutes.all(), key=lambda i: i.institute_name) if course else []
+    inst = inst[0] if inst else None
+    return {'discipline': discipline, 'course': course, 'institute': inst}
+
+
+class ClassroomUpdate(UI54Mixin, LoginRequiredMixin, generic.UpdateView):
     form_class = ClassroomUpdateForm
     model = Classroom # Faltou especificar o model aqui ou no queryset
     template_name = 'classroom/classroom_update.html'
+    template_name_54 = 'classroom/classroom_update_54.html'
     success_url = '/course/classroomsmy'
 
     def get_form_kwargs(self):
         kwargs = super(ClassroomUpdate, self).get_form_kwargs()
         kwargs['user'] = self.request.user
+        # 5.4: a lista de alunos traz só os da turma (marcar/desmarcar); novos entram por CSV ou "Adicionar aluno".
+        # A 5.3 lista todos os alunos do sistema.
+        kwargs['only_own_students'] = not is53(self.request)
         return kwargs
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx['crumb'] = _crumb(self.object.discipline)
+        ctx['n_exams'] = self.object.exams2.count()
+        return ctx
 
     def form_valid(self, form):
         # Validação de segurança
@@ -528,15 +583,34 @@ class ClassroomUpdate(LoginRequiredMixin, generic.UpdateView):
         return (c1 | c2).distinct()
 
 
-class ClassroomDetailView(LoginRequiredMixin, generic.DetailView):
+class ClassroomDetailView(UI54Mixin, LoginRequiredMixin, generic.DetailView):
     model = Classroom
     template_name = 'classroom/classroom_detail.html'
+    template_name_54 = 'classroom/classroom_detail_54.html'
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        c = self.object
+        ctx['crumb'] = _crumb(c.discipline)
+        ctx['can_manage'] = _can_manage_classroom(self.request.user, c)
+        ctx['students'] = c.students.all().order_by('student_name')
+        ctx['exams'] = c.exams2.all().select_related('exam_who_created').order_by('-exam_hour', '-pk')
+        return ctx
     # Sugestão: Adicionar get_queryset aqui também para evitar que profs vejam turmas de outros
 
 
-class ClassroomCreate(LoginRequiredMixin, generic.CreateView):
+class ClassroomCreate(UI54Mixin, LoginRequiredMixin, generic.CreateView):
     form_class = ClassroomCreateForm
     template_name = 'classroom/classroom_create.html'
+    template_name_54 = 'classroom/classroom_create_54.html'
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        if not is53(self.request):   # instituto › curso de cada disciplina, para o seletor
+            ctx['disc_info'] = {d.pk: ' › '.join(x for x in [
+                getattr(_crumb(d).get('institute'), 'institute_name', ''), getattr(_crumb(d).get('course'), 'course_name', '')] if x)
+                for d in ctx['form'].fields['discipline'].queryset.prefetch_related('courses__institutes')}
+        return ctx
     success_url = '/course/classroomsmy'
 
     def get_form_kwargs(self):
@@ -549,6 +623,10 @@ class ClassroomCreate(LoginRequiredMixin, generic.CreateView):
         initial = super().get_initial()
         if self.request.GET.get('discipline', '').isdigit():
             initial['discipline'] = int(self.request.GET['discipline'])
+        if not is53(self.request):   # período atual (data do servidor): AAAA.Q, quadrimestre 1..3
+            import datetime as _dt
+            t = _dt.date.today()
+            initial.setdefault('classroom_days', '%d.%d' % (t.year, (t.month + 3) // 4))
         return initial
 
     def get_success_url(self):
@@ -557,6 +635,9 @@ class ClassroomCreate(LoginRequiredMixin, generic.CreateView):
         nxt = self.request.GET.get('next') or self.request.POST.get('next') or ''
         if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={self.request.get_host()}):
             return nxt
+        if not is53(self.request):   # 5.4: a turma nova abre na aba Alunos, para importar o CSV
+            messages.success(self.request, _('Classroom created. Now include the students (CSV or one by one).'))
+            return '/course/classroom/%d/update#students' % self.object.pk
         return super().get_success_url()
 
     def form_valid(self, form):
@@ -703,30 +784,124 @@ class CourseDelete(LoginRequiredMixin, DeleteView):
 
 #########################################################################
 
-class DisciplineListView(generic.ListView):
+def _discipline_rows(user):
+    """Lista de disciplinas 5.4: uma linha por curso da disciplina (instituto › curso › disciplina)."""
+    from django.db.models import Count
+    ds = (Discipline.objects.all().prefetch_related('courses__institutes', 'discipline_coords')
+          .annotate(n_profs=Count('discipline_profs', distinct=True), n_rooms=Count('classrooms2', distinct=True),
+                    n_topics=Count('topics2', distinct=True)).order_by('discipline_name'))
+    mine_p = set(Discipline.objects.filter(discipline_profs=user).values_list('pk', flat=True)) if user.is_authenticated else set()
+    mine_c = set(Discipline.objects.filter(discipline_coords=user).values_list('pk', flat=True)) if user.is_authenticated else set()
+    out = []
+    for d in ds:
+        base = {'id': d.pk, 'name': d.discipline_name, 'code': d.discipline_code, 'profs': d.n_profs, 'rooms': d.n_rooms,
+                'topics': d.n_topics, 'coords': [(u.get_full_name() or u.email) for u in d.discipline_coords.all()][:6],
+                'prof': d.pk in mine_p, 'coord': d.pk in mine_c,
+                'can_edit': bool(user.is_superuser or d.pk in mine_c), 'can_delete': bool(user.is_superuser)}
+        pairs = [(i.institute_name, c.course_name) for c in d.courses.all() for i in c.institutes.all()] or \
+                [('', c.course_name) for c in d.courses.all()] or [('', '')]
+        for inst, course in sorted(set(pairs)):
+            out.append(dict(base, inst=inst, course=course))
+    return out
+
+
+class DisciplineListView(UI54Mixin, generic.ListView):
     model = Discipline
     template_name = 'discipline/discipline_list.html'
+    template_name_54 = 'discipline/discipline_list_54.html'
+
     def get_queryset(self):
+        if not is53(self.request):   # a 5.4 monta a árvore com _discipline_rows
+            return Discipline.objects.none()
         return Discipline.objects.all().order_by('discipline_name').distinct()
 
-class DisciplineDetailView(generic.DetailView):
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        if not is53(self.request):
+            ctx['rows'] = _discipline_rows(self.request.user)
+        return ctx
+
+
+class DisciplineDetailView(UI54Mixin, generic.DetailView):
     model = Discipline
     fields = '__all__'
     template_name = 'discipline/discipline_detail.html'
+    template_name_54 = 'discipline/discipline_detail_54.html'
 
-class DisciplineUpdate(LoginRequiredMixin, UpdateView):
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        d, u = self.object, self.request.user
+        ctx['crumb'] = _crumb(d)
+        ctx['is_coord'] = bool(u.is_authenticated and (u.is_superuser or d.discipline_coords.filter(pk=u.pk).exists()))
+        ctx['is_prof'] = bool(u.is_authenticated and d.discipline_profs.filter(pk=u.pk).exists())
+        if not is53(self.request):
+            from django.db.models import Count
+            ctx['topics'] = d.topics2.all().annotate(n_q=Count('questions2', distinct=True)).order_by('topic_text')
+            ctx['rooms'] = (d.classrooms2.all().prefetch_related('classroom_profs')
+                            .annotate(n_st=Count('students', distinct=True), n_ex=Count('exams2', distinct=True))
+                            .order_by('-classroom_days', 'classroom_code'))
+        return ctx
+
+
+class _DisciplineCoordOnly:
+    """só o coordenador da disciplina (ou o admin) altera a disciplina — vale nas duas versões"""
+    def get_queryset(self):
+        u = self.request.user
+        return Discipline.objects.all() if u.is_superuser else Discipline.objects.filter(discipline_coords=u).distinct()
+
+
+class DisciplineUpdate(UI54Mixin, LoginRequiredMixin, _DisciplineCoordOnly, UpdateView):
     model = Discipline
     template_name = 'discipline/discipline_update.html'
+    template_name_54 = 'discipline/discipline_update_54.html'
     fields = '__all__'
     success_url = '/course/disciplines'
 
-class DisciplineCreate(LoginRequiredMixin, CreateView):
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx['crumb'] = _crumb(self.object)
+        return ctx
+
+    def get_success_url(self):
+        if not is53(self.request):
+            messages.success(self.request, _('Discipline saved.'))
+            return '/course/discipline/%d/' % self.object.pk
+        return super().get_success_url()
+
+
+class DisciplineCreate(UI54Mixin, LoginRequiredMixin, CreateView):
     model = Discipline
     fields = '__all__'
     template_name = 'discipline/discipline_create.html'
+    template_name_54 = 'discipline/discipline_create_54.html'
     success_url = '/course/disciplines'
 
-class DisciplineDelete(LoginRequiredMixin, DeleteView):
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and not request.user.is_staff:   # o template já só mostrava o form para staff
+            return HttpResponseRedirect('/course/disciplines/')
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_success_url(self):
+        if not is53(self.request):
+            messages.success(self.request, _('Discipline created.'))
+            return '/course/discipline/%d/' % self.object.pk
+        return super().get_success_url()
+
+
+class DisciplineDelete(UI54Mixin, LoginRequiredMixin, DeleteView):
     model = Discipline
     template_name = 'discipline/discipline_confirm_delete.html'
+    template_name_54 = 'discipline/discipline_confirm_delete_54.html'
     success_url = '/course/disciplines'
+
+    def get_queryset(self):   # o template já só mostrava o botão para o admin
+        return Discipline.objects.all() if self.request.user.is_superuser else Discipline.objects.none()
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        from django.db.models import Count
+        d = self.object
+        ctx['n_rooms'] = d.classrooms2.count()
+        ctx['n_students'] = d.classrooms2.aggregate(n=Count('students', distinct=True))['n']
+        ctx['n_topics'] = d.topics2.count()
+        return ctx

@@ -63,3 +63,13 @@ def set_ui_version(request, v):
     r = HttpResponseRedirect(nxt)
     r.set_cookie(KEY, v, max_age=365 * 24 * 3600, samesite='Lax')
     return r
+
+
+class UI54Mixin:
+    """Views de classe: na v5.4 usam `template_name_54` (se definido); na v5.3, o template_name antigo."""
+    template_name_54 = None
+
+    def get_template_names(self):
+        if self.template_name_54 and not is53(self.request):
+            return [self.template_name_54]
+        return super().get_template_names()

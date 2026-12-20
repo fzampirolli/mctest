@@ -1,0 +1,138 @@
+{% extends "base_generic.html" %}
+{% load i18n %}
+{% block content %}
+    {% include "_page54.html" %}
+    <style>
+        .mx-row.dl { grid-template-columns: minmax(200px, 2.2fr) minmax(140px, 1.4fr) 200px auto; }
+        @media (max-width: 860px) { .mx-row.dl { grid-template-columns: 1fr 1fr; } }
+    </style>
+    <div class="container mx-wrap mb-5">
+        <div class="mx-head">
+            <h4>📘 {% trans "Disciplines" %}</h4>
+            {% if user.is_staff %}<a href="{% url 'course:disciplines-create' %}" class="btn btn-primary ml-auto">➕ {% trans "Create a New Discipline" %}</a>{% endif %}
+        </div>
+        {{ rows|json_script:"dlData" }}
+        <div class="mx-stats" id="dlStats"></div>
+        <div class="mx-bar">
+            <input type="search" class="form-control form-control-sm" id="dlQ" placeholder="{% trans "Search institute, course, discipline, code or coordinator..." %}">
+            <select class="form-control form-control-sm" id="dlSort">
+                <option value="name">{% trans "by name" %}</option>
+                <option value="code">{% trans "by code" %}</option>
+                <option value="rooms">{% trans "by number of classrooms" %}</option>
+            </select>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="dlExpand"></button>
+            <small class="text-muted ml-auto" id="dlShown"></small>
+        </div>
+        <div id="dlList" class="nx-tree" role="tree"></div>
+        <hr>
+        <small class="text-muted">{% trans "Only the coordinator can update your discipline" %}</small>
+    </div>
+
+    <script>
+    (function ($) {
+        var D = JSON.parse(document.getElementById('dlData').textContent), E = P54.esc, fmt = P54.fmt, norm = P54.norm;
+        var T = {
+            all: "{% filter escapejs %}{% trans "disciplines" %}{% endfilter %}",
+            mine: "{% filter escapejs %}{% trans "my disciplines" %}{% endfilter %}",
+            coord: "{% filter escapejs %}{% trans "coordinator" %}{% endfilter %}",
+            prof: "{% filter escapejs %}{% trans "professor" %}{% endfilter %}",
+            mineTip: "{% filter escapejs %}{% trans "Click to show only the disciplines where you are professor or coordinator" %}{% endfilter %}",
+            nRooms: "{% filter escapejs %}{% trans "{n} classrooms" %}{% endfilter %}",
+            nTopics: "{% filter escapejs %}{% trans "{n} topics" %}{% endfilter %}",
+            nProfs: "{% filter escapejs %}{% trans "{n} professors" %}{% endfilter %}",
+            nDiscs: "{% filter escapejs %}{% trans "{n} disciplines" %}{% endfilter %}",
+            oneDisc: "{% filter escapejs %}{% trans "1 discipline" %}{% endfilter %}",
+            edit: "{% filter escapejs %}{% trans "Edit" %}{% endfilter %}",
+            details: "{% filter escapejs %}{% trans "Details" %}{% endfilter %}",
+            del: "{% filter escapejs %}{% trans "Delete" %}{% endfilter %}",
+            noInst: "{% filter escapejs %}{% trans "No institute / course" %}{% endfilter %}",
+            expandAll: "{% filter escapejs %}{% trans "expand all" %}{% endfilter %}",
+            collapseAll: "{% filter escapejs %}{% trans "collapse all" %}{% endfilter %}",
+            shown: "{% filter escapejs %}{% trans "{n} of {t}" %}{% endfilter %}",
+            none: "{% filter escapejs %}{% trans "No discipline matches the filters." %}{% endfilter %}",
+            empty: "{% filter escapejs %}{% trans "There is no discipline registered yet." %}{% endfilter %}",
+            coords: "{% filter escapejs %}{% trans "Coordinators" %}{% endfilter %}"
+        };
+        var F = {q: '', sort: 'name', mine: false}, KEY = 'mctest.disciplines.open', openSet = {};
+        try { openSet = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+        function save() { try { localStorage.setItem(KEY, JSON.stringify(openSet)); } catch (e) {} }
+        function hl(t, q) {
+            t = String(t || ''); if (!q) return E(t);
+            var i = norm(t).indexOf(q); if (i < 0) return E(t);
+            return E(t.slice(0, i)) + '<mark>' + E(t.slice(i, i + q.length)) + '</mark>' + E(t.slice(i + q.length));
+        }
+        function uniq(list) { var s = {}; list.forEach(function (d) { s[d.id] = 1; }); return Object.keys(s).length; }
+        function stats() {
+            var mine = uniq(D.filter(function (d) { return d.prof || d.coord; }));
+            $('#dlStats').html('<span class="mx-stat"><b>' + uniq(D) + '</b>' + E(T.all) + '</span>' +
+                (mine ? '<span class="mx-stat btnlike' + (F.mine ? ' on' : '') + '" id="dlMine" role="button" tabindex="0" title="' + E(T.mineTip) + '">⭐ <b>' + mine + '</b>' + E(T.mine) + '</span>' : ''));
+        }
+        function pass(d) {
+            if (F.mine && !(d.prof || d.coord)) return false;
+            var q = norm(F.q);
+            return !q || norm([d.name, d.code, d.course, d.inst].concat(d.coords).join(' ')).indexOf(q) >= 0;
+        }
+        function sorter(a, b) {
+            if (F.sort === 'code') return (a.code || '').localeCompare(b.code || '');
+            if (F.sort === 'rooms') return b.rooms - a.rooms;
+            return a.name.localeCompare(b.name);
+        }
+        function row(d, q) {
+            return '<div class="mx-row dl">' +
+                '<div class="n"><a href="/course/discipline/' + d.id + '/">' + hl(d.name, q) + '</a>' +
+                '<div class="m">' + hl(d.code, q) + ' · #' + d.id +
+                (d.coord ? ' <span class="mx-tag gray">' + E(T.coord) + '</span>' : d.prof ? ' <span class="mx-tag gray">' + E(T.prof) + '</span>' : '') + '</div></div>' +
+                '<div class="m" title="' + E(T.coords) + '">👑 ' + (d.coords.length ? d.coords.map(function (c) { return hl(c, q); }).join('<br>') : '—') + '</div>' +
+                '<div class="m">👥 ' + E(fmt(T.nRooms, {n: d.rooms})) + '<br>🏷️ ' + E(fmt(T.nTopics, {n: d.topics})) + ' · 👩‍🏫 ' + d.profs + '</div>' +
+                '<div class="mx-act">' +
+                '<a class="btn btn-outline-info" href="/course/discipline/' + d.id + '/">ℹ️ ' + E(T.details) + '</a>' +
+                (d.can_edit ? '<a class="btn btn-outline-primary" href="/course/discipline/' + d.id + '/update">✏️ ' + E(T.edit) + '</a>' : '') +
+                (d.can_delete ? '<a class="btn btn-outline-danger" href="/course/discipline/' + d.id + '/delete/" title="' + E(T.del) + '">🗑️</a>' : '') +
+                '</div></div>';
+        }
+        function cnt(n) { return '<span class="nx-cnt">' + E(fmt(n === 1 ? T.oneDisc : T.nDiscs, {n: n})) + '</span>'; }
+        function render() {
+            var list = D.filter(pass).sort(sorter), q = norm(F.q), any = q || F.mine;
+            $('#dlShown').text(fmt(T.shown, {n: uniq(list), t: uniq(D)}));
+            if (!D.length) { $('#dlList').html('<div class="mx-empty">' + E(T.empty) + '</div>'); return; }
+            if (!list.length) { $('#dlList').html('<div class="mx-empty">' + E(T.none) + '</div>'); return; }
+            var tree = {}, h = '', byName = function (a, b) { return (a === '') - (b === '') || a.localeCompare(b); };
+            list.forEach(function (d) { var I = tree[d.inst] = tree[d.inst] || {}; (I[d.course] = I[d.course] || []).push(d); });
+            Object.keys(tree).sort(byName).forEach(function (iN) {
+                var I = tree[iN], iKey = 'i:' + iN, ih = '', iList = [];
+                Object.keys(I).sort(byName).forEach(function (cN) {
+                    var ds = I[cN], cKey = 'c:' + iN + '|' + cN, open = any || openSet[cKey];
+                    iList = iList.concat(ds);
+                    ih += '<div class="nx-tn l1' + (open ? ' open' : '') + '" role="treeitem" tabindex="0" aria-expanded="' + !!open + '" data-node="' + E(cKey) + '"><span class="nx-car">▸</span>🎓 ' +
+                        hl(cN || '—', q) + cnt(ds.length) + '</div>' + (open ? '<div class="mx-exams" style="margin-left:52px">' + ds.map(function (d) { return row(d, q); }).join('') + '</div>' : '');
+                });
+                var iOpen = any || openSet[iKey] !== false;
+                h += '<div class="nx-tn l0' + (iOpen ? ' open' : '') + '" role="treeitem" tabindex="0" aria-expanded="' + !!iOpen + '" data-node="' + E(iKey) + '"><span class="nx-car">▸</span>🏛️ ' +
+                    hl(iN || T.noInst, q) + cnt(uniq(iList)) + '</div>' + (iOpen ? ih : '');
+            });
+            $('#dlList').html(h);
+        }
+        $('#dlList').on('click keydown', '.nx-tn[data-node]', function (e) {
+            if (e.type === 'keydown' && ['Enter', ' ', 'ArrowRight', 'ArrowLeft'].indexOf(e.key) < 0) return;
+            e.preventDefault();
+            var k = $(this).data('node'), was = $(this).hasClass('open');
+            openSet[k] = e.key === 'ArrowRight' ? true : e.key === 'ArrowLeft' ? false : !was; save(); render();
+            $('#dlList .nx-tn').filter(function () { return $(this).data('node') === k; }).focus();
+        });
+        $('#dlStats').on('click keydown', '#dlMine', function (e) {
+            if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault(); F.mine = !F.mine; stats(); render();
+        });
+        $('#dlQ').on('input', function () { F.q = this.value; render(); });
+        $('#dlSort').on('change', function () { F.sort = this.value; render(); });
+        $('#dlExpand').text(T.expandAll).on('click', function () {
+            var all = !$(this).data('all');
+            D.forEach(function (d) { openSet['i:' + d.inst] = all; openSet['c:' + d.inst + '|' + d.course] = all; });
+            save(); $(this).data('all', all).text(all ? T.collapseAll : T.expandAll); render();
+        });
+        // quem é professor/coordenador começa vendo só as suas
+        if (D.some(function (d) { return d.prof || d.coord; })) F.mine = true;
+        stats(); render(); $('#dlQ').focus();
+    })(window.jQuery);
+    </script>
+{% endblock %}
